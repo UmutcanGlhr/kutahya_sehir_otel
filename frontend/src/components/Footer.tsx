@@ -9,6 +9,8 @@ import { Link } from "react-router-dom";
 
 import { useHotel } from "../context/HotelContext";
 
+import LegalFooterLinks from "./LegalFooterLinks";
+
 function Footer() {
 
   function InstagramIcon({
@@ -376,6 +378,7 @@ function Footer() {
           <span>
             U&B YAZILIM
           </span>
+          <LegalFooterLinks />
         </div>
       </div>
     </footer>

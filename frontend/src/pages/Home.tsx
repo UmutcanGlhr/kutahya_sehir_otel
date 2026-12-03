@@ -654,30 +654,17 @@ const kutahyaBackgroundImage =
 
               /*
               |--------------------------------------------------------------------------
-              | ADMIN → ODALAR FOTOĞRAFLARI
+              | ADMIN ODA FOTOĞRAFLARI
               |--------------------------------------------------------------------------
-              |
-              | Ana sayfadaki oda kartları Galeri bölümünden fotoğraf ALMAZ.
-              | Öncelik sadece Admin → Odalar bölümünde "Kapak" seçilen görseldedir.
-              |
               */
 
-              const adminRoomImages =
+              const apiImages =
                 [
                   ...(
                     apiRoom.images ||
                     []
                   ),
-                ];
-
-              const adminCoverImage =
-                adminRoomImages.find(
-                  (image) =>
-                    image.is_cover
-                );
-
-              const sortedAdminImages =
-                adminRoomImages
+                ]
                   .sort(
                     (
                       first,
@@ -713,30 +700,25 @@ const kutahyaBackgroundImage =
 
               /*
               |--------------------------------------------------------------------------
-              | ODA KAPAK FOTOĞRAFI
+              | COVER
               |--------------------------------------------------------------------------
-              |
-              | 1. Admin → Odalar bölümünde Kapak seçilen görsel
-              | 2. Kapak seçilmemişse o odaya ait ilk oda görseli
-              | 3. Hiç oda görseli yoksa local fallback
-              |
-              | apiRoom.cover_image burada özellikle kullanılmıyor.
-              | Böylece Galeri kaynaklı bir görsel oda kartına karışamaz.
-              |
               */
 
-              const roomCover =
-                adminCoverImage
+              const backendCover =
+                apiRoom.cover_image
                   ? getMediaUrl(
-                      adminCoverImage.image_url
+                      apiRoom.cover_image
                     )
-                  : sortedAdminImages[0] ||
-                    localRoom.image;
+                  : apiImages[0];
+
+              const roomCover =
+                backendCover ||
+                localRoom.image;
 
               const roomImages =
-                sortedAdminImages.length >
+                apiImages.length >
                 0
-                  ? sortedAdminImages
+                  ? apiImages
                   : localRoom.images;
 
               return {
@@ -1590,6 +1572,120 @@ const kutahyaBackgroundImage =
 
         </div>
 
+      </section>
+
+
+      {/* ================================================================ */}
+      {/* LOCATION */}
+      {/* ================================================================ */}
+
+      <section className="bg-[#ebe5da] px-6 py-20 lg:px-12 lg:py-24">
+        <div className="mx-auto max-w-[1400px]">
+          <div className="mb-10 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+            <div>
+              <div className="flex items-center gap-4">
+                <span className="h-px w-10 bg-[#a17d4c]" />
+
+                <span className="text-[9px] font-semibold tracking-[0.28em] text-[#9d7b4e]">
+                  KONUM
+                </span>
+              </div>
+
+              <h2 className="font-display mt-4 text-[44px] leading-none text-[#222] sm:text-[56px]">
+                Şehrin merkezinde,
+                <br />
+
+                <span className="italic text-[#9d7b4e]">
+                  kolay ulaşım.
+                </span>
+              </h2>
+
+              <p className="mt-5 max-w-[560px] text-[13px] leading-7 text-[#6f6b64]">
+                Kütahya Şehir Otel, şehir merkezindeki konumuyla konaklamanız boyunca ihtiyaç duyacağınız noktalara kolay ulaşım imkânı sunar.
+              </p>
+            </div>
+
+            <a
+              href="https://www.google.com/maps/search/?api=1&query=Kütahya+Şehir+Otel"
+              target="_blank"
+              rel="noreferrer"
+              className="group inline-flex items-center gap-5 text-[9px] font-semibold tracking-[0.16em] text-[#222]"
+            >
+              GOOGLE MAPS'TE YOL TARİFİ AL
+
+              <span className="flex h-11 w-11 items-center justify-center rounded-full border border-black/15 transition group-hover:bg-[#222] group-hover:text-white">
+                <ArrowUpRight
+                  size={16}
+                />
+              </span>
+            </a>
+          </div>
+
+          <div className="overflow-hidden rounded-[28px] border border-black/[0.08] bg-white shadow-[0_24px_70px_rgba(35,28,20,0.08)]">
+            <div className="grid lg:grid-cols-[0.35fr_0.65fr]">
+              <div className="flex flex-col justify-between bg-[#1d1e1b] p-7 text-white sm:p-9 lg:p-10">
+                <div>
+                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#b4915c] text-white">
+                    <MapPin
+                      size={20}
+                      strokeWidth={1.7}
+                    />
+                  </span>
+
+                  <p className="mt-7 text-[9px] font-semibold tracking-[0.22em] text-[#c5a36d]">
+                    KÜTAHYA ŞEHİR OTEL
+                  </p>
+
+                  <h3 className="font-display mt-4 text-[34px] leading-[1.05] text-[#f7f3eb]">
+                    Bizi kolayca
+                    <br />
+                    bulun.
+                  </h3>
+
+                  <div className="mt-8 border-t border-white/10 pt-6">
+                    <p className="text-[8px] font-semibold tracking-[0.18em] text-white/35">
+                      ADRES
+                    </p>
+
+                    <p className="mt-3 text-[13px] leading-7 text-white/75">
+                      Meydan Mahallesi, Gümüşdere Sokak No: 25/1
+                      <br />
+                      Merkez / Kütahya
+                    </p>
+                  </div>
+                </div>
+
+                <a
+                  href="https://www.google.com/maps/search/?api=1&query=Kütahya+Şehir+Otel"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="group mt-9 flex h-14 items-center justify-between rounded-[14px] bg-[#b4915c] px-5 text-[9px] font-semibold tracking-[0.15em] text-white transition hover:bg-[#c39d64]"
+                >
+                  YOL TARİFİ AL
+
+                  <ArrowUpRight
+                    size={15}
+                    className="transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  />
+                </a>
+              </div>
+
+              <div className="relative min-h-[430px] bg-[#d8d1c6] lg:min-h-[520px]">
+                <iframe
+                  title="Kütahya Şehir Otel Konumu"
+                  src="https://www.google.com/maps?q=Kütahya%20Şehir%20Otel%20Meydan%20Mahallesi%20Gümüşdere%20Sokak%2025%2F1%20Kütahya&output=embed"
+                  width="100%"
+                  height="100%"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  className="absolute inset-0 h-full w-full border-0"
+                />
+
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/10 to-transparent" />
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
 
       {/* ================================================================ */}
