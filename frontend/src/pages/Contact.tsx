@@ -66,6 +66,11 @@ const mapsUrl =
   hotel?.maps_url?.trim() ||
   "https://www.google.com/maps/search/?api=1&query=Kütahya+Şehir+Otel";
 
+const mapsEmbedUrl =
+  `https://www.google.com/maps?q=${encodeURIComponent(
+    `${hotelName} ${address} ${city} ${country}`
+  )}&output=embed`;
+
 const phoneHref = phone
   ? `tel:${phone.replace(/[^\d+]/g, "")}`
   : "";
@@ -612,12 +617,21 @@ const emailHref = email
           <div className="mx-auto max-w-[1400px]">
             <div className="mb-10 flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
               <div>
-                <span className="text-[9px] font-semibold tracking-[0.28em] text-[#9d7b4e]">
-                  KONUM
-                </span>
+                <div className="flex items-center gap-4">
+                  <span className="h-px w-10 bg-[#a17d4c]" />
 
-                <h2 className="font-display mt-4 text-[44px] text-[#222] sm:text-[56px]">
-                  Bizi kolayca bulun.
+                  <span className="text-[9px] font-semibold tracking-[0.28em] text-[#9d7b4e]">
+                    KONUM
+                  </span>
+                </div>
+
+                <h2 className="font-display mt-4 text-[44px] leading-none text-[#222] sm:text-[56px]">
+                  Bizi kolayca
+                  <br />
+
+                  <span className="italic text-[#9d7b4e]">
+                    bulun.
+                  </span>
                 </h2>
               </div>
 
@@ -625,9 +639,9 @@ const emailHref = email
                 href={mapsUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="group flex items-center gap-5 text-[9px] font-semibold tracking-[0.16em] text-[#222]"
+                className="group inline-flex items-center gap-5 text-[9px] font-semibold tracking-[0.16em] text-[#222]"
               >
-                GOOGLE MAPS'TE AÇ
+                GOOGLE MAPS'TE YOL TARİFİ AL
 
                 <span className="flex h-11 w-11 items-center justify-center rounded-full border border-black/15 transition group-hover:bg-[#222] group-hover:text-white">
                   <ArrowUpRight
@@ -637,40 +651,76 @@ const emailHref = email
               </a>
             </div>
 
-            <a
-              href={mapsUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="group relative flex min-h-[430px] overflow-hidden bg-[#d7d0c4]"
-            >
-              <div className="absolute inset-0 opacity-[0.08]">
-                <div className="h-full w-full bg-[radial-gradient(circle_at_center,#000_1px,transparent_1px)] bg-[size:22px_22px]" />
-              </div>
+            <div className="overflow-hidden rounded-[28px] border border-black/[0.08] bg-white shadow-[0_24px_70px_rgba(35,28,20,0.08)]">
+              <div className="grid lg:grid-cols-[0.35fr_0.65fr]">
+                {/* LOCATION INFO */}
+                <div className="flex flex-col justify-between bg-[#1d1e1b] p-7 text-white sm:p-9 lg:p-10">
+                  <div>
+                    <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#b4915c] text-white">
+                      <MapPin
+                        size={20}
+                        strokeWidth={1.7}
+                      />
+                    </span>
 
-              <div className="relative m-auto text-center">
-                <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#1d1e1b] text-[#c5a36d] shadow-xl">
-                  <MapPin
-                    size={25}
+                    <p className="mt-7 text-[9px] font-semibold tracking-[0.22em] text-[#c5a36d]">
+                      KÜTAHYA ŞEHİR OTEL
+                    </p>
+
+                    <h3 className="font-display mt-4 text-[34px] leading-[1.05] text-[#f7f3eb]">
+                      Şehrin merkezinde,
+                      <br />
+                      kolay ulaşım.
+                    </h3>
+
+                    <div className="mt-8 border-t border-white/10 pt-6">
+                      <p className="text-[8px] font-semibold tracking-[0.18em] text-white/35">
+                        ADRES
+                      </p>
+
+                      <p className="mt-3 text-[13px] leading-7 text-white/75">
+                        {address}
+                        <br />
+                        {city} / {country}
+                      </p>
+                    </div>
+                  </div>
+
+                  <a
+                    href={mapsUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="group mt-9 flex h-14 items-center justify-between rounded-[14px] bg-[#b4915c] px-5 text-[9px] font-semibold tracking-[0.15em] text-white transition hover:bg-[#c39d64]"
+                  >
+                    YOL TARİFİ AL
+
+                    <ArrowUpRight
+                      size={15}
+                      className="transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    />
+                  </a>
+                </div>
+
+                {/* GOOGLE MAP */}
+                <div className="relative min-h-[430px] bg-[#d8d1c6] lg:min-h-[520px]">
+                  <iframe
+                    title={`${hotelName} Konumu`}
+                    src={mapsEmbedUrl}
+                    width="100%"
+                    height="100%"
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    className="absolute inset-0 h-full w-full border-0"
                   />
-                </span>
 
-                <div className="font-display mt-6 text-3xl text-[#222]">
-  {hotelName}
-</div>
-
-                <p className="mt-2 text-xs text-[#77736b]">
-                  Haritada görüntülemek için tıklayın
-                </p>
-
-                <span className="mt-6 inline-flex items-center gap-2 text-[9px] font-semibold tracking-[0.17em] text-[#9d7b4e]">
-                  KONUMU AÇ
-
-                  <ArrowUpRight
-                    size={14}
-                  />
-                </span>
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/10 to-transparent" />
+                </div>
               </div>
-            </a>
+            </div>
+
+            <p className="mt-5 text-[10px] leading-5 text-[#77736b]">
+              Haritayı sürükleyebilir, yakınlaştırabilir veya yol tarifi için Google Maps'i açabilirsiniz.
+            </p>
           </div>
         </section>
       </main>
@@ -680,4 +730,4 @@ const emailHref = email
   );
 }
 
-export default Contact;
+export default Contact; 

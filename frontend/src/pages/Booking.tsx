@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 
 import {
+  Link,
   useSearchParams,
 } from "react-router-dom";
 
@@ -371,6 +372,12 @@ function Booking() {
     useState("");
 
   const [
+    legalAccepted,
+    setLegalAccepted,
+  ] =
+    useState(false);
+
+  const [
     searching,
     setSearching,
   ] =
@@ -634,109 +641,197 @@ function Booking() {
   if (
     completedBooking
   ) {
+    const completedRoomName =
+      localizedRoomName(
+        completedBooking.room.slug,
+        completedBooking.room.name
+      );
+
+    const completedTotal =
+      `${Number(
+        completedBooking.total_price
+      ).toLocaleString(
+        "tr-TR"
+      )} ₺`;
+
     return (
       <div className="min-h-screen bg-[#f4f0e8]">
         <Header />
 
-        <main className="mx-auto max-w-[1100px] px-6 py-20 lg:px-12 lg:py-28">
-          <div className="overflow-hidden rounded-[28px] border border-black/[0.07] bg-white shadow-[0_30px_80px_rgba(0,0,0,0.08)]">
-            <div className="bg-[#181916] px-8 py-12 text-center text-white sm:px-14 sm:py-16">
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#b4915c] text-white">
-                <Check
-                  size={28}
-                />
+        <main className="mx-auto max-w-[1180px] px-5 py-14 sm:px-6 sm:py-20 lg:px-12 lg:py-24">
+          <div className="overflow-hidden rounded-[32px] border border-black/[0.06] bg-white shadow-[0_30px_90px_rgba(43,34,24,0.10)]">
+            <div className="relative overflow-hidden bg-[#20211e] px-6 py-10 text-white sm:px-10 sm:py-12 lg:px-14">
+              <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full border border-[#c5a36d]/10" />
+              <div className="absolute -right-8 -top-8 h-44 w-44 rounded-full border border-[#c5a36d]/10" />
+
+              <div className="relative flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+                <div className="max-w-[650px]">
+                  <div className="flex items-center gap-4">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#b4915c] shadow-[0_10px_25px_rgba(180,145,92,0.28)]">
+                      <Check
+                        size={20}
+                        strokeWidth={2.2}
+                      />
+                    </span>
+
+                    <span className="h-px w-9 bg-[#c5a36d]/70" />
+
+                    <p className="text-[9px] font-semibold tracking-[0.24em] text-[#d0ac75]">
+                      {
+                        extra.requestCreated
+                      }
+                    </p>
+                  </div>
+
+                  <h1 className="mt-7 text-[36px] font-semibold leading-[1.05] tracking-[-0.025em] text-[#fbf8f2] sm:text-[48px]">
+                    {
+                      extra.thankYou
+                    }
+                  </h1>
+
+                  <p className="mt-4 max-w-[590px] text-[13px] leading-7 text-white/55 sm:text-sm">
+                    {
+                      extra.requestCreatedDescription
+                    }
+                  </p>
+                </div>
+
+                <div className="min-w-0 rounded-[20px] border border-white/10 bg-white/[0.055] px-5 py-5 backdrop-blur-sm sm:min-w-[330px] sm:px-6">
+                  <p className="text-[8px] font-semibold tracking-[0.22em] text-[#d0ac75]">
+                    {
+                      extra.bookingCode
+                    }
+                  </p>
+
+                  <p className="mt-2 break-all text-[24px] font-semibold tracking-[0.02em] text-white sm:text-[30px]">
+                    {
+                      completedBooking.booking_code
+                    }
+                  </p>
+
+                  <div className="mt-4 flex items-center gap-2">
+                    <span className="h-2 w-2 rounded-full bg-[#d0ac75]" />
+                    <span className="text-[11px] font-medium text-white/60">
+                      {
+                        extra.pending
+                      }
+                    </span>
+                  </div>
+                </div>
               </div>
-
-              <p className="mt-7 text-[9px] font-semibold tracking-[0.28em] text-[#c5a36d]">
-                {
-                  extra.requestCreated
-                }
-              </p>
-
-              <h1 className="font-display mt-4 text-[52px] leading-none sm:text-[72px]">
-                {
-                  extra.thankYou
-                }
-              </h1>
-
-              <p className="mx-auto mt-5 max-w-[640px] text-sm leading-7 text-white/45">
-                {
-                  extra.requestCreatedDescription
-                }
-              </p>
             </div>
 
-            <div className="p-8 sm:p-12">
-              <div className="mx-auto max-w-[680px] rounded-[22px] border border-black/[0.07] bg-[#f8f5ef] p-7 sm:p-8">
-                <p className="text-[8px] font-semibold tracking-[0.2em] text-[#9d7b4e]">
-                  {
-                    extra.bookingCode
-                  }
-                </p>
+            <div className="bg-[#fbf9f5] px-5 py-7 sm:px-8 sm:py-9 lg:px-12 lg:py-11">
+              <div className="mx-auto max-w-[980px]">
+                <div className="mb-6 flex items-end gap-5">
+                  <div>
+                    <p className="text-[8px] font-semibold tracking-[0.22em] text-[#9d7b4e]">
+                      REZERVASYON DETAYLARI
+                    </p>
 
-                <p className="font-display mt-2 text-[38px] text-[#222]">
-                  {
-                    completedBooking.booking_code
-                  }
-                </p>
+                    <h2 className="mt-2 text-[28px] font-semibold tracking-[-0.025em] text-[#252621] sm:text-[34px]">
+                      Rezervasyon Bilgileri
+                    </h2>
+                  </div>
 
-                <div className="mt-7 divide-y divide-black/[0.07] border-t border-black/[0.07]">
-                  <Info
-                    label={
-                      extra.room
-                    }
-                    value={localizedRoomName(
-                      completedBooking.room.slug,
-                      completedBooking.room.name
-                    )}
-                  />
+                  <div className="mb-2 hidden h-px flex-1 bg-black/[0.07] sm:block" />
+                </div>
 
-                  <Info
-                    label={
-                      extra.entry
-                    }
-                    value={
-                      completedBooking.check_in
-                    }
-                  />
+                <div className="overflow-hidden rounded-[24px] border border-black/[0.07] bg-white shadow-[0_16px_45px_rgba(30,24,18,0.045)]">
+                  <div className="grid md:grid-cols-2">
+                    <ReservationDetail
+                      label="Misafir Adı Soyadı"
+                      value={
+                        completedBooking.full_name
+                      }
+                    />
 
-                  <Info
-                    label={
-                      extra.exit
-                    }
-                    value={
-                      completedBooking.check_out
-                    }
-                  />
+                    <ReservationDetail
+                      label="Misafir Telefonu"
+                      value={
+                        completedBooking.phone
+                      }
+                    />
 
-                  <Info
-                    label={
-                      extra.night
-                    }
-                    value={String(
-                      completedBooking.nights
-                    )}
-                  />
+                    <ReservationDetail
+                      label="Misafir E-posta"
+                      value={
+                        completedBooking.email
+                      }
+                    />
 
-                  <Info
-                    label={
-                      extra.total
-                    }
-                    value={`${Number(
-                      completedBooking.total_price
-                    ).toLocaleString(
-                      "tr-TR"
-                    )} ₺`}
-                  />
+                    <ReservationDetail
+                      label="Oda Tipi"
+                      value={
+                        completedRoomName
+                      }
+                    />
 
-                  <Info
-                    label={
-                      extra.status
+                    <ReservationDetail
+                      label="Giriş Tarihi"
+                      value={formatLongDate(
+                        completedBooking.check_in
+                      )}
+                    />
+
+                    <ReservationDetail
+                      label="Çıkış Tarihi"
+                      value={formatLongDate(
+                        completedBooking.check_out
+                      )}
+                    />
+
+                    <ReservationDetail
+                      label="Toplam Gece"
+                      value={`${completedBooking.nights} gece`}
+                    />
+
+                    <ReservationDetail
+                      label="Toplam Tutar"
+                      value={
+                        completedTotal
+                      }
+                      highlight
+                    />
+                  </div>
+                </div>
+
+                {completedBooking.special_request && (
+                  <div className="mt-5 rounded-[20px] border border-black/[0.07] bg-[#f1eadf] px-6 py-5 sm:px-7">
+                    <p className="text-[8px] font-semibold tracking-[0.2em] text-[#9d7b4e]">
+                      ÖZEL TALEP
+                    </p>
+
+                    <p className="mt-3 text-[13px] leading-6 text-[#514d46]">
+                      {
+                        completedBooking.special_request
+                      }
+                    </p>
+                  </div>
+                )}
+
+                <div className="mt-5 flex flex-col gap-4 rounded-[20px] border border-[#b4915c]/20 bg-[#fffaf2] px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+                  <div>
+                    <p className="text-[8px] font-semibold tracking-[0.2em] text-[#9d7b4e]">
+                      DURUM
+                    </p>
+
+                    <div className="mt-2 inline-flex items-center gap-2 rounded-full border border-[#b4915c]/25 bg-[#b4915c]/10 px-3.5 py-2">
+                      <span className="h-2 w-2 rounded-full bg-[#b4915c]" />
+
+                      <span className="text-[12px] font-semibold text-[#8f6b3e]">
+                        {
+                          extra.pending
+                        }
+                      </span>
+                    </div>
+                  </div>
+
+                  <p className="max-w-[540px] text-[11px] leading-5 text-[#81796e] sm:text-right">
+                    {
+                      extra.approvalNote
                     }
-                    value={
-                      extra.pending
-                    }
-                  />
+                  </p>
                 </div>
               </div>
             </div>
@@ -1173,10 +1268,48 @@ function Booking() {
                     </div>
                   </div>
 
+                  <label className="mt-7 flex cursor-pointer items-start gap-3 rounded-[16px] border border-black/[0.08] bg-[#f8f5ef] p-4 transition hover:border-[#b4915c]/40">
+                    <input
+                      type="checkbox"
+                      checked={
+                        legalAccepted
+                      }
+                      onChange={(
+                        event
+                      ) =>
+                        setLegalAccepted(
+                          event.target.checked
+                        )
+                      }
+                      required
+                      className="mt-[2px] h-4 w-4 shrink-0 accent-[#a9824e]"
+                    />
+
+                    <span className="text-[11px] leading-5 text-[#6f6a62]">
+                      <Link
+                        to="/kvkk"
+                        target="_blank"
+                        className="font-semibold text-[#8f6b3e] underline underline-offset-2"
+                      >
+                        KVKK Aydınlatma Metni
+                      </Link>
+                      {" "}ve{" "}
+                      <Link
+                        to="/rezervasyon-kosullari"
+                        target="_blank"
+                        className="font-semibold text-[#8f6b3e] underline underline-offset-2"
+                      >
+                        Rezervasyon, İptal ve İade Koşulları
+                      </Link>
+                      ’nı okudum ve bilgilendirildim.
+                    </span>
+                  </label>
+
                   <button
                     type="submit"
                     disabled={
-                      submitting
+                      submitting ||
+                      !legalAccepted
                     }
                     className="group mt-8 flex h-16 w-full items-center justify-between rounded-[16px] bg-[#181916] px-7 text-[10px] font-semibold tracking-[0.18em] text-white transition hover:bg-[#a9824e] disabled:opacity-50"
                   >
@@ -2133,12 +2266,16 @@ function buildCalendarDays(
 function parseLocalDate(
   value: string
 ) {
+  const normalized =
+    String(value || "")
+      .slice(0, 10);
+
   const [
     year,
     month,
     day,
   ] =
-    value
+    normalized
       .split("-")
       .map(Number);
 
@@ -2242,6 +2379,14 @@ function formatLongDate(
     parseLocalDate(
       value
     );
+
+  if (
+    Number.isNaN(
+      date.getTime()
+    )
+  ) {
+    return "-";
+  }
 
   return new Intl.DateTimeFormat(
     "tr-TR",
@@ -2537,22 +2682,30 @@ function RoomChoice({
    SUMMARY ROWS
 ============================================================================ */
 
-function Info({
+function ReservationDetail({
   label,
   value,
+  highlight = false,
 }: {
   label: string;
   value: string;
+  highlight?: boolean;
 }) {
   return (
-    <div className="flex items-center justify-between gap-5 py-4 text-xs">
-      <span className="text-black/40">
+    <div className="border-b border-black/[0.07] px-5 py-5 md:min-h-[104px] md:border-r md:px-7 md:py-6 md:[&:nth-child(even)]:border-r-0">
+      <p className="text-[8px] font-semibold uppercase tracking-[0.18em] text-[#8b8378]">
         {label}
-      </span>
+      </p>
 
-      <span className="text-right font-medium text-[#333]">
+      <p
+        className={`mt-2 break-words text-[15px] font-semibold leading-6 sm:text-[16px] ${
+          highlight
+            ? "text-[#9d7440]"
+            : "text-[#292a26]"
+        }`}
+      >
         {value}
-      </span>
+      </p>
     </div>
   );
 }

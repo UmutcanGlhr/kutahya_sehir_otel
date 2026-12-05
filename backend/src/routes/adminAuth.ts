@@ -1,5 +1,6 @@
 import {
   Router,
+  type Request,
 } from "express";
 
 import bcrypt from "bcryptjs";
@@ -14,6 +15,86 @@ import {
 } from "../middleware/adminAuth.js";
 
 const router = Router();
+
+const ADMIN_COOKIE_NAME =
+  "admin_token";
+
+const ADMIN_SESSION_MS =
+  8 *
+  60 *
+  60 *
+  1000;
+
+/*
+|--------------------------------------------------------------------------
+| COOKIE AYARLARI
+|--------------------------------------------------------------------------
+|
+| Önemli:
+| - localhost / HTTP testinde secure=false olmalı.
+| - canlı HTTPS ortamında secure=true olmalı.
+| - NODE_ENV değerine körü körüne bağlanmıyoruz.
+|   İsteğin gerçekten HTTPS olup olmadığına bakıyoruz.
+|
+*/
+
+function isHttpsRequest(
+  req: Request
+) {
+  if (req.secure) {
+    return true;
+  }
+
+  const forwardedProto =
+    req.headers[
+      "x-forwarded-proto"
+    ];
+
+  const firstProto =
+    Array.isArray(
+      forwardedProto
+    )
+      ? forwardedProto[0]
+      : forwardedProto;
+
+  return (
+    typeof firstProto ===
+      "string" &&
+    firstProto
+      .split(",")[0]
+      ?.trim()
+      .toLowerCase() ===
+      "https"
+  );
+}
+
+function adminCookieOptions(
+  req: Request
+) {
+  return {
+    httpOnly: true,
+    secure:
+      isHttpsRequest(req),
+    sameSite:
+      "lax" as const,
+    maxAge:
+      ADMIN_SESSION_MS,
+    path: "/",
+  };
+}
+
+function adminClearCookieOptions(
+  req: Request
+) {
+  return {
+    httpOnly: true,
+    secure:
+      isHttpsRequest(req),
+    sameSite:
+      "lax" as const,
+    path: "/",
+  };
+}
 
 /*
 |--------------------------------------------------------------------------
@@ -166,26 +247,11 @@ router.post(
        * JavaScript tarafından okunamaz.
        */
       res.cookie(
-        "admin_token",
+        ADMIN_COOKIE_NAME,
         token,
-        {
-          httpOnly: true,
-
-          secure:
-            process.env
-              .NODE_ENV ===
-            "production",
-
-          sameSite: "lax",
-
-          maxAge:
-            8 *
-            60 *
-            60 *
-            1000,
-
-          path: "/",
-        }
+        adminCookieOptions(
+          req
+        )
       );
 
       await db.query(
@@ -291,10 +357,10 @@ router.get(
 
       if (!admin.active) {
         res.clearCookie(
-          "admin_token",
-          {
-            path: "/",
-          }
+          ADMIN_COOKIE_NAME,
+          adminClearCookieOptions(
+            _req
+          )
         );
 
         return res
@@ -354,21 +420,12 @@ router.get(
 
 router.post(
   "/logout",
-  (_req, res) => {
+  (req, res) => {
     res.clearCookie(
-      "admin_token",
-      {
-        httpOnly: true,
-
-        secure:
-          process.env
-            .NODE_ENV ===
-          "production",
-
-        sameSite: "lax",
-
-        path: "/",
-      }
+      ADMIN_COOKIE_NAME,
+      adminClearCookieOptions(
+        req
+      )
     );
 
     return res.json({
@@ -535,19 +592,10 @@ router.post(
        * mevcut oturumu kapatıyoruz.
        */
       res.clearCookie(
-        "admin_token",
-        {
-          httpOnly: true,
-
-          secure:
-            process.env
-              .NODE_ENV ===
-            "production",
-
-          sameSite: "lax",
-
-          path: "/",
-        }
+        ADMIN_COOKIE_NAME,
+        adminClearCookieOptions(
+          _req
+        )
       );
 
       return res.json({

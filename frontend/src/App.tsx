@@ -33,6 +33,11 @@ import AdminSecurity from "./admin/pages/AdminSecurity";
 import AdminHomeContent from "./admin/pages/AdminHomeContent";
 import AdminReviews from "./admin/pages/AdminReviews";
 import SeoManager from "./components/SeoManager";
+import Kvkk from "./pages/Kvkk";
+import Privacy from "./pages/Privacy";
+import Cookies from "./pages/Cookies";
+import ReservationTerms from "./pages/ReservationTerms";
+import WhatsAppButton from "./components/WhatsAppButton";
 
 
 function App() {
@@ -46,6 +51,25 @@ function App() {
           {/* ====================================================== */}
           {/* PUBLIC */}
           {/* ====================================================== */}
+<Route
+    path="/kvkk"
+    element={<Kvkk />}
+/>
+
+<Route
+  path="/gizlilik"
+  element={<Privacy />}
+/>
+
+<Route
+  path="/cerez-politikasi"
+  element={<Cookies />}
+/>
+
+<Route
+  path="/rezervasyon-kosullari"
+  element={<ReservationTerms />}
+/>
 
           <Route
             path="/"
@@ -170,11 +194,15 @@ function App() {
                 element={
                   <AdminSecurity />
                 }
-              />
+                />
+
+  
+            
             </Route>
           </Route>
         </Routes>
       </AdminProvider>
+      <WhatsAppButton />
     </BrowserRouter>
   );
 }

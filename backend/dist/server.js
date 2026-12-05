@@ -22,19 +22,28 @@ import adminTranslationSyncRouter from "./routes/adminTranslationSync.js";
 import localizationsRouter from "./routes/localizations.js";
 import adminGoogleReviewsRouter from "./routes/adminGoogleReviews.js";
 import { startNotificationWorker, } from "./services/notificationWorker.js";
+import { sendContactNotificationEmail, } from "./services/contactMailService.js";
 dotenv.config();
 const app = express();
 const PORT = Number(process.env.PORT || 4000);
 /*
+
 |--------------------------------------------------------------------------
+
 | GENERAL
+
 |--------------------------------------------------------------------------
+
 */
 app.disable("x-powered-by");
 /*
+
 |--------------------------------------------------------------------------
+
 | MIDDLEWARE
+
 |--------------------------------------------------------------------------
+
 */
 app.use(cors({
     origin: process.env.FRONTEND_URL ||
@@ -46,23 +55,38 @@ app.use(express.json({
 }));
 app.use(cookieParser());
 /*
+
 |--------------------------------------------------------------------------
+
 | UPLOADS
+
 |--------------------------------------------------------------------------
+
 |
+
 | Örnek:
+
 |
+
 | http://localhost:4000/uploads/rooms/foto.jpg
+
 | http://localhost:4000/uploads/hotel/foto.jpg
+
 |
+
 |--------------------------------------------------------------------------
+
 */
 const uploadsDirectory = path.resolve(process.cwd(), "uploads");
 app.use("/uploads", express.static(uploadsDirectory));
 /*
+
 |--------------------------------------------------------------------------
+
 | ANA API
+
 |--------------------------------------------------------------------------
+
 */
 app.get("/", (_req, res) => {
     return res.json({
@@ -71,9 +95,13 @@ app.get("/", (_req, res) => {
     });
 });
 /*
+
 |--------------------------------------------------------------------------
+
 | DATABASE HEALTH
+
 |--------------------------------------------------------------------------
+
 */
 app.get("/api/health", async (_req, res) => {
     try {
@@ -96,85 +124,147 @@ app.get("/api/health", async (_req, res) => {
     }
 });
 /*
+
 |--------------------------------------------------------------------------
+
 | PUBLIC - TÜM ODALAR
+
 |--------------------------------------------------------------------------
+
 |
+
 | Sadece aktif odalar public sitede gösterilir.
+
 | Oda galerileri de burada döner.
+
 |
+
 |--------------------------------------------------------------------------
+
 */
 app.get("/api/rooms", async (_req, res) => {
     try {
         const result = await db.query(`
+
           SELECT
+
             r.id,
+
             r.slug,
+
             r.name,
+
             r.description,
+
             r.capacity,
+
             r.size,
+
             r.bed,
+
             r.base_price,
+
             r.active,
 
+
             (
+
               SELECT
+
                 ri.image_url
+
 
               FROM room_images ri
 
+
               WHERE
+
                 ri.room_id = r.id
 
+
               ORDER BY
+
                 ri.is_cover DESC,
+
                 ri.sort_order ASC,
+
                 ri.id ASC
 
+
               LIMIT 1
+
             ) AS cover_image,
 
+
             COALESCE(
+
               (
+
                 SELECT
+
                   json_agg(
+
                     json_build_object(
+
                       'id',
+
                       ri.id,
 
+
                       'image_url',
+
                       ri.image_url,
 
+
                       'sort_order',
+
                       ri.sort_order,
 
+
                       'is_cover',
+
                       ri.is_cover
+
                     )
 
+
                     ORDER BY
+
                       ri.is_cover DESC,
+
                       ri.sort_order ASC,
+
                       ri.id ASC
+
                   )
+
 
                 FROM room_images ri
 
+
                 WHERE
+
                   ri.room_id = r.id
+
               ),
+
               '[]'::json
+
             ) AS images
+
 
           FROM rooms r
 
+
           WHERE
+
             r.active = TRUE
 
+
           ORDER BY
+
             r.id ASC
+
         `);
         return res.json({
             success: true,
@@ -193,81 +283,138 @@ app.get("/api/rooms", async (_req, res) => {
 });
 app.use("/api/home-content", homeContentRouter);
 /*
+
 |--------------------------------------------------------------------------
+
 | PUBLIC - TEK ODA
+
 |--------------------------------------------------------------------------
+
 */
 app.get("/api/rooms/:slug", async (req, res) => {
     try {
         const { slug, } = req.params;
         const result = await db.query(`
+
           SELECT
+
             r.id,
+
             r.slug,
+
             r.name,
+
             r.description,
+
             r.capacity,
+
             r.size,
+
             r.bed,
+
             r.base_price,
+
             r.active,
 
+
             (
+
               SELECT
+
                 ri.image_url
+
 
               FROM room_images ri
 
+
               WHERE
+
                 ri.room_id = r.id
 
+
               ORDER BY
+
                 ri.is_cover DESC,
+
                 ri.sort_order ASC,
+
                 ri.id ASC
 
+
               LIMIT 1
+
             ) AS cover_image,
 
+
             COALESCE(
+
               (
+
                 SELECT
+
                   json_agg(
+
                     json_build_object(
+
                       'id',
+
                       ri.id,
 
+
                       'image_url',
+
                       ri.image_url,
 
+
                       'sort_order',
+
                       ri.sort_order,
 
+
                       'is_cover',
+
                       ri.is_cover
+
                     )
 
+
                     ORDER BY
+
                       ri.is_cover DESC,
+
                       ri.sort_order ASC,
+
                       ri.id ASC
+
                   )
+
 
                 FROM room_images ri
 
+
                 WHERE
+
                   ri.room_id = r.id
+
               ),
+
               '[]'::json
+
             ) AS images
+
 
           FROM rooms r
 
+
           WHERE
+
             r.slug = $1
+
             AND r.active = TRUE
 
+
           LIMIT 1
+
           `, [
             slug,
         ]);
@@ -296,21 +443,37 @@ app.get("/api/rooms/:slug", async (req, res) => {
     }
 });
 /*
+
 |--------------------------------------------------------------------------
+
 | PUBLIC - OTEL GALERİSİ
+
 |--------------------------------------------------------------------------
+
 |
+
 | GET /api/gallery
+
 | GET /api/gallery?category=lobi
+
 |
+
 | Kategoriler:
+
 |
+
 | lobi
+
 | restoran
+
 | kahvalti
+
 | genel
+
 |
+
 |--------------------------------------------------------------------------
+
 */
 app.get("/api/gallery", async (req, res) => {
     try {
@@ -340,24 +503,40 @@ app.get("/api/gallery", async (req, res) => {
         }
         if (category) {
             const result = await db.query(`
+
             SELECT
+
               id,
+
               category,
+
               title,
+
               image_url,
+
               sort_order,
+
               active,
+
               created_at
+
 
             FROM hotel_gallery
 
+
             WHERE
+
               active = TRUE
+
               AND category = $1
 
+
             ORDER BY
+
               sort_order ASC,
+
               id ASC
+
             `, [
                 category,
             ]);
@@ -367,24 +546,40 @@ app.get("/api/gallery", async (req, res) => {
             });
         }
         const result = await db.query(`
+
           SELECT
+
             id,
+
             category,
+
             title,
+
             image_url,
+
             sort_order,
+
             active,
+
             created_at
+
 
           FROM hotel_gallery
 
+
           WHERE
+
             active = TRUE
 
+
           ORDER BY
+
             category ASC,
+
             sort_order ASC,
+
             id ASC
+
         `);
         return res.json({
             success: true,
@@ -402,15 +597,21 @@ app.get("/api/gallery", async (req, res) => {
     }
 });
 /*
+
 |--------------------------------------------------------------------------
+
 | PUBLIC - İLETİŞİM MESAJI
+
 |--------------------------------------------------------------------------
+
 */
 app.post("/api/contact", async (req, res) => {
     try {
         const { fullName, phone, email, subject, message, } = req.body ?? {};
         /*
+  
          * Zorunlu alan kontrolü
+  
          */
         if (typeof fullName !==
             "string" ||
@@ -432,7 +633,9 @@ app.post("/api/contact", async (req, res) => {
             });
         }
         /*
+  
          * E-posta kontrolü
+  
          */
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (!emailRegex.test(email.trim())) {
@@ -448,35 +651,63 @@ app.post("/api/contact", async (req, res) => {
             ? phone.trim()
             : "";
         const result = await db.query(`
+
           INSERT INTO contact_messages
+
           (
+
             full_name,
+
             phone,
+
             email,
+
             subject,
+
             message,
+
             status
+
           )
+
 
           VALUES
+
           (
+
             $1,
+
             $2,
+
             $3,
+
             $4,
+
             $5,
+
             'new'
+
           )
 
+
           RETURNING
+
             id,
+
             full_name,
+
             phone,
+
             email,
+
             subject,
+
             message,
+
             status,
+
             created_at
+
           `, [
             fullName.trim(),
             cleanPhone ||
@@ -487,12 +718,22 @@ app.post("/api/contact", async (req, res) => {
             subject.trim(),
             message.trim(),
         ]);
+        const createdContact = result.rows[0];
+        void sendContactNotificationEmail({
+            fullName: createdContact.full_name,
+            phone: createdContact.phone,
+            email: createdContact.email,
+            subject: createdContact.subject,
+            message: createdContact.message,
+        }).catch((error) => {
+            console.error("Contact mail error:", error);
+        });
         return res
             .status(201)
             .json({
             success: true,
             message: "Mesajınız başarıyla gönderildi.",
-            contact: result.rows[0],
+            contact: createdContact,
         });
     }
     catch (error) {
@@ -506,35 +747,59 @@ app.post("/api/contact", async (req, res) => {
     }
 });
 /*
+
 |--------------------------------------------------------------------------
+
 | PUBLIC - OTEL BİLGİLERİ
+
 |--------------------------------------------------------------------------
+
 */
 app.get("/api/hotel", async (_req, res) => {
     try {
         const result = await db.query(`
+
           SELECT
+
             id,
+
             hotel_name,
+
             phone,
+
             email,
+
             address,
+
             city,
+
             country,
+
             whatsapp,
+
             instagram,
+
             maps_url,
+
             breakfast_start,
+
             breakfast_end,
+
             reception_text,
+
             updated_at
+
 
           FROM hotel_settings
 
+
           ORDER BY
+
             id ASC
 
+
           LIMIT 1
+
         `);
         if (!result.rowCount ||
             result.rowCount === 0) {
@@ -561,100 +826,178 @@ app.get("/api/hotel", async (_req, res) => {
     }
 });
 /*
+
 |--------------------------------------------------------------------------
+
 | PUBLIC - REZERVASYONLAR
+
 |--------------------------------------------------------------------------
+
 |
+
 | POST /api/bookings/availability
+
 | POST /api/bookings
+
 |
+
 |--------------------------------------------------------------------------
+
 */
 app.use("/api/services", servicesRouter);
 app.use("/api/bookings", bookingsRouter);
 /*
+
 |--------------------------------------------------------------------------
+
 | ADMIN - REZERVASYONLAR
+
 |--------------------------------------------------------------------------
+
 |
+
 | GET   /api/admin/bookings
+
 | PATCH /api/admin/bookings/:id/status
+
 |
+
 |--------------------------------------------------------------------------
+
 */
 app.use("/api/admin/home-content", adminHomeContentRouter);
 app.use("/api/admin/services", adminServicesRouter);
 app.use("/api/admin/bookings", adminBookingsRouter);
 /*
+
 |--------------------------------------------------------------------------
+
 | ADMIN - DASHBOARD
+
 |--------------------------------------------------------------------------
+
 */
 app.use("/api/admin/dashboard", adminDashboardRouter);
 /*
+
 |--------------------------------------------------------------------------
+
 | ADMIN - OTEL BİLGİLERİ
+
 |--------------------------------------------------------------------------
+
 |
+
 | GET /api/admin/hotel
+
 | PUT /api/admin/hotel
+
 |
+
 |--------------------------------------------------------------------------
+
 */
 app.use("/api/admin/hotel", adminHotelRouter);
 /*
+
 |--------------------------------------------------------------------------
+
 | ADMIN - ODALAR
+
 |--------------------------------------------------------------------------
+
 |
+
 | GET    /api/admin/rooms
+
 | PUT    /api/admin/rooms/:id
+
 |
+
 | POST   /api/admin/rooms/:id/images
+
 | PATCH  /api/admin/rooms/:id/images/:imageId/cover
+
 | PATCH  /api/admin/rooms/:id/images/reorder
+
 | DELETE /api/admin/rooms/:id/images/:imageId
+
 |
+
 |--------------------------------------------------------------------------
+
 */
 app.use("/api/admin/rooms", adminRoomsRouter);
 /*
+
 |--------------------------------------------------------------------------
+
 | ADMIN - OTEL GALERİSİ
+
 |--------------------------------------------------------------------------
+
 |
+
 | GET    /api/admin/gallery
+
 | POST   /api/admin/gallery/upload
+
 | PATCH  /api/admin/gallery/:id/active
+
 | PATCH  /api/admin/gallery/reorder
+
 | DELETE /api/admin/gallery/:id
+
 |
+
 |--------------------------------------------------------------------------
+
 */
 app.use("/api/admin/gallery", adminGalleryRouter);
 /*
+
 |--------------------------------------------------------------------------
+
 | ADMIN - MESAJLAR
+
 |--------------------------------------------------------------------------
+
 |
+
 | GET    /api/admin/messages
+
 | PATCH  /api/admin/messages/:id/status
+
 | DELETE /api/admin/messages/:id
+
 |
+
 |--------------------------------------------------------------------------
+
 */
 app.use("/api/admin/messages", adminMessagesRouter);
 /*
+
 |--------------------------------------------------------------------------
+
 | ADMIN - AUTH
+
 |--------------------------------------------------------------------------
+
 |
+
 | POST /api/admin/login
+
 | GET  /api/admin/me
+
 | POST /api/admin/logout
+
 | POST /api/admin/change-password
+
 |
+
 |--------------------------------------------------------------------------
+
 */
 app.use("/api/admin", adminAuthRouter);
 app.use("/api/reviews", reviewsRouter);
@@ -665,13 +1008,21 @@ app.use("/api/home-content", homeContentRouter);
 app.use("/api/admin/home-content", adminHomeContentRouter);
 app.use("/api/admin/google-reviews", adminGoogleReviewsRouter);
 /*
+
 |--------------------------------------------------------------------------
+
 | 404
+
 |--------------------------------------------------------------------------
+
 |
+
 | MUTLAKA bütün endpointlerden sonra kalmalı.
+
 |
+
 |--------------------------------------------------------------------------
+
 */
 app.use((_req, res) => {
     return res
@@ -682,9 +1033,13 @@ app.use((_req, res) => {
     });
 });
 /*
+
 |--------------------------------------------------------------------------
+
 | SERVER START
+
 |--------------------------------------------------------------------------
+
 */
 app.listen(PORT, () => {
     console.log("");

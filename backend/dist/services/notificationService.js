@@ -1,3 +1,4 @@
+import nodemailer from "nodemailer";
 import { db } from "../db.js";
 const env = (name) => process.env[name]?.trim() || "";
 function formatDate(value) {
@@ -68,7 +69,134 @@ function buildEmailHtml(booking, recipientType) {
         : booking.status === "pending"
             ? "Talebiniz otel onayını beklemektedir. Onay durumu ayrıca bildirilecektir."
             : "Bu bildirim rezervasyon durumunuz hakkında otomatik olarak gönderilmiştir.";
-    return `<!doctype html><html lang="tr"><body style="margin:0;background:#f4f0e8;font-family:Arial,Helvetica,sans-serif;color:#222"><table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="padding:32px 16px;background:#f4f0e8"><tr><td align="center"><table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="max-width:680px;background:#fff;border-radius:18px;overflow:hidden"><tr><td style="padding:34px 36px;background:#1d1e1b;color:#fff"><div style="font-size:11px;letter-spacing:2px;font-weight:700;color:#c5a36d">KÜTAHYA ŞEHİR OTEL</div><h1 style="margin:14px 0 0;font-size:27px;line-height:1.25">${escapeHtml(intro)}</h1></td></tr><tr><td style="padding:34px 36px"><div style="font-size:10px;letter-spacing:1.7px;color:#9d7b4e;font-weight:700">REZERVASYON KODU</div><div style="margin-top:8px;font-size:27px;font-weight:700">${escapeHtml(booking.bookingCode)}</div><table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="margin-top:28px;border-top:1px solid #ece7df"><tr><td style="padding:14px 0;color:#777">Misafir</td><td align="right" style="font-weight:600">${escapeHtml(booking.fullName)}</td></tr><tr><td style="padding:14px 0;border-top:1px solid #ece7df;color:#777">Telefon</td><td align="right" style="border-top:1px solid #ece7df;font-weight:600">${escapeHtml(booking.phone)}</td></tr><tr><td style="padding:14px 0;border-top:1px solid #ece7df;color:#777">E-posta</td><td align="right" style="border-top:1px solid #ece7df;font-weight:600">${escapeHtml(booking.email)}</td></tr><tr><td style="padding:14px 0;border-top:1px solid #ece7df;color:#777">Oda</td><td align="right" style="border-top:1px solid #ece7df;font-weight:600">${escapeHtml(booking.roomName)}</td></tr><tr><td style="padding:14px 0;border-top:1px solid #ece7df;color:#777">Giriş</td><td align="right" style="border-top:1px solid #ece7df;font-weight:600">${escapeHtml(formatDate(booking.checkIn))}</td></tr><tr><td style="padding:14px 0;border-top:1px solid #ece7df;color:#777">Çıkış</td><td align="right" style="border-top:1px solid #ece7df;font-weight:600">${escapeHtml(formatDate(booking.checkOut))}</td></tr><tr><td style="padding:14px 0;border-top:1px solid #ece7df;color:#777">Gece</td><td align="right" style="border-top:1px solid #ece7df;font-weight:600">${booking.nights}</td></tr><tr><td style="padding:14px 0;border-top:1px solid #ece7df;color:#777">Toplam</td><td align="right" style="border-top:1px solid #ece7df;font-weight:700">${escapeHtml(formatPrice(booking.totalPrice))} ₺</td></tr><tr><td style="padding:14px 0;border-top:1px solid #ece7df;color:#777">Durum</td><td align="right" style="border-top:1px solid #ece7df;font-weight:700;color:#9d7b4e">${eventLabel(booking.status)}</td></tr></table>${booking.specialRequest ? `<div style="margin-top:22px;padding:16px;background:#f7f3ec;border-radius:10px"><strong>Özel talep:</strong><br>${escapeHtml(booking.specialRequest)}</div>` : ""}<p style="margin:26px 0 0;color:#777;font-size:12px;line-height:1.7">${escapeHtml(note)}</p></td></tr></table></td></tr></table></body></html>`;
+    const status = eventLabel(booking.status);
+    return `
+<!doctype html>
+<html lang="tr">
+  <body style="margin:0;padding:0;background:#f3efe7;font-family:Arial,Helvetica,sans-serif;color:#242522;">
+    <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="background:#f3efe7;padding:32px 14px;">
+      <tr>
+        <td align="center">
+          <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="max-width:720px;background:#ffffff;border-radius:24px;overflow:hidden;box-shadow:0 18px 50px rgba(35,28,20,.10);">
+
+            <tr>
+              <td style="background:#20211e;padding:34px 36px 30px;color:#ffffff;">
+                <div style="font-size:10px;letter-spacing:2.2px;font-weight:700;color:#c7a46d;">
+                  KÜTAHYA ŞEHİR OTEL
+                </div>
+
+                <h1 style="margin:12px 0 0;font-size:30px;line-height:1.2;font-weight:700;">
+                  ${escapeHtml(intro)}
+                </h1>
+
+                <p style="margin:10px 0 0;font-size:13px;line-height:1.7;color:rgba(255,255,255,.58);">
+                  Yeni rezervasyon bilgileri aşağıdadır.
+                </p>
+              </td>
+            </tr>
+
+            <tr>
+              <td style="padding:28px 32px 10px;">
+                <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="background:#f8f4ed;border:1px solid #eee5d8;border-radius:18px;">
+                  <tr>
+                    <td style="padding:20px 22px;">
+                      <div style="font-size:9px;letter-spacing:1.8px;font-weight:700;color:#9d7b4e;">
+                        REZERVASYON KODU
+                      </div>
+                      <div style="margin-top:7px;font-size:26px;line-height:1.25;font-weight:800;color:#222;">
+                        ${escapeHtml(booking.bookingCode)}
+                      </div>
+                    </td>
+                    <td align="right" style="padding:20px 22px;">
+                      <span style="display:inline-block;padding:9px 13px;border-radius:999px;background:#efe5d7;color:#8e693d;font-size:11px;font-weight:700;">
+                        ${escapeHtml(status)}
+                      </span>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr>
+              <td style="padding:14px 32px 4px;">
+                <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="border-collapse:separate;border-spacing:0 10px;">
+
+                  <tr>
+                    <td width="50%" style="padding:17px 18px;background:#faf8f4;border:1px solid #eee8df;border-radius:14px;">
+                      <div style="font-size:9px;letter-spacing:1.4px;color:#8b8379;font-weight:700;">MİSAFİR ADI SOYADI</div>
+                      <div style="margin-top:7px;font-size:15px;font-weight:700;color:#252622;">${escapeHtml(booking.fullName)}</div>
+                    </td>
+                    <td width="50%" style="padding:17px 18px;background:#faf8f4;border:1px solid #eee8df;border-radius:14px;">
+                      <div style="font-size:9px;letter-spacing:1.4px;color:#8b8379;font-weight:700;">MİSAFİR TELEFONU</div>
+                      <div style="margin-top:7px;font-size:15px;font-weight:700;color:#252622;">${escapeHtml(booking.phone)}</div>
+                    </td>
+                  </tr>
+
+                  <tr>
+                    <td width="50%" style="padding:17px 18px;background:#faf8f4;border:1px solid #eee8df;border-radius:14px;">
+                      <div style="font-size:9px;letter-spacing:1.4px;color:#8b8379;font-weight:700;">MİSAFİR E-POSTA</div>
+                      <div style="margin-top:7px;font-size:15px;font-weight:700;color:#252622;word-break:break-word;">${escapeHtml(booking.email)}</div>
+                    </td>
+                    <td width="50%" style="padding:17px 18px;background:#faf8f4;border:1px solid #eee8df;border-radius:14px;">
+                      <div style="font-size:9px;letter-spacing:1.4px;color:#8b8379;font-weight:700;">ODA TİPİ</div>
+                      <div style="margin-top:7px;font-size:15px;font-weight:700;color:#252622;">${escapeHtml(booking.roomName)}</div>
+                    </td>
+                  </tr>
+
+                  <tr>
+                    <td width="50%" style="padding:17px 18px;background:#faf8f4;border:1px solid #eee8df;border-radius:14px;">
+                      <div style="font-size:9px;letter-spacing:1.4px;color:#8b8379;font-weight:700;">GİRİŞ TARİHİ</div>
+                      <div style="margin-top:7px;font-size:15px;font-weight:700;color:#252622;">${escapeHtml(formatDate(booking.checkIn))}</div>
+                    </td>
+                    <td width="50%" style="padding:17px 18px;background:#faf8f4;border:1px solid #eee8df;border-radius:14px;">
+                      <div style="font-size:9px;letter-spacing:1.4px;color:#8b8379;font-weight:700;">ÇIKIŞ TARİHİ</div>
+                      <div style="margin-top:7px;font-size:15px;font-weight:700;color:#252622;">${escapeHtml(formatDate(booking.checkOut))}</div>
+                    </td>
+                  </tr>
+
+                  <tr>
+                    <td width="50%" style="padding:17px 18px;background:#faf8f4;border:1px solid #eee8df;border-radius:14px;">
+                      <div style="font-size:9px;letter-spacing:1.4px;color:#8b8379;font-weight:700;">TOPLAM GECE</div>
+                      <div style="margin-top:7px;font-size:15px;font-weight:700;color:#252622;">${booking.nights} gece</div>
+                    </td>
+                    <td width="50%" style="padding:17px 18px;background:#f3eadf;border:1px solid #e5d3bb;border-radius:14px;">
+                      <div style="font-size:9px;letter-spacing:1.4px;color:#9d7b4e;font-weight:700;">TOPLAM TUTAR</div>
+                      <div style="margin-top:7px;font-size:20px;font-weight:800;color:#8e6738;">${escapeHtml(formatPrice(booking.totalPrice))} ₺</div>
+                    </td>
+                  </tr>
+
+                </table>
+              </td>
+            </tr>
+
+            ${booking.specialRequest
+        ? `
+                <tr>
+                  <td style="padding:10px 32px 0;">
+                    <div style="padding:18px 20px;background:#f3eee6;border:1px solid #e8dfd3;border-radius:14px;">
+                      <div style="font-size:9px;letter-spacing:1.5px;color:#9d7b4e;font-weight:700;">ÖZEL TALEP</div>
+                      <div style="margin-top:8px;font-size:13px;line-height:1.7;color:#514d46;">${escapeHtml(booking.specialRequest)}</div>
+                    </div>
+                  </td>
+                </tr>
+                `
+        : ""}
+
+            <tr>
+              <td style="padding:24px 32px 30px;">
+                <p style="margin:0;font-size:11px;line-height:1.7;color:#898178;">
+                  ${escapeHtml(note)}
+                </p>
+              </td>
+            </tr>
+
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
+`;
 }
 function buildEmailText(booking, recipientType) {
     const intro = recipientType === "hotel"
@@ -79,14 +207,14 @@ function buildEmailText(booking, recipientType) {
         intro,
         "",
         `Rezervasyon Kodu: ${booking.bookingCode}`,
-        `Misafir: ${booking.fullName}`,
-        `Telefon: ${booking.phone}`,
-        `E-posta: ${booking.email}`,
-        `Oda: ${booking.roomName}`,
-        `Giriş: ${formatDate(booking.checkIn)}`,
-        `Çıkış: ${formatDate(booking.checkOut)}`,
-        `Gece: ${booking.nights}`,
-        `Toplam: ${formatPrice(booking.totalPrice)} TL`,
+        `Misafir Adı Soyadı: ${booking.fullName}`,
+        `Misafir Telefonu: ${booking.phone}`,
+        `Misafir E-posta: ${booking.email}`,
+        `Oda Tipi: ${booking.roomName}`,
+        `Giriş Tarihi: ${formatDate(booking.checkIn)}`,
+        `Çıkış Tarihi: ${formatDate(booking.checkOut)}`,
+        `Toplam Gece: ${booking.nights}`,
+        `Toplam Tutar: ${formatPrice(booking.totalPrice)} TL`,
         `Durum: ${eventLabel(booking.status)}`,
         booking.specialRequest ? `Özel Talep: ${booking.specialRequest}` : "",
     ].filter(Boolean).join("\n");
@@ -106,42 +234,46 @@ function buildSmsText(booking, recipientType) {
     }
     return `Kutahya Sehir Otel: Rezervasyon talebiniz alindi. Kod ${booking.bookingCode}. Giris ${formatDate(booking.checkIn)}, cikis ${formatDate(booking.checkOut)}. Otel onayi bekleniyor.`;
 }
-async function sendWithResend(job) {
-    const apiKey = env("RESEND_API_KEY");
-    const from = env("RESEND_FROM_EMAIL");
-    if (!apiKey || !from) {
-        throw new Error("RESEND_API_KEY veya RESEND_FROM_EMAIL tanımlı değil.");
+async function sendWithSmtp(job) {
+    const host = env("SMTP_HOST");
+    const port = Number(env("SMTP_PORT") || "465");
+    const secure = (env("SMTP_SECURE") || "true").toLowerCase() === "true";
+    const user = env("SMTP_USER");
+    const pass = env("SMTP_PASS");
+    const fromEmail = env("SMTP_FROM_EMAIL") || user;
+    const fromName = env("SMTP_FROM_NAME") || "Kütahya Şehir Otel";
+    if (!host || !user || !pass || !fromEmail) {
+        throw new Error("SMTP_HOST, SMTP_USER, SMTP_PASS veya SMTP_FROM_EMAIL tanımlı değil.");
+    }
+    if (!Number.isFinite(port) || port <= 0) {
+        throw new Error("SMTP_PORT geçersiz.");
     }
     const booking = job.payload;
-    const subject = job.recipient_type === "hotel"
-        ? booking.status === "pending"
-            ? `Yeni Rezervasyon | ${booking.bookingCode}`
-            : `Rezervasyon Durumu | ${booking.bookingCode}`
+    const subject = booking.status === "pending"
+        ? `Yeni Rezervasyon | ${booking.bookingCode}`
         : booking.status === "confirmed"
-            ? `Rezervasyonunuz Onaylandı | ${booking.bookingCode}`
-            : booking.status === "cancelled"
-                ? `Rezervasyon Durumu | ${booking.bookingCode}`
-                : `Rezervasyon Talebiniz Alındı | ${booking.bookingCode}`;
-    const response = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-            Authorization: `Bearer ${apiKey}`,
-            "Content-Type": "application/json",
-            "Idempotency-Key": job.idempotency_key,
+            ? `Rezervasyon Onaylandı | ${booking.bookingCode}`
+            : `Rezervasyon İptal Edildi | ${booking.bookingCode}`;
+    const transporter = nodemailer.createTransport({
+        host,
+        port,
+        secure,
+        auth: {
+            user,
+            pass,
         },
-        body: JSON.stringify({
-            from,
-            to: [job.recipient_address],
-            subject,
-            html: buildEmailHtml(booking, job.recipient_type),
-            text: buildEmailText(booking, job.recipient_type),
-        }),
     });
-    const data = await response.json();
-    if (!response.ok) {
-        throw new Error(data.message || data.error || `Resend HTTP ${response.status}`);
-    }
-    return data.id || null;
+    const info = await transporter.sendMail({
+        from: `"${fromName}" <${fromEmail}>`,
+        to: job.recipient_address,
+        subject,
+        html: buildEmailHtml(booking, job.recipient_type),
+        text: buildEmailText(booking, job.recipient_type),
+        headers: {
+            "X-KSO-Notification-Key": job.idempotency_key,
+        },
+    });
+    return info.messageId || null;
 }
 async function sendWithNetgsm(job) {
     const usercode = env("NETGSM_USERCODE");
@@ -243,7 +375,7 @@ export async function processPendingNotifications(limit = 20) {
         for (const job of jobs) {
             try {
                 const providerId = job.channel === "email"
-                    ? await sendWithResend(job)
+                    ? await sendWithSmtp(job)
                     : await sendWithNetgsm(job);
                 await db.query(`UPDATE notification_jobs
            SET status='sent', attempts=attempts+1,
