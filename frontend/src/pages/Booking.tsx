@@ -1,3 +1,4 @@
+import { useSiteCopy } from "../i18n/siteCopy";
 import {
   useMemo,
   useState,
@@ -314,6 +315,8 @@ const bookingExtra: Record<
 };
 
 function Booking() {
+  const siteCopy = useSiteCopy();
+
   const [searchParams] = useSearchParams();
 
   const {
@@ -565,7 +568,7 @@ function Booking() {
       );
 
       setError(
-        error instanceof Error
+        language === "tr" && error instanceof Error
           ? error.message
           : extra.availabilityError
       );
@@ -629,7 +632,7 @@ function Booking() {
       );
     } catch (error) {
       setError(
-        error instanceof Error
+        language === "tr" && error instanceof Error
           ? error.message
           : extra.bookingError
       );
@@ -651,7 +654,7 @@ function Booking() {
       `${Number(
         completedBooking.total_price
       ).toLocaleString(
-        "tr-TR"
+        language
       )} ₺`;
 
     return (
@@ -725,13 +728,9 @@ function Booking() {
               <div className="mx-auto max-w-[980px]">
                 <div className="mb-6 flex items-end gap-5">
                   <div>
-                    <p className="text-[8px] font-semibold tracking-[0.22em] text-[#9d7b4e]">
-                      REZERVASYON DETAYLARI
-                    </p>
+                    <p className="text-[8px] font-semibold tracking-[0.22em] text-[#9d7b4e]">{siteCopy("REZERVASYON DETAYLARI")}</p>
 
-                    <h2 className="mt-2 text-[28px] font-semibold tracking-[-0.025em] text-[#252621] sm:text-[34px]">
-                      Rezervasyon Bilgileri
-                    </h2>
+                    <h2 className="mt-2 text-[28px] font-semibold tracking-[-0.025em] text-[#252621] sm:text-[34px]">{siteCopy("Rezervasyon Bilgileri")}</h2>
                   </div>
 
                   <div className="mb-2 hidden h-px flex-1 bg-black/[0.07] sm:block" />
@@ -740,54 +739,50 @@ function Booking() {
                 <div className="overflow-hidden rounded-[24px] border border-black/[0.07] bg-white shadow-[0_16px_45px_rgba(30,24,18,0.045)]">
                   <div className="grid md:grid-cols-2">
                     <ReservationDetail
-                      label="Misafir Adı Soyadı"
+                      label={siteCopy("Misafir Adı Soyadı")}
                       value={
                         completedBooking.full_name
                       }
                     />
 
                     <ReservationDetail
-                      label="Misafir Telefonu"
+                      label={siteCopy("Misafir Telefonu")}
                       value={
                         completedBooking.phone
                       }
                     />
 
                     <ReservationDetail
-                      label="Misafir E-posta"
+                      label={siteCopy("Misafir E-posta")}
                       value={
                         completedBooking.email
                       }
                     />
 
                     <ReservationDetail
-                      label="Oda Tipi"
+                      label={siteCopy("Oda Tipi")}
                       value={
                         completedRoomName
                       }
                     />
 
                     <ReservationDetail
-                      label="Giriş Tarihi"
-                      value={formatLongDate(
-                        completedBooking.check_in
-                      )}
+                      label={siteCopy("Giriş Tarihi")}
+                      value={formatLongDate(completedBooking.check_in, language)}
                     />
 
                     <ReservationDetail
-                      label="Çıkış Tarihi"
-                      value={formatLongDate(
-                        completedBooking.check_out
-                      )}
+                      label={siteCopy("Çıkış Tarihi")}
+                      value={formatLongDate(completedBooking.check_out, language)}
                     />
 
                     <ReservationDetail
-                      label="Toplam Gece"
+                      label={siteCopy("Toplam Gece")}
                       value={`${completedBooking.nights} gece`}
                     />
 
                     <ReservationDetail
-                      label="Toplam Tutar"
+                      label={siteCopy("Toplam Tutar")}
                       value={
                         completedTotal
                       }
@@ -798,9 +793,7 @@ function Booking() {
 
                 {completedBooking.special_request && (
                   <div className="mt-5 rounded-[20px] border border-black/[0.07] bg-[#f1eadf] px-6 py-5 sm:px-7">
-                    <p className="text-[8px] font-semibold tracking-[0.2em] text-[#9d7b4e]">
-                      ÖZEL TALEP
-                    </p>
+                    <p className="text-[8px] font-semibold tracking-[0.2em] text-[#9d7b4e]">{siteCopy("ÖZEL TALEP")}</p>
 
                     <p className="mt-3 text-[13px] leading-6 text-[#514d46]">
                       {
@@ -812,9 +805,7 @@ function Booking() {
 
                 <div className="mt-5 flex flex-col gap-4 rounded-[20px] border border-[#b4915c]/20 bg-[#fffaf2] px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
                   <div>
-                    <p className="text-[8px] font-semibold tracking-[0.2em] text-[#9d7b4e]">
-                      DURUM
-                    </p>
+                    <p className="text-[8px] font-semibold tracking-[0.2em] text-[#9d7b4e]">{siteCopy("DURUM")}</p>
 
                     <div className="mt-2 inline-flex items-center gap-2 rounded-full border border-[#b4915c]/25 bg-[#b4915c]/10 px-3.5 py-2">
                       <span className="h-2 w-2 rounded-full bg-[#b4915c]" />
@@ -1286,23 +1277,17 @@ function Booking() {
                     />
 
                     <span className="text-[11px] leading-5 text-[#6f6a62]">
-                      <Link
+                      {siteCopy("Okudum ve bilgilendirildim:")} {" "}<Link
                         to="/kvkk"
                         target="_blank"
                         className="font-semibold text-[#8f6b3e] underline underline-offset-2"
-                      >
-                        KVKK Aydınlatma Metni
-                      </Link>
-                      {" "}ve{" "}
+                      >{siteCopy("KVKK Aydınlatma Metni")}</Link>
+                      {" "}{siteCopy("ve")}{" "}
                       <Link
                         to="/rezervasyon-kosullari"
                         target="_blank"
                         className="font-semibold text-[#8f6b3e] underline underline-offset-2"
-                      >
-                        Rezervasyon, İptal ve İade Koşulları
-                      </Link>
-                      ’nı okudum ve bilgilendirildim.
-                    </span>
+                      >{siteCopy("Rezervasyon, İptal ve İade Koşulları")}</Link>.</span>
                   </label>
 
                   <button
@@ -1380,7 +1365,7 @@ function Booking() {
                       value={`${Number(
                         selectedRoom.base_price
                       ).toLocaleString(
-                        "tr-TR"
+                        language
                       )} ₺`}
                     />
                   </div>
@@ -1399,7 +1384,7 @@ function Booking() {
                         ) *
                         availability.search.nights
                       ).toLocaleString(
-                        "tr-TR"
+                        language
                       )}{" "}
                       ₺
                     </p>
@@ -1425,30 +1410,7 @@ function Booking() {
    PREMIUM CUSTOM DATE RANGE PICKER
 ============================================================================ */
 
-const monthNames = [
-  "Ocak",
-  "Şubat",
-  "Mart",
-  "Nisan",
-  "Mayıs",
-  "Haziran",
-  "Temmuz",
-  "Ağustos",
-  "Eylül",
-  "Ekim",
-  "Kasım",
-  "Aralık",
-];
 
-const weekdayNames = [
-  "Pzt",
-  "Sal",
-  "Çar",
-  "Per",
-  "Cum",
-  "Cmt",
-  "Paz",
-];
 
 function DateRangePicker({
   checkIn,
@@ -1468,6 +1430,9 @@ function DateRangePicker({
     checkOut: string
   ) => void;
 }) {
+  const siteCopy = useSiteCopy();
+  const { language } = useLanguage();
+
   const [
     open,
     setOpen,
@@ -1736,7 +1701,7 @@ function DateRangePicker({
         <>
           <button
             type="button"
-            aria-label="Takvimi kapat"
+            aria-label={siteCopy("Takvimi kapat")}
             onClick={() =>
               setOpen(false)
             }
@@ -1762,20 +1727,16 @@ function DateRangePicker({
                     </span>
 
                     <div>
-                      <p className="font-display text-[20px] leading-none text-[#222]">
-                        Tarihleri Seçin
-                      </p>
+                      <p className="font-display text-[20px] leading-none text-[#222]">{siteCopy("Tarihleri Seçin")}</p>
 
-                      <p className="mt-2 text-[10px] leading-5 text-black/40">
-                        Giriş ve çıkış tarihlerini aynı takvimden seçebilirsiniz.
-                      </p>
+                      <p className="mt-2 text-[10px] leading-5 text-black/40">{siteCopy("Giriş ve çıkış tarihlerini aynı takvimden seçebilirsiniz.")}</p>
                     </div>
                   </div>
                 </div>
 
                 <div className="mt-4 divide-y divide-black/[0.07]">
                   <QuickDateButton
-                    label="Bugün"
+                    label={siteCopy("Bugün")}
                     onClick={() =>
                       applyPreset(
                         "today"
@@ -1784,7 +1745,7 @@ function DateRangePicker({
                   />
 
                   <QuickDateButton
-                    label="Yarın"
+                    label={siteCopy("Yarın")}
                     onClick={() =>
                       applyPreset(
                         "tomorrow"
@@ -1793,7 +1754,7 @@ function DateRangePicker({
                   />
 
                   <QuickDateButton
-                    label="Bu Hafta Sonu"
+                    label={siteCopy("Bu Hafta Sonu")}
                     onClick={() =>
                       applyPreset(
                         "weekend"
@@ -1802,7 +1763,7 @@ function DateRangePicker({
                   />
 
                   <QuickDateButton
-                    label="Gelecek Hafta"
+                    label={siteCopy("Gelecek Hafta")}
                     onClick={() =>
                       applyPreset(
                         "nextWeek"
@@ -1816,7 +1777,7 @@ function DateRangePicker({
                 <div className="mb-5 flex items-center justify-between">
                   <button
                     type="button"
-                    aria-label="Önceki ay"
+                    aria-label={siteCopy("Önceki ay")}
                     onClick={() =>
                       setVisibleMonth(
                         addMonths(
@@ -1832,13 +1793,11 @@ function DateRangePicker({
                     />
                   </button>
 
-                  <p className="text-[9px] font-semibold tracking-[0.18em] text-[#9d7b4e]">
-                    GİRİŞ VE ÇIKIŞ TARİHİ
-                  </p>
+                  <p className="text-[9px] font-semibold tracking-[0.18em] text-[#9d7b4e]">{siteCopy("GİRİŞ VE ÇIKIŞ TARİHİ")}</p>
 
                   <button
                     type="button"
-                    aria-label="Sonraki ay"
+                    aria-label={siteCopy("Sonraki ay")}
                     onClick={() =>
                       setVisibleMonth(
                         addMonths(
@@ -1904,32 +1863,25 @@ function DateRangePicker({
                     </span>
 
                     <div className="min-w-0">
-                      <p className="text-[8px] font-semibold tracking-[0.16em] text-black/30">
-                        SEÇİLEN TARİHLER
-                      </p>
+                      <p className="text-[8px] font-semibold tracking-[0.16em] text-black/30">{siteCopy("SEÇİLEN TARİHLER")}</p>
 
                       <p className="mt-1 truncate text-[12px] font-medium text-[#333]">
                         {checkIn
-                          ? formatLongDate(
-                              checkIn
-                            )
-                          : "Giriş seçilmedi"}
+                          ? formatLongDate(checkIn, language)
+                          : siteCopy("Giriş seçilmedi")}
 
                         <span className="mx-2 text-[#b4915c]">
                           →
                         </span>
 
                         {checkOut
-                          ? formatLongDate(
-                              checkOut
-                            )
-                          : "Çıkış seçilmedi"}
+                          ? formatLongDate(checkOut, language)
+                          : siteCopy("Çıkış seçilmedi")}
 
                         {nights >
                           0 && (
                           <span className="ml-3 text-black/35">
-                            · {nights} gece
-                          </span>
+                            · {nights}{" " + siteCopy("gece")}</span>
                         )}
                       </p>
                     </div>
@@ -1945,10 +1897,7 @@ function DateRangePicker({
                       setOpen(false)
                     }
                     className="flex h-12 shrink-0 items-center justify-between gap-6 rounded-[14px] bg-[#a9824e] px-6 text-[8px] font-semibold tracking-[0.16em] text-white transition hover:bg-[#181916] disabled:cursor-not-allowed disabled:opacity-35"
-                  >
-                    TARİHLERİ UYGULA
-
-                    <ArrowRight
+                  >{siteCopy("TARİHLERİ UYGULA")}<ArrowRight
                       size={14}
                     />
                   </button>
@@ -1973,6 +1922,9 @@ function CalendarFieldButton({
   active: boolean;
   onClick: () => void;
 }) {
+  const siteCopy = useSiteCopy();
+  const { language } = useLanguage();
+
   return (
     <button
       type="button"
@@ -2004,10 +1956,8 @@ function CalendarFieldButton({
           }`}
         >
           {value
-            ? formatLongDate(
-                value
-              )
-            : "Tarih Seçin"}
+            ? formatLongDate(value, language)
+            : siteCopy("Tarih Seçin")}
         </span>
       </span>
 
@@ -2063,6 +2013,9 @@ function CalendarMonth({
     date: Date
   ) => void;
 }) {
+  const { language } = useLanguage();
+  const monthNames = Array.from({ length: 12 }, (_, i) => new Intl.DateTimeFormat(language, { month: "long", calendar: "gregory" }).format(new Date(2024, i, 1)));
+  const weekdayNames = Array.from({ length: 7 }, (_, i) => new Intl.DateTimeFormat(language, { weekday: "short" }).format(new Date(2024, 0, 1 + i)));
   const days =
     buildCalendarDays(
       month
@@ -2373,7 +2326,7 @@ function sameDay(
 }
 
 function formatLongDate(
-  value: string
+  value: string, language: string
 ) {
   const date =
     parseLocalDate(
@@ -2389,11 +2342,11 @@ function formatLongDate(
   }
 
   return new Intl.DateTimeFormat(
-    "tr-TR",
+    language,
     {
       day: "2-digit",
       month: "long",
-      year: "numeric",
+      year: "numeric", calendar: "gregory",
     }
   ).format(date);
 }
@@ -2418,6 +2371,7 @@ function GuestCounter({
   onMinus: () => void;
   onPlus: () => void;
 }) {
+  const siteCopy = useSiteCopy();
   return (
     <div className="flex min-h-[86px] items-center gap-3 rounded-[18px] border border-black/[0.05] bg-white px-4 transition hover:border-[#b4915c]/45 hover:shadow-[0_10px_28px_rgba(0,0,0,0.05)]">
       <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-[#f1eadf] text-[#2a2b28]">
@@ -2443,7 +2397,7 @@ function GuestCounter({
           disabled={
             value <= min
           }
-          aria-label={`${label} azalt`}
+          aria-label={`${label}: ${siteCopy("azalt")}`}
           className="flex h-8 w-8 items-center justify-center rounded-full border border-black/[0.08] text-black/50 transition hover:border-[#b4915c] hover:text-[#9d7b4e] disabled:cursor-not-allowed disabled:opacity-25"
         >
           <Minus
@@ -2456,7 +2410,7 @@ function GuestCounter({
           onClick={
             onPlus
           }
-          aria-label={`${label} artır`}
+          aria-label={`${label}: ${siteCopy("artır")}`}
           className="flex h-8 w-8 items-center justify-center rounded-full border border-black/[0.08] text-black/50 transition hover:border-[#b4915c] hover:text-[#9d7b4e]"
         >
           <Plus
@@ -2552,6 +2506,7 @@ function RoomChoice({
   totalLabel: string;
   localizedName: string;
 }) {
+  const { language } = useLanguage();
   const local =
     localRooms.find(
       (item) =>
@@ -2647,7 +2602,7 @@ function RoomChoice({
               {Number(
                 room.base_price
               ).toLocaleString(
-                "tr-TR"
+                language
               )}{" "}
               ₺
             </p>
@@ -2668,7 +2623,7 @@ function RoomChoice({
               ) *
               nights
             ).toLocaleString(
-              "tr-TR"
+              language
             )}{" "}
             ₺
           </p>

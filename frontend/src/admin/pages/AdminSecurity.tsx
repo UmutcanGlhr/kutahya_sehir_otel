@@ -1,357 +1,111 @@
-import {
-  useState,
-  type FormEvent,
-} from "react";
-
-import {
-  Check,
-  Eye,
-  EyeOff,
-  Lock,
-  ShieldCheck,
-} from "lucide-react";
-
-import {
-  useNavigate,
-} from "react-router-dom";
-
-import {
-  changeAdminPassword,
-} from "../../lib/api";
-
-import {
-  useAdmin,
-} from "../AdminContext";
+import { useId, useState, type FormEvent } from "react";
+import { Check, Eye, EyeOff, ShieldCheck } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { changeAdminPassword } from "../../lib/api";
+import { useAdmin } from "../AdminContext";
 
 function AdminSecurity() {
-  const navigate =
-    useNavigate();
+  const navigate = useNavigate();
+  const { logout } = useAdmin();
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showCurrent, setShowCurrent] = useState(false);
+  const [showNew, setShowNew] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
-  const {
-    logout,
-  } = useAdmin();
-
-  const [
-    currentPassword,
-    setCurrentPassword,
-  ] = useState("");
-
-  const [
-    newPassword,
-    setNewPassword,
-  ] = useState("");
-
-  const [
-    confirmPassword,
-    setConfirmPassword,
-  ] = useState("");
-
-  const [
-    showCurrent,
-    setShowCurrent,
-  ] = useState(false);
-
-  const [
-    showNew,
-    setShowNew,
-  ] = useState(false);
-
-  const [
-    sending,
-    setSending,
-  ] = useState(false);
-
-  const [
-    error,
-    setError,
-  ] = useState("");
-
-  const [
-    success,
-    setSuccess,
-  ] = useState("");
-
-  async function handleSubmit(
-    event:
-      FormEvent<HTMLFormElement>
-  ) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-
-    if (sending) {
-      return;
-    }
-
+    if (sending || success) return;
     setError("");
     setSuccess("");
 
-    if (
-      newPassword.length <
-      10
-    ) {
-      setError(
-        "Yeni şifre en az 10 karakter olmalıdır."
-      );
-
+    if (newPassword.length < 10) {
+      setError("Yeni şifre en az 10 karakter olmalıdır.");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setError("Yeni şifreler birbiriyle eşleşmiyor.");
       return;
     }
 
-    if (
-      newPassword !==
-      confirmPassword
-    ) {
-      setError(
-        "Yeni şifreler birbiriyle eşleşmiyor."
-      );
-
-      return;
-    }
-
+    setSending(true);
     try {
-      setSending(true);
-
-      const message =
-        await changeAdminPassword(
-          currentPassword,
-          newPassword
-        );
-
-      setSuccess(message);
-
+      const message = await changeAdminPassword(currentPassword, newPassword);
+      setSuccess(message || "Şifreniz değiştirildi.");
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
-
-      /*
-       * Backend cookie'yi sildiği için
-       * frontend admin state'ini de
-       * temizliyoruz.
-       */
-      setTimeout(
-        async () => {
-          try {
-            await logout();
-          } catch {
-            // Cookie zaten backend
-            // tarafından silinmiş olabilir.
-          }
-
-          navigate(
-            "/admin/giris",
-            {
-              replace: true,
-            }
-          );
-        },
-        1800
-      );
+      setShowCurrent(false);
+      setShowNew(false);
+      setShowConfirm(false);
     } catch (error) {
-      setError(
-        error instanceof Error
-          ? error.message
-          : "Şifre değiştirilemedi."
-      );
-    } finally {
+      setError(error instanceof Error ? error.message : "Şifre değiştirilemedi.");
       setSending(false);
+      return;
+    }
+
+    // Backend şifre değişikliğinde oturumu kapatır. Context'i de temizle.
+    try {
+      await logout();
+    } catch {
+      // Oturum cookie'si backend tarafından zaten silinmiş olabilir.
+    } finally {
+      navigate("/admin/giris", { replace: true });
     }
   }
 
   return (
-    <div>
-      {/* TITLE */}
-      <div className="mb-10">
-        <div className="mb-4 flex items-center gap-3">
-          <span className="h-px w-8 bg-[#a17d4c]" />
+    <div className="space-y-5 text-slate-900">
+      <header>
+        <h1 className="text-2xl font-semibold">Güvenlik</h1>
+        <p className="mt-1 text-sm text-slate-500">Yönetici hesabınızın şifresini değiştirin.</p>
+      </header>
 
-          <span className="text-[9px] font-semibold tracking-[0.25em] text-[#9d7b4e]">
-            HESAP GÜVENLİĞİ
-          </span>
-        </div>
-
-        <h1 className="font-display text-[48px] leading-none text-[#222] sm:text-[62px]">
-          Şifre
-          <span className="italic text-[#9d7b4e]">
-            {" "}
-            değiştir.
-          </span>
-        </h1>
-
-        <p className="mt-5 max-w-[650px] text-sm leading-7 text-[#77736b]">
-          Yönetim panelinizin
-          güvenliği için güçlü ve
-          yalnızca sizin bildiğiniz
-          bir şifre kullanın.
-        </p>
-      </div>
-
-      <div className="grid gap-7 xl:grid-cols-[1fr_0.55fr]">
-
-        {/* FORM */}
-        <div className="border border-black/[0.07] bg-white p-7 sm:p-10">
-          <form
-            onSubmit={
-              handleSubmit
-            }
-            className="space-y-8"
-          >
-            {/* CURRENT */}
-            <PasswordField
-              label="MEVCUT ŞİFRE"
-              value={
-                currentPassword
-              }
-              onChange={
-                setCurrentPassword
-              }
-              visible={
-                showCurrent
-              }
-              onToggle={() =>
-                setShowCurrent(
-                  (value) =>
-                    !value
-                )
-              }
-            />
-
-            {/* NEW */}
-            <PasswordField
-              label="YENİ ŞİFRE"
-              value={
-                newPassword
-              }
-              onChange={
-                setNewPassword
-              }
-              visible={
-                showNew
-              }
-              onToggle={() =>
-                setShowNew(
-                  (value) =>
-                    !value
-                )
-              }
-            />
-
-            {/* CONFIRM */}
-            <PasswordField
-              label="YENİ ŞİFRE TEKRAR"
-              value={
-                confirmPassword
-              }
-              onChange={
-                setConfirmPassword
-              }
-              visible={
-                showNew
-              }
-              onToggle={() =>
-                setShowNew(
-                  (value) =>
-                    !value
-                )
-              }
-            />
-
-            {/* ERROR */}
-            {error && (
-              <div className="border-l-2 border-red-700 bg-red-50 px-5 py-4">
-                <p className="text-xs leading-6 text-red-800">
-                  {error}
-                </p>
-              </div>
-            )}
-
-            {/* SUCCESS */}
-            {success && (
-              <div className="flex items-start gap-3 border-l-2 border-green-700 bg-green-50 px-5 py-4">
-                <Check
-                  size={17}
-                  className="mt-1 shrink-0 text-green-700"
-                />
-
-                <p className="text-xs leading-6 text-green-800">
-                  {success}
-                </p>
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={sending}
-              className="flex h-16 w-full items-center justify-between bg-[#1d1e1b] px-7 text-[10px] font-semibold tracking-[0.18em] text-white transition hover:bg-[#b4915c] disabled:cursor-not-allowed disabled:opacity-60 sm:w-[320px]"
-            >
-              <span>
-                {sending
-                  ? "DEĞİŞTİRİLİYOR..."
-                  : "ŞİFREYİ DEĞİŞTİR"}
-              </span>
-
-              <ShieldCheck
-                size={17}
-              />
-            </button>
-          </form>
-        </div>
-
-        {/* INFO */}
-        <aside className="bg-[#1b1c19] p-8 text-white sm:p-10">
-          <ShieldCheck
-            size={28}
-            strokeWidth={1.3}
-            className="text-[#c5a36d]"
-          />
-
-          <span className="mt-8 block text-[8px] font-semibold tracking-[0.23em] text-[#c5a36d]">
-            GÜVENLİ ŞİFRE
-          </span>
-
-          <h2 className="font-display mt-4 text-[38px] leading-none">
-            Hesabınızı
-            <br />
-
-            <span className="italic text-[#d9be94]">
-              koruyun.
-            </span>
-          </h2>
-
-          <div className="mt-8 space-y-4 text-xs leading-6 text-white/45">
-            <p>
-              • En az 10 karakter
-              kullanın.
-            </p>
-
-            <p>
-              • Büyük ve küçük harf
-              kullanın.
-            </p>
-
-            <p>
-              • Rakam ve özel karakter
-              ekleyin.
-            </p>
-
-            <p>
-              • Başka sitelerde
-              kullandığınız şifreyi
-              burada kullanmayın.
-            </p>
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,560px)_minmax(0,360px)]">
+        <section className="rounded-md border border-slate-200 bg-white">
+          <div className="border-b border-slate-200 px-5 py-4">
+            <h2 className="text-base font-semibold">Şifre değiştir</h2>
+            <p className="mt-1 text-sm text-slate-500">İşlemden sonra yeni şifrenizle tekrar giriş yapmanız gerekir.</p>
           </div>
+          <form onSubmit={handleSubmit} className="space-y-4 p-5">
+            <PasswordField label="Mevcut şifre" value={currentPassword}
+              onChange={setCurrentPassword} visible={showCurrent}
+              onToggle={() => setShowCurrent((value) => !value)}
+              autoComplete="current-password" disabled={sending} />
+            <PasswordField label="Yeni şifre" value={newPassword}
+              onChange={setNewPassword} visible={showNew}
+              onToggle={() => setShowNew((value) => !value)}
+              autoComplete="new-password" minLength={10} disabled={sending} />
+            <PasswordField label="Yeni şifre tekrar" value={confirmPassword}
+              onChange={setConfirmPassword} visible={showConfirm}
+              onToggle={() => setShowConfirm((value) => !value)}
+              autoComplete="new-password" minLength={10} disabled={sending} />
 
-          <div className="mt-10 border-t border-white/10 pt-6">
-            <div className="flex items-center gap-3">
-              <Lock
-                size={16}
-                className="text-[#c5a36d]"
-              />
+            {error && <div role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>}
+            {success && <div role="status" className="flex items-center gap-2 rounded-md border border-green-200 bg-green-50 p-3 text-sm text-green-700"><Check size={16} className="shrink-0" />{success} Yeniden giriş ekranına yönlendiriliyorsunuz.</div>}
 
-              <p className="text-[10px] leading-5 text-white/35">
-                Şifreniz bcrypt ile
-                güvenli biçimde
-                saklanır.
-              </p>
+            <div className="flex justify-end border-t border-slate-200 pt-4">
+              <button type="submit" disabled={sending || Boolean(success)}
+                className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto">
+                <ShieldCheck size={17} />
+                {sending ? "İşlem yapılıyor..." : "Şifreyi değiştir"}
+              </button>
             </div>
-          </div>
+          </form>
+        </section>
+
+        <aside className="rounded-md border border-slate-200 bg-white p-5">
+          <h2 className="flex items-center gap-2 text-sm font-semibold"><ShieldCheck size={18} /> Şifre güvenliği</h2>
+          <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-slate-600">
+            <li>En az 10 karakter kullanın.</li>
+            <li>Büyük ve küçük harf, rakam ve özel karakter kullanın.</li>
+            <li>Başka hesaplarda kullandığınız şifreleri tekrar kullanmayın.</li>
+            <li>Şifrenizi kimseyle paylaşmayın.</li>
+          </ul>
         </aside>
       </div>
     </div>
@@ -361,67 +115,28 @@ function AdminSecurity() {
 type PasswordFieldProps = {
   label: string;
   value: string;
-  onChange:
-    (
-      value: string
-    ) => void;
-
+  onChange: (value: string) => void;
   visible: boolean;
   onToggle: () => void;
+  autoComplete: "current-password" | "new-password";
+  minLength?: number;
+  disabled: boolean;
 };
 
-function PasswordField({
-  label,
-  value,
-  onChange,
-  visible,
-  onToggle,
-}: PasswordFieldProps) {
+function PasswordField({ label, value, onChange, visible, onToggle, autoComplete, minLength, disabled }: PasswordFieldProps) {
+  const id = useId();
   return (
     <div>
-      <label className="text-[9px] font-semibold tracking-[0.18em] text-[#77736b]">
-        {label}
-      </label>
-
-      <div className="relative mt-3">
-        <Lock
-          size={17}
-          className="absolute left-0 top-1/2 -translate-y-1/2 text-[#a17d4c]"
-        />
-
-        <input
-          type={
-            visible
-              ? "text"
-              : "password"
-          }
-          value={value}
-          required
-          autoComplete="new-password"
-          onChange={(event) =>
-            onChange(
-              event.target.value
-            )
-          }
-          className="h-14 w-full border-0 border-b border-black/15 bg-transparent pl-8 pr-12 text-sm text-[#222] outline-none transition focus:border-[#a17d4c]"
-        />
-
-        <button
-          type="button"
-          onClick={
-            onToggle
-          }
-          className="absolute right-1 top-1/2 -translate-y-1/2 text-black/30 transition hover:text-[#9d7b4e]"
-        >
-          {visible ? (
-            <EyeOff
-              size={18}
-            />
-          ) : (
-            <Eye
-              size={18}
-            />
-          )}
+      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-slate-700">{label}</label>
+      <div className="relative">
+        <input id={id} type={visible ? "text" : "password"} value={value}
+          required minLength={minLength} autoComplete={autoComplete} disabled={disabled}
+          onChange={(event) => onChange(event.target.value)}
+          className="h-11 w-full rounded-md border border-slate-300 bg-white px-3 pr-12 text-sm text-slate-900 outline-none focus:border-slate-600 focus:ring-2 focus:ring-slate-200 disabled:bg-slate-100" />
+        <button type="button" onClick={onToggle} disabled={disabled}
+          aria-label={`${label}: ${visible ? "gizle" : "göster"}`} aria-pressed={visible}
+          className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-md text-slate-500 hover:text-slate-900 disabled:opacity-50">
+          {visible ? <EyeOff size={18} /> : <Eye size={18} />}
         </button>
       </div>
     </div>

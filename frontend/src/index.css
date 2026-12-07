@@ -27,3 +27,9 @@ input,
 select {
   font-family: inherit;
 }
+/* Persian public interface: avoid Latin tracking and use a script-capable fallback. */
+html[lang="fa"] body { font-family: Tahoma, Arial, sans-serif; }
+html[lang="fa"] .font-display, html[lang="fa"] .font-serif { font-family: Tahoma, Arial, sans-serif; }
+html[lang="fa"] [class*="tracking-"] { letter-spacing: normal; }
+html[dir="rtl"] .legal-content ul { padding-inline-start: 1.25rem; padding-inline-end: 0; }
+html[dir="rtl"] input[type="email"], html[dir="rtl"] input[type="tel"] { direction: ltr; text-align: end; }

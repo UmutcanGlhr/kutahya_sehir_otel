@@ -249,15 +249,15 @@ function AdminGallery() {
       const result =
         await getAdminGallery();
 
-      setImages(
-        result
-      );
+      setImages(result);
+      return true;
     } catch (error) {
       setError(
         error instanceof Error
           ? error.message
           : "Galeri yüklenemedi."
       );
+      return false;
     } finally {
       setLoading(false);
     }
@@ -319,9 +319,7 @@ function AdminGallery() {
           []
       );
 
-    if (
-      !files.length
-    ) {
+    if (busy || !files.length) {
       return;
     }
 
@@ -335,7 +333,7 @@ function AdminGallery() {
         files
       );
 
-      await load();
+      if (!(await load())) return;
 
       setSuccess(
         `${files.length} görsel başarıyla yüklendi.`
@@ -368,6 +366,7 @@ function AdminGallery() {
     image:
       AdminGalleryImage
   ) {
+    if (busy) return;
     try {
       setBusy(true);
       setError("");
@@ -416,7 +415,7 @@ function AdminGallery() {
     imageId: number
   ) {
     if (
-      !window.confirm(
+      busy || !window.confirm(
         "Bu görsel kalıcı olarak silinsin mi?"
       )
     ) {
@@ -467,6 +466,7 @@ function AdminGallery() {
       | "left"
       | "right"
   ) {
+    if (busy) return;
     const next =
       [...filtered];
 
@@ -505,7 +505,7 @@ function AdminGallery() {
         )
       );
 
-      await load();
+      if (!(await load())) return;
 
       setSuccess(
         "Galeri sırası güncellendi."
@@ -521,639 +521,80 @@ function AdminGallery() {
     }
   }
 
-  /*
-  |--------------------------------------------------------------------------
-  | LOADING
-  |--------------------------------------------------------------------------
-  */
-
-  if (
-    loading
-  ) {
-    return (
-      <div className="flex min-h-[500px] items-center justify-center">
-        <div className="text-center">
-          <div className="mx-auto h-10 w-10 animate-spin rounded-full border-2 border-black/10 border-t-[#b4915c]" />
-
-          <p className="mt-5 text-[9px] font-semibold tracking-[0.2em] text-[#77736b]">
-            GALERİ
-            YÜKLENİYOR...
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  /*
-  |--------------------------------------------------------------------------
-  | RENDER
-  |--------------------------------------------------------------------------
-  */
+  const actionClass = "inline-flex h-9 items-center justify-center gap-2 rounded-md border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40";
 
   return (
-    <div>
-
-      {/* ================================================================ */}
-      {/* PAGE HEADER */}
-      {/* ================================================================ */}
-
-      <div className="mb-10">
-
-        <div className="mb-4 flex items-center gap-3">
-
-          <span className="h-px w-8 bg-[#a17d4c]" />
-
-          <span className="text-[9px] font-semibold tracking-[0.25em] text-[#9d7b4e]">
-            OTEL GALERİSİ
-          </span>
-
+    <div className="space-y-4 text-slate-900">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-semibold">Galeri</h1>
+          <p className="mt-1 text-sm text-slate-500">Sitede kullanılan görselleri yönetin.</p>
         </div>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className={actionClass} disabled={busy || loading} onClick={() => void load()}>
+            Yenile
+          </button>
+          <input ref={fileInput} type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" onChange={handleUpload} disabled={busy || loading} />
+          <button type="button" disabled={busy || loading} onClick={() => fileInput.current?.click()} className="inline-flex h-9 items-center gap-2 rounded-md bg-slate-900 px-3 text-sm font-medium text-white hover:bg-slate-700 disabled:opacity-50">
+            <Upload size={16} /> {busy ? "İşlem yapılıyor..." : "Görsel yükle"}
+          </button>
+        </div>
+      </header>
 
-        <h1 className="font-display text-[48px] leading-none text-[#222] sm:text-[62px]">
+      {error && <div role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>}
+      {success && <div role="status" className="flex items-center gap-2 rounded-md border border-green-200 bg-green-50 p-3 text-sm text-green-700"><Check size={16} />{success}</div>}
 
-          Otel
-
-          <span className="italic text-[#9d7b4e]">
-            {" "}
-            görselleri.
-          </span>
-
-        </h1>
-
-        <p className="mt-5 max-w-[760px] text-sm leading-7 text-[#77736b]">
-          Ana sayfa, Kütahya,
-          lobi, restoran,
-          kahvaltı ve otel
-          görsellerini buradan
-          yönetin. Görsellerin
-          sırası sitedeki kullanım
-          sırasını belirler.
-        </p>
-
-      </div>
-
-      {/* ================================================================ */}
-      {/* MAIN CARD */}
-      {/* ================================================================ */}
-
-      <div className="border border-black/[0.07] bg-white">
-
-        {/* CATEGORY BAR */}
-
-        <div className="flex flex-col justify-between gap-5 border-b border-black/[0.07] p-6 lg:flex-row lg:items-center">
-
-          <div className="flex flex-wrap gap-2">
-
-            {categories.map(
-              (item) => (
-                <button
-                  key={
-                    item.value
-                  }
-                  type="button"
-                  onClick={() => {
-                    setCategory(
-                      item.value
-                    );
-
-                    setError("");
-                    setSuccess("");
-                  }}
-                  className={`px-5 py-3 text-[8px] font-semibold tracking-[0.16em] transition ${
-                    category ===
-                    item.value
-                      ? "bg-[#1b1c19] text-white"
-                      : "bg-[#eee8dd] text-[#6e665d] hover:bg-[#ddd5c7]"
-                  }`}
-                >
-                  {item.label.toUpperCase()}
-                </button>
-              )
-            )}
-
-          </div>
-
-          {/* UPLOAD */}
-
-          <div>
-
-            <input
-              ref={
-                fileInput
-              }
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              multiple
-              className="hidden"
-              onChange={
-                handleUpload
-              }
-            />
-
-            <button
-              type="button"
-              disabled={
-                busy
-              }
-              onClick={() =>
-                fileInput
-                  .current
-                  ?.click()
-              }
-              className="flex h-12 items-center gap-3 bg-[#b4915c] px-6 text-[8px] font-semibold tracking-[0.16em] text-white transition hover:bg-[#1b1c19] disabled:cursor-not-allowed disabled:opacity-50"
-            >
-
-              <Upload
-                size={15}
-              />
-
-              {busy
-                ? "İŞLEM YAPILIYOR..."
-                : "GÖRSEL YÜKLE"}
-
+      <section className="overflow-hidden rounded-md border border-slate-200 bg-white">
+        <div className="flex flex-wrap gap-2 border-b border-slate-200 p-3">
+          {categories.map(item => (
+            <button key={item.value} type="button" disabled={busy || loading} aria-pressed={category === item.value} onClick={() => { setCategory(item.value); setError(""); setSuccess(""); }} className={`rounded-md px-3 py-2 text-sm font-medium disabled:opacity-50 ${category === item.value ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"}`}>
+              {item.label} <span className="ml-1 text-xs opacity-75">({images.filter(image => image.category === item.value).length})</span>
             </button>
-
+          ))}
+        </div>
+        <div className="border-b border-slate-200 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-base font-semibold">{currentCategory?.label}</h2>
+            <p className="text-sm text-slate-500">{filtered.length} görsel · {filtered.filter(image => image.active).length} aktif</p>
           </div>
-
+          <p className="mt-1 text-sm text-slate-500">{currentCategory?.description}</p>
+          {category === "kutahya" && <p className="mt-2 rounded border border-amber-200 bg-amber-50 p-2 text-xs text-amber-800">Görsellerin sırası Kütahya sayfasındaki kullanım alanını belirler. Sıralamayı değiştirirken alan adlarını kontrol edin.</p>}
+          {category === "hero" && <p className="mt-2 text-xs text-slate-600">İlk görsel slider'ın başlangıç görselidir.</p>}
+          {category === "genel" && <p className="mt-2 text-xs text-slate-600">İlk görsel büyük, ikinci görsel küçük tanıtım görselidir.</p>}
         </div>
 
-        {/* ============================================================ */}
-        {/* CATEGORY INFO */}
-        {/* ============================================================ */}
-
-        <div className="border-b border-black/[0.07] bg-[#f7f3ec] px-6 py-5">
-
-          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
-
-            <div>
-
-              <span className="text-[8px] font-semibold tracking-[0.22em] text-[#a17d4c]">
-                SEÇİLİ KATEGORİ
-              </span>
-
-              <h2 className="font-display mt-2 text-2xl text-[#222]">
-                {
-                  currentCategory
-                    ?.label
-                }
-              </h2>
-
-              <p className="mt-2 max-w-[700px] text-xs leading-6 text-[#77736b]">
-                {
-                  currentCategory
-                    ?.description
-                }
-              </p>
-
-            </div>
-
-            <div className="shrink-0 border border-black/10 bg-white px-5 py-3">
-
-              <span className="text-[8px] font-semibold tracking-[0.16em] text-[#9d7b4e]">
-                TOPLAM
-              </span>
-
-              <span className="font-display ml-3 text-2xl text-[#222]">
-                {
-                  filtered.length
-                }
-              </span>
-
-            </div>
-
-          </div>
-
-        </div>
-
-        {/* ============================================================ */}
-        {/* KÜTAHYA INFO */}
-        {/* ============================================================ */}
-
-        {category ===
-          "kutahya" && (
-          <div className="border-b border-[#b4915c]/20 bg-[#b4915c]/[0.07] px-6 py-5">
-
-            <div className="max-w-[1000px]">
-
-              <span className="text-[8px] font-semibold tracking-[0.2em] text-[#9b7948]">
-                KÜTAHYA GÖRSEL
-                SIRASI
-              </span>
-
-              <p className="mt-2 text-xs leading-6 text-[#6f6a61]">
-                Bu kategoride
-                görsellerin sırası
-                doğrudan Kütahya
-                sayfasındaki alanları
-                belirler. Görselleri
-                sağ ve sol oklarla
-                taşıdığınızda kullanım
-                alanı da otomatik
-                değişir.
-              </p>
-
-            </div>
-
-          </div>
-        )}
-
-        {/* ============================================================ */}
-        {/* HERO INFO */}
-        {/* ============================================================ */}
-
-        {category ===
-          "hero" && (
-          <div className="border-b border-black/[0.07] bg-black/[0.025] px-6 py-4">
-
-            <p className="text-xs leading-6 text-[#77736b]">
-              Görseller soldan
-              sağa doğru ana
-              sayfadaki Hero
-              slider'da oynatılır.
-              İlk görsel slider'ın
-              başlangıç
-              görselidir.
-            </p>
-
-          </div>
-        )}
-
-        {/* ============================================================ */}
-        {/* GENERAL INFO */}
-        {/* ============================================================ */}
-
-        {category ===
-          "genel" && (
-          <div className="border-b border-black/[0.07] bg-black/[0.025] px-6 py-4">
-
-            <p className="text-xs leading-6 text-[#77736b]">
-              1. görsel ana
-              sayfadaki otel
-              tanıtım bölümünde
-              büyük görsel, 2.
-              görsel ise küçük
-              görsel olarak
-              kullanılır.
-            </p>
-
-          </div>
-        )}
-
-        {/* ============================================================ */}
-        {/* ALERTS */}
-        {/* ============================================================ */}
-
-        {(error ||
-          success) && (
-          <div className="p-6 pb-0">
-
-            {error && (
-              <div className="border-l-2 border-red-700 bg-red-50 px-5 py-4 text-xs text-red-800">
-                {error}
-              </div>
-            )}
-
-            {success && (
-              <div className="flex items-center gap-3 border-l-2 border-green-700 bg-green-50 px-5 py-4 text-xs text-green-800">
-
-                <Check
-                  size={16}
-                />
-
-                {success}
-
-              </div>
-            )}
-
-          </div>
-        )}
-
-        {/* ============================================================ */}
-        {/* IMAGES */}
-        {/* ============================================================ */}
-
-        {filtered.length ? (
-          <div className="grid gap-5 p-6 sm:grid-cols-2 xl:grid-cols-3">
-
-            {filtered.map(
-              (
-                image,
-                index
-              ) => {
-                const usageLabel =
-                  getUsageLabel(
-                    category,
-                    index
-                  );
-
-                return (
-                  <div
-                    key={
-                      image.id
-                    }
-                    className={`overflow-hidden border bg-[#f6f2eb] transition ${
-                      image.active
-                        ? "border-black/[0.08]"
-                        : "border-black/[0.05] opacity-75"
-                    }`}
-                  >
-
-                    {/* IMAGE */}
-
-                    <div className="relative h-[270px] overflow-hidden">
-
-                      <img
-                        src={
-                          getMediaUrl(
-                            image.image_url
-                          )
-                        }
-                        alt={
-                          usageLabel
-                        }
-                        className={`h-full w-full object-cover transition duration-500 ${
-                          image.active
-                            ? ""
-                            : "opacity-35 grayscale"
-                        }`}
-                      />
-
-                      {/* DARK GRADIENT */}
-
-                      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/10" />
-
-                      {/* USAGE */}
-
-                      <div className="absolute left-3 top-3 max-w-[75%]">
-
-                        <span className="inline-block bg-[#b4915c] px-3 py-2 text-[7px] font-semibold tracking-[0.13em] text-white shadow-lg">
-                          {usageLabel.toUpperCase()}
-                        </span>
-
-                      </div>
-
-                      {/* NUMBER */}
-
-                      <span className="absolute right-3 top-3 flex h-9 min-w-9 items-center justify-center bg-black/70 px-2 font-display text-lg text-white backdrop-blur-sm">
-                        {String(
-                          index +
-                            1
-                        ).padStart(
-                          2,
-                          "0"
-                        )}
-                      </span>
-
-                      {/* ACTIVE STATUS */}
-
-                      <div className="absolute bottom-3 left-3">
-
-                        <span
-                          className={`inline-flex items-center gap-2 px-3 py-2 text-[7px] font-semibold tracking-[0.12em] backdrop-blur-md ${
-                            image.active
-                              ? "bg-green-900/75 text-white"
-                              : "bg-black/70 text-white/65"
-                          }`}
-                        >
-
-                          {image.active ? (
-                            <Eye
-                              size={
-                                11
-                              }
-                            />
-                          ) : (
-                            <EyeOff
-                              size={
-                                11
-                              }
-                            />
-                          )}
-
-                          {image.active
-                            ? "AKTİF"
-                            : "PASİF"}
-
-                        </span>
-
-                      </div>
-
-                    </div>
-
-                    {/* INFO */}
-
-                    <div className="p-4">
-
-                      <div className="mb-4">
-
-                        <span className="text-[7px] font-semibold tracking-[0.2em] text-[#9d7b4e]">
-                          SİTEDE
-                          KULLANILDIĞI
-                          ALAN
-                        </span>
-
-                        <h3 className="font-display mt-2 text-[22px] leading-tight text-[#222]">
-                          {
-                            usageLabel
-                          }
-                        </h3>
-
-                        <p className="mt-2 text-[10px] leading-5 text-[#837d74]">
-                          Sıra No:{" "}
-                          {
-                            index +
-                            1
-                          }
-                        </p>
-
-                      </div>
-
-                      {/* ACTIVE BUTTON */}
-
-                      <button
-                        type="button"
-                        disabled={
-                          busy
-                        }
-                        onClick={() =>
-                          toggleActive(
-                            image
-                          )
-                        }
-                        className={`flex h-10 w-full items-center justify-center gap-2 text-[8px] font-semibold tracking-[0.12em] transition disabled:opacity-50 ${
-                          image.active
-                            ? "bg-green-50 text-green-700 hover:bg-green-100"
-                            : "bg-black/5 text-black/45 hover:bg-black/10"
-                        }`}
-                      >
-
-                        {image.active ? (
-                          <Eye
-                            size={
-                              14
-                            }
-                          />
-                        ) : (
-                          <EyeOff
-                            size={
-                              14
-                            }
-                          />
-                        )}
-
-                        {image.active
-                          ? "SİTEDE AKTİF"
-                          : "SİTEDE PASİF"}
-
-                      </button>
-
-                      {/* ACTIONS */}
-
-                      <div className="mt-3 grid grid-cols-3 gap-2">
-
-                        {/* LEFT */}
-
-                        <button
-                          type="button"
-                          disabled={
-                            busy ||
-                            index ===
-                              0
-                          }
-                          onClick={() =>
-                            move(
-                              index,
-                              "left"
-                            )
-                          }
-                          title="Sola taşı"
-                          className="flex h-11 items-center justify-center border border-black/10 bg-white text-[#555] transition hover:bg-[#1b1c19] hover:text-white disabled:cursor-not-allowed disabled:opacity-20"
-                        >
-                          <ArrowLeft
-                            size={
-                              15
-                            }
-                          />
-                        </button>
-
-                        {/* RIGHT */}
-
-                        <button
-                          type="button"
-                          disabled={
-                            busy ||
-                            index ===
-                              filtered.length -
-                                1
-                          }
-                          onClick={() =>
-                            move(
-                              index,
-                              "right"
-                            )
-                          }
-                          title="Sağa taşı"
-                          className="flex h-11 items-center justify-center border border-black/10 bg-white text-[#555] transition hover:bg-[#1b1c19] hover:text-white disabled:cursor-not-allowed disabled:opacity-20"
-                        >
-                          <ArrowRight
-                            size={
-                              15
-                            }
-                          />
-                        </button>
-
-                        {/* DELETE */}
-
-                        <button
-                          type="button"
-                          disabled={
-                            busy
-                          }
-                          onClick={() =>
-                            remove(
-                              image.id
-                            )
-                          }
-                          title="Görseli sil"
-                          className="flex h-11 items-center justify-center border border-red-200 bg-white text-red-700 transition hover:bg-red-700 hover:text-white disabled:opacity-50"
-                        >
-                          <Trash2
-                            size={
-                              15
-                            }
-                          />
-                        </button>
-
-                      </div>
-
-                    </div>
-
+        {loading ? <p role="status" className="p-6 text-sm text-slate-500">Galeri yükleniyor...</p> : filtered.length ? (
+          <div className="divide-y divide-slate-200">
+            {filtered.map((image, index) => {
+              const usageLabel = getUsageLabel(category, index);
+              return (
+                <div key={image.id} className="flex flex-col gap-3 p-3 sm:flex-row sm:items-center">
+                  <span className="hidden w-8 shrink-0 text-center text-sm tabular-nums text-slate-500 sm:block">{index + 1}</span>
+                  <img loading="lazy" src={getMediaUrl(image.image_url)} alt={usageLabel} className={`h-24 w-full shrink-0 rounded border border-slate-200 object-cover sm:w-36 ${image.active ? "" : "opacity-50"}`} />
+                  <div className="min-w-0 flex-1">
+                    <p className="break-words text-sm font-semibold">{usageLabel}</p>
+                    <p className="mt-1 text-xs text-slate-500">Sıra: {index + 1}</p>
+                    <span className={`mt-1 inline-block rounded px-2 py-1 text-xs ${image.active ? "bg-green-50 text-green-700" : "bg-slate-100 text-slate-600"}`}>{image.active ? "Aktif" : "Pasif"}</span>
                   </div>
-                );
-              }
-            )}
-
+                  <div className="flex flex-wrap items-center gap-2">
+                    <button type="button" disabled={busy} onClick={() => void toggleActive(image)} className={actionClass}>
+                      {image.active ? <EyeOff size={15} /> : <Eye size={15} />}{image.active ? "Gizle" : "Yayınla"}
+                    </button>
+                    <button type="button" disabled={busy || index === 0} onClick={() => void move(index, "left")} title="Öne taşı" aria-label={`${usageLabel}: öne taşı`} className={actionClass}><ArrowLeft size={16} /></button>
+                    <button type="button" disabled={busy || index === filtered.length - 1} onClick={() => void move(index, "right")} title="Arkaya taşı" aria-label={`${usageLabel}: arkaya taşı`} className={actionClass}><ArrowRight size={16} /></button>
+                    <button type="button" disabled={busy} onClick={() => void remove(image.id)} className="inline-flex h-9 items-center gap-2 rounded-md border border-red-200 px-3 text-sm text-red-700 hover:bg-red-50 disabled:opacity-40"><Trash2 size={15} />Sil</button>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         ) : (
-
-          /* EMPTY */
-
-          <div className="px-6 py-24 text-center">
-
-            <Camera
-              size={34}
-              className="mx-auto text-black/15"
-            />
-
-            <span className="mt-6 block text-[8px] font-semibold tracking-[0.2em] text-[#9d7b4e]">
-              {
-                currentCategory
-                  ?.label
-                  .toUpperCase()
-              }
-            </span>
-
-            <p className="font-display mt-3 text-3xl text-[#333]">
-              Bu kategoride
-              henüz görsel yok.
-            </p>
-
-            <p className="mx-auto mt-3 max-w-[430px] text-xs leading-6 text-[#77736b]">
-              Sağ üstteki
-              Görsel Yükle
-              butonuyla JPEG,
-              PNG veya WEBP
-              görseller
-              ekleyebilirsiniz.
-            </p>
-
-            <button
-              type="button"
-              disabled={
-                busy
-              }
-              onClick={() =>
-                fileInput
-                  .current
-                  ?.click()
-              }
-              className="mx-auto mt-7 flex h-12 items-center gap-3 bg-[#b4915c] px-6 text-[8px] font-semibold tracking-[0.16em] text-white transition hover:bg-[#1b1c19]"
-            >
-              <Upload
-                size={
-                  15
-                }
-              />
-
-              İLK GÖRSELİ
-              YÜKLE
-            </button>
-
+          <div className="p-8 text-center text-sm text-slate-500">
+            <Camera size={24} className="mx-auto mb-3 text-slate-400" />
+            {error ? "Görseller alınamadı. Yenile düğmesini kullanın." : "Bu kategoride henüz görsel yok. JPEG, PNG veya WEBP yükleyebilirsiniz."}
           </div>
         )}
-
-      </div>
-
+      </section>
     </div>
   );
 }

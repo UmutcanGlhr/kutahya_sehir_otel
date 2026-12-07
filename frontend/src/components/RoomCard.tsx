@@ -1,3 +1,4 @@
+import { useSiteCopy } from "../i18n/siteCopy";
 import {
   ArrowUpRight,
   BedDouble,
@@ -13,6 +14,8 @@ type RoomCardProps = {
 };
 
 function RoomCard({ room }: RoomCardProps) {
+  const siteCopy = useSiteCopy();
+
   return (
     <article className="group">
       <Link to={`/odalar/${room.slug}`}>
@@ -26,9 +29,7 @@ function RoomCard({ room }: RoomCardProps) {
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
 
           {room.featured && (
-            <div className="absolute left-6 top-6 bg-[#f5f1e9] px-4 py-2 text-[9px] font-semibold tracking-[0.18em] text-[#222]">
-              EN ÇOK TERCİH EDİLEN
-            </div>
+            <div className="absolute left-6 top-6 bg-[#f5f1e9] px-4 py-2 text-[9px] font-semibold tracking-[0.18em] text-[#222]">{siteCopy("EN ÇOK TERCİH EDİLEN")}</div>
           )}
 
           <div className="absolute bottom-6 left-6 right-6 flex items-end justify-between">
@@ -56,8 +57,7 @@ function RoomCard({ room }: RoomCardProps) {
           <div className="mt-6 flex flex-wrap gap-6 border-t border-black/10 pt-6 text-[11px] text-[#77736c]">
             <span className="flex items-center gap-2">
               <Users size={15} />
-              {room.capacity} Kişi
-            </span>
+              {room.capacity}{" " + siteCopy("Kişi")}</span>
 
             <span className="flex items-center gap-2">
               <Maximize2 size={15} />

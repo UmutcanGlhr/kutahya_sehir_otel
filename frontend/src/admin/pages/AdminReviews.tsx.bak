@@ -1,0 +1,17 @@
+import GoogleReviewSyncPanel from "../components/GoogleReviewSyncPanel";
+
+function AdminReviews() {
+  return (
+    <div className="space-y-4 text-slate-900">
+      <header>
+        <h1 className="text-xl font-semibold">Yorumlar</h1>
+        <p className="mt-1 text-sm text-slate-500">
+          Google Business Profile yorumlarını, puanını ve toplam yorum sayısını güncelleyin.
+        </p>
+      </header>
+      <GoogleReviewSyncPanel />
+    </div>
+  );
+}
+
+export default AdminReviews;

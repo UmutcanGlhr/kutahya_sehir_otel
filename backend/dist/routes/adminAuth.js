@@ -5,6 +5,56 @@ import { z } from "zod";
 import { db } from "../db.js";
 import { requireAdmin, } from "../middleware/adminAuth.js";
 const router = Router();
+const ADMIN_COOKIE_NAME = "admin_token";
+const ADMIN_SESSION_MS = 8 *
+    60 *
+    60 *
+    1000;
+/*
+|--------------------------------------------------------------------------
+| COOKIE AYARLARI
+|--------------------------------------------------------------------------
+|
+| Önemli:
+| - localhost / HTTP testinde secure=false olmalı.
+| - canlı HTTPS ortamında secure=true olmalı.
+| - NODE_ENV değerine körü körüne bağlanmıyoruz.
+|   İsteğin gerçekten HTTPS olup olmadığına bakıyoruz.
+|
+*/
+function isHttpsRequest(req) {
+    if (req.secure) {
+        return true;
+    }
+    const forwardedProto = req.headers["x-forwarded-proto"];
+    const firstProto = Array.isArray(forwardedProto)
+        ? forwardedProto[0]
+        : forwardedProto;
+    return (typeof firstProto ===
+        "string" &&
+        firstProto
+            .split(",")[0]
+            ?.trim()
+            .toLowerCase() ===
+            "https");
+}
+function adminCookieOptions(req) {
+    return {
+        httpOnly: true,
+        secure: isHttpsRequest(req),
+        sameSite: "lax",
+        maxAge: ADMIN_SESSION_MS,
+        path: "/",
+    };
+}
+function adminClearCookieOptions(req) {
+    return {
+        httpOnly: true,
+        secure: isHttpsRequest(req),
+        sameSite: "lax",
+        path: "/",
+    };
+}
 /*
 |--------------------------------------------------------------------------
 | LOGIN VALIDATION
@@ -97,18 +147,7 @@ router.post("/login", async (req, res) => {
          * HttpOnly cookie:
          * JavaScript tarafından okunamaz.
          */
-        res.cookie("admin_token", token, {
-            httpOnly: true,
-            secure: process.env
-                .NODE_ENV ===
-                "production",
-            sameSite: "lax",
-            maxAge: 8 *
-                60 *
-                60 *
-                1000,
-            path: "/",
-        });
+        res.cookie(ADMIN_COOKIE_NAME, token, adminCookieOptions(req));
         await db.query(`
         UPDATE admins
         SET
@@ -174,9 +213,7 @@ router.get("/me", requireAdmin, async (_req, res) => {
         }
         const admin = result.rows[0];
         if (!admin.active) {
-            res.clearCookie("admin_token", {
-                path: "/",
-            });
+            res.clearCookie(ADMIN_COOKIE_NAME, adminClearCookieOptions(_req));
             return res
                 .status(403)
                 .json({
@@ -211,15 +248,8 @@ router.get("/me", requireAdmin, async (_req, res) => {
 | LOGOUT
 |--------------------------------------------------------------------------
 */
-router.post("/logout", (_req, res) => {
-    res.clearCookie("admin_token", {
-        httpOnly: true,
-        secure: process.env
-            .NODE_ENV ===
-            "production",
-        sameSite: "lax",
-        path: "/",
-    });
+router.post("/logout", (req, res) => {
+    res.clearCookie(ADMIN_COOKIE_NAME, adminClearCookieOptions(req));
     return res.json({
         success: true,
         message: "Çıkış yapıldı.",
@@ -317,14 +347,7 @@ router.post("/change-password", requireAdmin, async (_req, res) => {
          * Şifre değiştikten sonra
          * mevcut oturumu kapatıyoruz.
          */
-        res.clearCookie("admin_token", {
-            httpOnly: true,
-            secure: process.env
-                .NODE_ENV ===
-                "production",
-            sameSite: "lax",
-            path: "/",
-        });
+        res.clearCookie(ADMIN_COOKIE_NAME, adminClearCookieOptions(_req));
         return res.json({
             success: true,
             message: "Şifreniz başarıyla değiştirildi. Lütfen yeniden giriş yapın.",

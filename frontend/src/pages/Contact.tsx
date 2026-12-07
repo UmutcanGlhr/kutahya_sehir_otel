@@ -1,3 +1,5 @@
+import { useLanguage } from "../context/LanguageContext";
+import { useSiteCopy } from "../i18n/siteCopy";
 import {
   useState,
   type FormEvent,
@@ -33,6 +35,9 @@ const initialForm: ContactFormData = {
 };
 
 function Contact() {
+  const siteCopy = useSiteCopy();
+  const { language } = useLanguage();
+
 
   const { hotel } = useHotel();
 
@@ -145,8 +150,7 @@ const emailHref = email
         );
 
       setSuccessMessage(
-        result.message ||
-          "Mesajınız başarıyla gönderildi."
+        language === "tr" && result.message ? result.message : siteCopy("Mesajınız başarıyla gönderildi.")
       );
 
       /*
@@ -161,9 +165,9 @@ const emailHref = email
       );
 
       setErrorMessage(
-        error instanceof Error
+        language === "tr" && error instanceof Error
           ? error.message
-          : "Mesaj gönderilirken bir hata oluştu."
+          : siteCopy("Mesaj gönderilirken bir hata oluştu.")
       );
     } finally {
       setSending(false);
@@ -192,24 +196,15 @@ const emailHref = email
               <div className="mb-6 flex items-center gap-4">
                 <span className="h-px w-10 bg-[#d2ad73]" />
 
-                <span className="text-[9px] font-semibold tracking-[0.3em] text-[#dfc293]">
-                  BİZE ULAŞIN
-                </span>
+                <span className="text-[9px] font-semibold tracking-[0.3em] text-[#dfc293]">{siteCopy("BİZE ULAŞIN")}</span>
               </div>
 
-              <h1 className="font-display text-[64px] leading-[0.92] text-white sm:text-[82px] lg:text-[105px]">
-                Sizi dinlemek
-                <br />
+              <h1 className="font-display text-[64px] leading-[0.92] text-white sm:text-[82px] lg:text-[105px]">{siteCopy("Sizi dinlemek")}<br />
 
-                <span className="italic text-[#e5d1b0]">
-                  için buradayız.
-                </span>
+                <span className="italic text-[#e5d1b0]">{siteCopy("için buradayız.")}</span>
               </h1>
 
-              <p className="mt-7 max-w-[580px] text-[14px] leading-7 text-white/65">
-                Rezervasyon, konaklama ve otelimiz hakkındaki tüm
-                sorularınız için bizimle iletişime geçebilirsiniz.
-              </p>
+              <p className="mt-7 max-w-[580px] text-[14px] leading-7 text-white/65">{siteCopy("Rezervasyon, konaklama ve otelimiz hakkındaki tüm sorularınız için bizimle iletişime geçebilirsiniz.")}</p>
             </div>
           </div>
         </section>
@@ -223,25 +218,15 @@ const emailHref = email
                 <div className="mb-6 flex items-center gap-4">
                   <span className="h-px w-10 bg-[#a17d4c]" />
 
-                  <span className="text-[9px] font-semibold tracking-[0.3em] text-[#9d7b4e]">
-                    İLETİŞİM
-                  </span>
+                  <span className="text-[9px] font-semibold tracking-[0.3em] text-[#9d7b4e]">{siteCopy("İLETİŞİM")}</span>
                 </div>
 
-                <h2 className="font-display text-[52px] leading-[1] text-[#222] sm:text-[64px]">
-                  Kütahya'nın
-                  <br />
+                <h2 className="font-display text-[52px] leading-[1] text-[#222] sm:text-[64px]">{siteCopy("Kütahya'nın")}<br />
 
-                  <span className="italic text-[#9d7b4e]">
-                    merkezindeyiz.
-                  </span>
+                  <span className="italic text-[#9d7b4e]">{siteCopy("merkezindeyiz.")}</span>
                 </h2>
 
-                <p className="mt-7 max-w-[460px] text-[14px] leading-7 text-[#6f6b64]">
-                  Konaklamanız öncesinde veya sırasında ihtiyaç
-                  duyabileceğiniz her konuda ekibimizle iletişime
-                  geçebilirsiniz.
-                </p>
+                <p className="mt-7 max-w-[460px] text-[14px] leading-7 text-[#6f6b64]">{siteCopy("Konaklamanız öncesinde veya sırasında ihtiyaç duyabileceğiniz her konuda ekibimizle iletişime geçebilirsiniz.")}</p>
               </div>
 
               {/* INFO */}
@@ -254,9 +239,7 @@ const emailHref = email
                     className="text-[#a17d4c]"
                   />
 
-                  <span className="mt-7 block text-[9px] font-semibold tracking-[0.2em] text-[#9d7b4e]">
-                    ADRES
-                  </span>
+                  <span className="mt-7 block text-[9px] font-semibold tracking-[0.2em] text-[#9d7b4e]">{siteCopy("ADRES")}</span>
 
                   <p className="font-display mt-3 text-2xl leading-8 text-[#252522]">
   {hotelName}
@@ -271,10 +254,7 @@ const emailHref = email
                     target="_blank"
                     rel="noreferrer"
                     className="mt-6 inline-flex items-center gap-3 text-[9px] font-semibold tracking-[0.16em] text-[#222]"
-                  >
-                    HARİTADA GÖR
-
-                    <ArrowUpRight
+                  >{siteCopy("HARİTADA GÖR")}<ArrowUpRight
                       size={15}
                     />
                   </a>
@@ -288,9 +268,7 @@ const emailHref = email
                     className="text-[#a17d4c]"
                   />
 
-                  <span className="mt-7 block text-[9px] font-semibold tracking-[0.2em] text-[#9d7b4e]">
-                    TELEFON
-                  </span>
+                  <span className="mt-7 block text-[9px] font-semibold tracking-[0.2em] text-[#9d7b4e]">{siteCopy("TELEFON")}</span>
 
                   {phone ? (
   <a
@@ -300,14 +278,10 @@ const emailHref = email
     {phone}
   </a>
 ) : (
-  <p className="font-display mt-3 text-2xl text-[#8c8880]">
-    Telefon bilgisi yakında
-  </p>
+  <p className="font-display mt-3 text-2xl text-[#8c8880]">{siteCopy("Telefon bilgisi yakında")}</p>
 )}
 
-                  <p className="mt-3 text-xs leading-6 text-[#77736b]">
-                    Rezervasyon ve bilgi talepleriniz için.
-                  </p>
+                  <p className="mt-3 text-xs leading-6 text-[#77736b]">{siteCopy("Rezervasyon ve bilgi talepleriniz için.")}</p>
                 </div>
 
                 {/* EMAIL */}
@@ -326,18 +300,12 @@ const emailHref = email
     {email}
   </a>
 ) : (
-  <p className="font-display mt-3 text-2xl text-[#8c8880]">
-    E-posta bilgisi yakında
-  </p>
+  <p className="font-display mt-3 text-2xl text-[#8c8880]">{siteCopy("E-posta bilgisi yakında")}</p>
 )}
 
-                  <p className="font-display mt-3 text-2xl text-[#252522]">
-                    E-posta bilgisi
-                  </p>
+                  <p className="font-display mt-3 text-2xl text-[#252522]">{siteCopy("E-posta bilgisi")}</p>
 
-                  <p className="mt-3 text-xs leading-6 text-[#77736b]">
-                    Talepleriniz için bize e-posta gönderebilirsiniz.
-                  </p>
+                  <p className="mt-3 text-xs leading-6 text-[#77736b]">{siteCopy("Talepleriniz için bize e-posta gönderebilirsiniz.")}</p>
                 </div>
 
                 {/* RECEPTION */}
@@ -348,17 +316,13 @@ const emailHref = email
                     className="text-[#a17d4c]"
                   />
 
-                  <span className="mt-7 block text-[9px] font-semibold tracking-[0.2em] text-[#9d7b4e]">
-                    RESEPSİYON
-                  </span>
+                  <span className="mt-7 block text-[9px] font-semibold tracking-[0.2em] text-[#9d7b4e]">{siteCopy("RESEPSİYON")}</span>
 
                  <p className="font-display mt-3 text-2xl text-[#252522]">
-  {receptionText}
+  {siteCopy(receptionText)}
 </p>
 
-                  <p className="mt-3 text-xs leading-6 text-[#77736b]">
-                    Misafirlerimiz için kesintisiz resepsiyon hizmeti.
-                  </p>
+                  <p className="mt-3 text-xs leading-6 text-[#77736b]">{siteCopy("Misafirlerimiz için kesintisiz resepsiyon hizmeti.")}</p>
                 </div>
               </div>
             </div>
@@ -370,24 +334,14 @@ const emailHref = email
           <div className="mx-auto grid max-w-[1400px] gap-16 lg:grid-cols-[0.75fr_1.25fr] lg:gap-24">
             {/* LEFT */}
             <div>
-              <span className="text-[9px] font-semibold tracking-[0.3em] text-[#c5a36d]">
-                MESAJ GÖNDERİN
-              </span>
+              <span className="text-[9px] font-semibold tracking-[0.3em] text-[#c5a36d]">{siteCopy("MESAJ GÖNDERİN")}</span>
 
-              <h2 className="font-display mt-6 text-[52px] leading-[0.98] sm:text-[68px]">
-                Size nasıl
-                <br />
+              <h2 className="font-display mt-6 text-[52px] leading-[0.98] sm:text-[68px]">{siteCopy("Size nasıl")}<br />
 
-                <span className="italic text-[#d5bb93]">
-                  yardımcı olabiliriz?
-                </span>
+                <span className="italic text-[#d5bb93]">{siteCopy("yardımcı olabiliriz?")}</span>
               </h2>
 
-              <p className="mt-7 max-w-[430px] text-[14px] leading-7 text-white/45">
-                Sorunuzu veya talebinizi form aracılığıyla bize
-                iletebilirsiniz. Ekibimiz en kısa sürede sizinle
-                iletişime geçecektir.
-              </p>
+              <p className="mt-7 max-w-[430px] text-[14px] leading-7 text-white/45">{siteCopy("Sorunuzu veya talebinizi form aracılığıyla bize iletebilirsiniz. Ekibimiz en kısa sürede sizinle iletişime geçecektir.")}</p>
             </div>
 
             {/* FORM */}
@@ -400,9 +354,7 @@ const emailHref = email
                 <label
                   htmlFor="fullName"
                   className="text-[9px] font-semibold tracking-[0.18em] text-white/45"
-                >
-                  AD SOYAD *
-                </label>
+                >{siteCopy("AD SOYAD *")}</label>
 
                 <input
                   id="fullName"
@@ -416,7 +368,7 @@ const emailHref = email
                       event.target.value
                     )
                   }
-                  placeholder="Adınız ve soyadınız"
+                  placeholder={siteCopy("Adınız ve soyadınız")}
                   className="mt-3 w-full border-0 border-b border-white/15 bg-transparent py-4 text-[14px] text-white outline-none transition placeholder:text-white/20 focus:border-[#c5a36d]"
                 />
               </div>
@@ -426,9 +378,7 @@ const emailHref = email
                 <label
                   htmlFor="phone"
                   className="text-[9px] font-semibold tracking-[0.18em] text-white/45"
-                >
-                  TELEFON
-                </label>
+                >{siteCopy("TELEFON")}</label>
 
                 <input
                   id="phone"
@@ -441,7 +391,7 @@ const emailHref = email
                       event.target.value
                     )
                   }
-                  placeholder="Telefon numaranız"
+                  placeholder={siteCopy("Telefon numaranız")}
                   className="mt-3 w-full border-0 border-b border-white/15 bg-transparent py-4 text-[14px] text-white outline-none transition placeholder:text-white/20 focus:border-[#c5a36d]"
                 />
               </div>
@@ -451,9 +401,7 @@ const emailHref = email
                 <label
                   htmlFor="email"
                   className="text-[9px] font-semibold tracking-[0.18em] text-white/45"
-                >
-                  E-POSTA *
-                </label>
+                >{siteCopy("E-POSTA *")}</label>
 
                 <input
                   id="email"
@@ -467,7 +415,7 @@ const emailHref = email
                       event.target.value
                     )
                   }
-                  placeholder="E-posta adresiniz"
+                  placeholder={siteCopy("E-posta adresiniz")}
                   className="mt-3 w-full border-0 border-b border-white/15 bg-transparent py-4 text-[14px] text-white outline-none transition placeholder:text-white/20 focus:border-[#c5a36d]"
                 />
               </div>
@@ -477,9 +425,7 @@ const emailHref = email
                 <label
                   htmlFor="subject"
                   className="text-[9px] font-semibold tracking-[0.18em] text-white/45"
-                >
-                  KONU *
-                </label>
+                >{siteCopy("KONU *")}</label>
 
                 <select
                   id="subject"
@@ -496,25 +442,15 @@ const emailHref = email
                   <option
                     value=""
                     disabled
-                  >
-                    Konu seçiniz
-                  </option>
+                  >{siteCopy("Konu seçiniz")}</option>
 
-                  <option value="reservation">
-                    Rezervasyon
-                  </option>
+                  <option value="reservation">{siteCopy("Rezervasyon")}</option>
 
-                  <option value="accommodation">
-                    Konaklama
-                  </option>
+                  <option value="accommodation">{siteCopy("Konaklama")}</option>
 
-                  <option value="information">
-                    Genel Bilgi
-                  </option>
+                  <option value="information">{siteCopy("Genel Bilgi")}</option>
 
-                  <option value="other">
-                    Diğer
-                  </option>
+                  <option value="other">{siteCopy("Diğer")}</option>
                 </select>
               </div>
 
@@ -523,9 +459,7 @@ const emailHref = email
                 <label
                   htmlFor="message"
                   className="text-[9px] font-semibold tracking-[0.18em] text-white/45"
-                >
-                  MESAJINIZ *
-                </label>
+                >{siteCopy("MESAJINIZ *")}</label>
 
                 <textarea
                   id="message"
@@ -538,7 +472,7 @@ const emailHref = email
                       event.target.value
                     )
                   }
-                  placeholder="Size nasıl yardımcı olabiliriz?"
+                  placeholder={siteCopy("Size nasıl yardımcı olabiliriz?")}
                   className="mt-3 w-full resize-none border-0 border-b border-white/15 bg-transparent py-4 text-[14px] leading-7 text-white outline-none transition placeholder:text-white/20 focus:border-[#c5a36d]"
                 />
               </div>
@@ -554,9 +488,7 @@ const emailHref = email
                     </span>
 
                     <div>
-                      <span className="block text-[8px] font-semibold tracking-[0.18em] text-[#d9bd91]">
-                        MESAJ GÖNDERİLDİ
-                      </span>
+                      <span className="block text-[8px] font-semibold tracking-[0.18em] text-[#d9bd91]">{siteCopy("MESAJ GÖNDERİLDİ")}</span>
 
                       <p className="mt-1 text-[12px] leading-6 text-white/70">
                         {
@@ -572,9 +504,7 @@ const emailHref = email
               {errorMessage && (
                 <div className="sm:col-span-2">
                   <div className="border border-red-400/20 bg-red-400/10 px-5 py-4">
-                    <span className="block text-[8px] font-semibold tracking-[0.18em] text-red-200">
-                      MESAJ GÖNDERİLEMEDİ
-                    </span>
+                    <span className="block text-[8px] font-semibold tracking-[0.18em] text-red-200">{siteCopy("MESAJ GÖNDERİLEMEDİ")}</span>
 
                     <p className="mt-2 text-[12px] leading-6 text-red-100">
                       {
@@ -594,8 +524,8 @@ const emailHref = email
                 >
                   <span>
                     {sending
-                      ? "GÖNDERİLİYOR..."
-                      : "MESAJI GÖNDER"}
+                      ? siteCopy("GÖNDERİLİYOR...")
+                      : siteCopy("MESAJI GÖNDER")}
                   </span>
 
                   <Send
@@ -620,18 +550,12 @@ const emailHref = email
                 <div className="flex items-center gap-4">
                   <span className="h-px w-10 bg-[#a17d4c]" />
 
-                  <span className="text-[9px] font-semibold tracking-[0.28em] text-[#9d7b4e]">
-                    KONUM
-                  </span>
+                  <span className="text-[9px] font-semibold tracking-[0.28em] text-[#9d7b4e]">{siteCopy("KONUM")}</span>
                 </div>
 
-                <h2 className="font-display mt-4 text-[44px] leading-none text-[#222] sm:text-[56px]">
-                  Bizi kolayca
-                  <br />
+                <h2 className="font-display mt-4 text-[44px] leading-none text-[#222] sm:text-[56px]">{siteCopy("Bizi kolayca")}<br />
 
-                  <span className="italic text-[#9d7b4e]">
-                    bulun.
-                  </span>
+                  <span className="italic text-[#9d7b4e]">{siteCopy("bulun.")}</span>
                 </h2>
               </div>
 
@@ -640,10 +564,7 @@ const emailHref = email
                 target="_blank"
                 rel="noreferrer"
                 className="group inline-flex items-center gap-5 text-[9px] font-semibold tracking-[0.16em] text-[#222]"
-              >
-                GOOGLE MAPS'TE YOL TARİFİ AL
-
-                <span className="flex h-11 w-11 items-center justify-center rounded-full border border-black/15 transition group-hover:bg-[#222] group-hover:text-white">
+              >{siteCopy("GOOGLE MAPS'TE YOL TARİFİ AL")}<span className="flex h-11 w-11 items-center justify-center rounded-full border border-black/15 transition group-hover:bg-[#222] group-hover:text-white">
                   <ArrowUpRight
                     size={16}
                   />
@@ -667,16 +588,10 @@ const emailHref = email
                       KÜTAHYA ŞEHİR OTEL
                     </p>
 
-                    <h3 className="font-display mt-4 text-[34px] leading-[1.05] text-[#f7f3eb]">
-                      Şehrin merkezinde,
-                      <br />
-                      kolay ulaşım.
-                    </h3>
+                    <h3 className="font-display mt-4 text-[34px] leading-[1.05] text-[#f7f3eb]">{siteCopy("Şehrin merkezinde,")}<br />{siteCopy("kolay ulaşım.")}</h3>
 
                     <div className="mt-8 border-t border-white/10 pt-6">
-                      <p className="text-[8px] font-semibold tracking-[0.18em] text-white/35">
-                        ADRES
-                      </p>
+                      <p className="text-[8px] font-semibold tracking-[0.18em] text-white/35">{siteCopy("ADRES")}</p>
 
                       <p className="mt-3 text-[13px] leading-7 text-white/75">
                         {address}
@@ -691,10 +606,7 @@ const emailHref = email
                     target="_blank"
                     rel="noreferrer"
                     className="group mt-9 flex h-14 items-center justify-between rounded-[14px] bg-[#b4915c] px-5 text-[9px] font-semibold tracking-[0.15em] text-white transition hover:bg-[#c39d64]"
-                  >
-                    YOL TARİFİ AL
-
-                    <ArrowUpRight
+                  >{siteCopy("YOL TARİFİ AL")}<ArrowUpRight
                       size={15}
                       className="transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                     />
@@ -718,9 +630,7 @@ const emailHref = email
               </div>
             </div>
 
-            <p className="mt-5 text-[10px] leading-5 text-[#77736b]">
-              Haritayı sürükleyebilir, yakınlaştırabilir veya yol tarifi için Google Maps'i açabilirsiniz.
-            </p>
+            <p className="mt-5 text-[10px] leading-5 text-[#77736b]">{siteCopy("Haritayı sürükleyebilir, yakınlaştırabilir veya yol tarifi için Google Maps'i açabilirsiniz.")}</p>
           </div>
         </section>
       </main>

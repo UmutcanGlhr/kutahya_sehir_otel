@@ -1,3 +1,4 @@
+import { useSiteCopy } from "../i18n/siteCopy";
 import { useState } from "react";
 import {
   ChevronDown,
@@ -16,6 +17,8 @@ type HeaderProps = {
 function Header({
   variant = "solid",
 }: HeaderProps) {
+  const siteCopy = useSiteCopy();
+
   /*
   |--------------------------------------------------------------------------
   | CONTEXT
@@ -223,7 +226,7 @@ function Header({
               aria-expanded={
                 languageOpen
               }
-              aria-label="Dil seçimi"
+              aria-label={siteCopy("Dil seçimi")}
             >
               {activeLanguage.short}
 
@@ -308,8 +311,8 @@ function Header({
             className="flex h-11 w-11 items-center justify-center border border-white/20 text-white transition hover:border-[#c6a064] hover:text-[#d3ae74] xl:hidden"
             aria-label={
               mobileMenuOpen
-                ? "Menüyü kapat"
-                : "Menüyü aç"
+                ? siteCopy("Menüyü kapat")
+                : siteCopy("Menüyü aç")
             }
             aria-expanded={
               mobileMenuOpen
@@ -417,9 +420,7 @@ function Header({
             {/* MOBILE LANGUAGE */}
             <div className="border-b border-white/10 py-6">
               <div className="mb-4 flex items-center justify-between">
-                <span className="text-[9px] font-semibold tracking-[0.22em] text-[#c6a064]">
-                  DİL
-                </span>
+                <span className="text-[9px] font-semibold tracking-[0.22em] text-[#c6a064]">{siteCopy("DİL")}</span>
 
                 <span className="text-[9px] tracking-[0.15em] text-white/30">
                   {

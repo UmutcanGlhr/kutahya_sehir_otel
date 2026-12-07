@@ -1,3 +1,4 @@
+import { useSiteCopy } from "../i18n/siteCopy";
 import {
   useEffect,
   useMemo,
@@ -105,6 +106,8 @@ const basePlaces = [
 ];
 
 function Kutahya() {
+  const siteCopy = useSiteCopy();
+
   /*
   |--------------------------------------------------------------------------
   | ADMIN GALLERY
@@ -232,6 +235,9 @@ function Kutahya() {
             index
           ) => ({
             ...place,
+            title: siteCopy(place.title),
+            description: siteCopy(place.description),
+            category: siteCopy(place.category),
 
             image:
               kutahyaImages[
@@ -241,7 +247,7 @@ function Kutahya() {
           })
         ),
       [
-        kutahyaImages,
+        kutahyaImages, siteCopy,
       ]
     );
 
@@ -274,7 +280,7 @@ function Kutahya() {
               src={
                 heroBackgroundImage
               }
-              alt="Kütahya"
+              alt={siteCopy("Kütahya")}
               className="h-full w-full object-cover object-[center_55%]"
             />
 
@@ -291,23 +297,13 @@ function Kutahya() {
               >
                 <ArrowLeft
                   size={15}
-                />
+                />{siteCopy("ANA SAYFA")}</Link>
 
-                ANA SAYFA
-              </Link>
+              <span className="text-[10px] font-semibold tracking-[0.3em] text-[#e1c79d]">{siteCopy("KÜTAHYA'YI KEŞFEDİN")}</span>
 
-              <span className="text-[10px] font-semibold tracking-[0.3em] text-[#e1c79d]">
-                KÜTAHYA'YI
-                KEŞFEDİN
-              </span>
+              <h1 className="font-display mt-5 text-[75px] leading-[0.9] text-white sm:text-[100px]">{siteCopy("Tarihin,")}<br />
 
-              <h1 className="font-display mt-5 text-[75px] leading-[0.9] text-white sm:text-[100px]">
-                Tarihin,
-                <br />
-
-                <span className="italic text-[#ead6b6]">
-                  kültürün şehri.
-                </span>
+                <span className="italic text-[#ead6b6]">{siteCopy("kültürün şehri.")}</span>
               </h1>
             </div>
           </div>
@@ -320,43 +316,22 @@ function Kutahya() {
         <section className="px-6 py-24 lg:px-12 lg:py-32">
           <div className="mx-auto grid max-w-[1400px] gap-16 lg:grid-cols-2">
             <div>
-              <span className="text-[9px] font-semibold tracking-[0.3em] text-[#9b7948]">
-                ŞEHRİ KEŞFEDİN
-              </span>
+              <span className="text-[9px] font-semibold tracking-[0.3em] text-[#9b7948]">{siteCopy("ŞEHRİ KEŞFEDİN")}</span>
 
-              <h2 className="font-display mt-5 text-[55px] leading-[1] text-[#222]">
-                Kütahya'nın
-
-                <span className="italic text-[#9b7948]">
-                  {" "}
-                  ruhunu yaşayın.
-                </span>
+              <h2 className="font-display mt-5 text-[55px] leading-[1] text-[#222]">{siteCopy("Kütahya'nın")}<span className="italic text-[#9b7948]">
+                  {" "}{siteCopy("ruhunu yaşayın.")}</span>
               </h2>
             </div>
 
             <div>
-              <p className="text-[15px] leading-8 text-[#6f6b64]">
-                Tarihi yapıları,
-                çini sanatı,
-                geleneksel kültürü
-                ve doğal
-                güzellikleriyle
-                Kütahya,
-                misafirlerine
-                keşfedilecek zengin
-                bir şehir deneyimi
-                sunuyor.
-              </p>
+              <p className="text-[15px] leading-8 text-[#6f6b64]">{siteCopy("Tarihi yapıları, çini sanatı, geleneksel kültürü ve doğal güzellikleriyle Kütahya, misafirlerine keşfedilecek zengin bir şehir deneyimi sunuyor.")}</p>
 
               <div className="mt-8 flex items-center gap-3 text-[#9b7948]">
                 <MapPin
                   size={18}
                 />
 
-                <span className="text-sm">
-                  Kütahya,
-                  Türkiye
-                </span>
+                <span className="text-sm">{siteCopy("Kütahya, Türkiye")}</span>
               </div>
             </div>
           </div>
@@ -375,33 +350,16 @@ function Kutahya() {
                 <div className="mb-6 flex items-center gap-4">
                   <span className="h-px w-10 bg-[#a17d4c]" />
 
-                  <span className="text-[9px] font-semibold tracking-[0.3em] text-[#9d7b4e]">
-                    KÜTAHYA'YI
-                    KEŞFEDİN
-                  </span>
+                  <span className="text-[9px] font-semibold tracking-[0.3em] text-[#9d7b4e]">{siteCopy("KÜTAHYA'YI KEŞFEDİN")}</span>
                 </div>
 
-                <h2 className="font-display max-w-[760px] text-[52px] leading-[0.98] text-[#222] sm:text-[68px] lg:text-[82px]">
-                  Şehrin
-                  hikâyesine
-                  <br />
+                <h2 className="font-display max-w-[760px] text-[52px] leading-[0.98] text-[#222] sm:text-[68px] lg:text-[82px]">{siteCopy("Şehrin hikâyesine")}<br />
 
-                  <span className="italic text-[#9d7b4e]">
-                    yakından bakın.
-                  </span>
+                  <span className="italic text-[#9d7b4e]">{siteCopy("yakından bakın.")}</span>
                 </h2>
               </div>
 
-              <p className="max-w-[470px] text-[14px] leading-7 text-[#77736b] lg:ml-auto">
-                Tarihi yapılardan
-                geleneksel
-                sanatlara, antik
-                kentlerden eşsiz
-                doğa rotalarına
-                kadar Kütahya'nın
-                farklı yüzlerini
-                keşfedin.
-              </p>
+              <p className="max-w-[470px] text-[14px] leading-7 text-[#77736b] lg:ml-auto">{siteCopy("Tarihi yapılardan geleneksel sanatlara, antik kentlerden eşsiz doğa rotalarına kadar Kütahya'nın farklı yüzlerini keşfedin.")}</p>
             </div>
 
             {/* EDITORIAL GRID */}
@@ -514,10 +472,7 @@ function Kutahya() {
                             target="_blank"
                             rel="noreferrer"
                             className="mt-6 inline-flex items-center gap-4 text-[8px] font-semibold tracking-[0.2em] text-white/75 transition hover:text-white"
-                          >
-                            HARİTADA GÖR
-
-                            <ArrowUpRight
+                          >{siteCopy("HARİTADA GÖR")}<ArrowUpRight
                               size={
                                 14
                               }
@@ -546,7 +501,7 @@ function Kutahya() {
                 src={
                   ciniImage
                 }
-                alt="Kütahya Çini Sanatı"
+                alt={siteCopy("Kütahya Çini Sanatı")}
                 className="absolute inset-0 h-full w-full object-cover transition duration-[1200ms] group-hover:scale-[1.03]"
               />
 
@@ -555,20 +510,14 @@ function Kutahya() {
               <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#1d1e1b]/25" />
 
               <div className="absolute left-7 top-7 sm:left-10 sm:top-10">
-                <span className="text-[9px] font-semibold tracking-[0.28em] text-[#d3ae74]">
-                  01 / KÜTAHYA
-                  MİRASI
-                </span>
+                <span className="text-[9px] font-semibold tracking-[0.28em] text-[#d3ae74]">{siteCopy("01 / KÜTAHYA MİRASI")}</span>
               </div>
 
               <div className="absolute bottom-8 left-8 sm:bottom-10 sm:left-10">
                 <div className="flex items-center gap-4">
                   <span className="h-px w-10 bg-[#d3ae74]" />
 
-                  <span className="text-[9px] font-semibold tracking-[0.25em] text-white/75">
-                    GELENEKSEL
-                    SANAT
-                  </span>
+                  <span className="text-[9px] font-semibold tracking-[0.25em] text-white/75">{siteCopy("GELENEKSEL SANAT")}</span>
                 </div>
               </div>
             </div>
@@ -580,67 +529,29 @@ function Kutahya() {
                 <div className="mb-7 flex items-center gap-4">
                   <span className="h-px w-10 bg-[#c5a36d]" />
 
-                  <span className="text-[9px] font-semibold tracking-[0.3em] text-[#c5a36d]">
-                    KÜTAHYA'NIN
-                    İMZASI
-                  </span>
+                  <span className="text-[9px] font-semibold tracking-[0.3em] text-[#c5a36d]">{siteCopy("KÜTAHYA'NIN İMZASI")}</span>
                 </div>
 
-                <h2 className="font-display text-[54px] leading-[0.98] text-white sm:text-[68px] lg:text-[76px]">
-                  Yüzyılların
-                  <br />
+                <h2 className="font-display text-[54px] leading-[0.98] text-white sm:text-[68px] lg:text-[76px]">{siteCopy("Yüzyılların")}<br />
 
-                  <span className="italic text-[#d9c09a]">
-                    sanatı: çini.
-                  </span>
+                  <span className="italic text-[#d9c09a]">{siteCopy("sanatı: çini.")}</span>
                 </h2>
 
-                <p className="mt-8 text-[15px] leading-8 text-white/55">
-                  Kütahya'nın
-                  kültürel
-                  kimliğinin en
-                  güçlü simgelerinden
-                  biri olan çini
-                  sanatı, yüzyıllardır
-                  ustaların ellerinde
-                  şekillenerek
-                  yaşamaya devam
-                  ediyor.
-                </p>
+                <p className="mt-8 text-[15px] leading-8 text-white/55">{siteCopy("Kütahya'nın kültürel kimliğinin en güçlü simgelerinden biri olan çini sanatı, yüzyıllardır ustaların ellerinde şekillenerek yaşamaya devam ediyor.")}</p>
 
-                <p className="mt-5 text-[15px] leading-8 text-white/55">
-                  Geleneksel
-                  motiflerden özgün
-                  renk paletlerine
-                  uzanan bu köklü
-                  miras, şehrin
-                  sokaklarında,
-                  müzelerinde ve
-                  atölyelerinde
-                  ziyaretçilerini
-                  karşılıyor.
-                </p>
+                <p className="mt-5 text-[15px] leading-8 text-white/55">{siteCopy("Geleneksel motiflerden özgün renk paletlerine uzanan bu köklü miras, şehrin sokaklarında, müzelerinde ve atölyelerinde ziyaretçilerini karşılıyor.")}</p>
 
                 <div className="mt-10 grid grid-cols-2 border-y border-white/10">
                   <div className="border-r border-white/10 py-7 pr-6">
-                    <span className="block text-[8px] font-semibold tracking-[0.2em] text-[#c5a36d]">
-                      KÜLTÜR
-                    </span>
+                    <span className="block text-[8px] font-semibold tracking-[0.2em] text-[#c5a36d]">{siteCopy("KÜLTÜR")}</span>
 
-                    <div className="font-display mt-3 text-2xl text-white">
-                      Geleneksel Çini
-                    </div>
+                    <div className="font-display mt-3 text-2xl text-white">{siteCopy("Geleneksel Çini")}</div>
                   </div>
 
                   <div className="py-7 pl-6">
-                    <span className="block text-[8px] font-semibold tracking-[0.2em] text-[#c5a36d]">
-                      KEŞİF
-                    </span>
+                    <span className="block text-[8px] font-semibold tracking-[0.2em] text-[#c5a36d]">{siteCopy("KEŞİF")}</span>
 
-                    <div className="font-display mt-3 text-2xl text-white">
-                      Müze &
-                      Atölyeler
-                    </div>
+                    <div className="font-display mt-3 text-2xl text-white">{siteCopy("Müze & Atölyeler")}</div>
                   </div>
                 </div>
 
@@ -649,11 +560,7 @@ function Kutahya() {
                   target="_blank"
                   rel="noreferrer"
                   className="group mt-9 inline-flex items-center gap-7 text-[9px] font-semibold tracking-[0.18em] text-white"
-                >
-                  ÇİNİ KÜLTÜRÜNÜ
-                  KEŞFET
-
-                  <span className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 transition group-hover:bg-white group-hover:text-[#222]">
+                >{siteCopy("ÇİNİ KÜLTÜRÜNÜ KEŞFET")}<span className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 transition group-hover:bg-white group-hover:text-[#222]">
                     <ArrowUpRight
                       size={
                         16
@@ -679,70 +586,29 @@ function Kutahya() {
                 <div className="mb-6 flex items-center gap-4">
                   <span className="h-px w-10 bg-[#a17d4c]" />
 
-                  <span className="text-[9px] font-semibold tracking-[0.3em] text-[#9d7b4e]">
-                    KÜTAHYA
-                    MUTFAĞI
-                  </span>
+                  <span className="text-[9px] font-semibold tracking-[0.3em] text-[#9d7b4e]">{siteCopy("KÜTAHYA MUTFAĞI")}</span>
                 </div>
 
-                <h2 className="font-display text-[54px] leading-[0.98] text-[#222] sm:text-[68px] lg:text-[78px]">
-                  Kütahya'yı
-                  <br />
+                <h2 className="font-display text-[54px] leading-[0.98] text-[#222] sm:text-[68px] lg:text-[78px]">{siteCopy("Kütahya'yı")}<br />
 
-                  <span className="italic text-[#9d7b4e]">
-                    tadın.
-                  </span>
+                  <span className="italic text-[#9d7b4e]">{siteCopy("tadın.")}</span>
                 </h2>
 
-                <p className="mt-8 text-[15px] leading-8 text-[#6f6b64]">
-                  Kütahya'nın
-                  mutfağı,
-                  Anadolu'nun
-                  geleneksel
-                  tatlarını şehrin
-                  kendine özgü
-                  kültürüyle bir
-                  araya getiriyor.
-                  Yerel lezzetler ve
-                  geçmişten
-                  günümüze ulaşan
-                  tarifler, şehir
-                  yolculuğunun
-                  önemli bir
-                  parçasını
-                  oluşturuyor.
-                </p>
+                <p className="mt-8 text-[15px] leading-8 text-[#6f6b64]">{siteCopy("Kütahya'nın mutfağı, Anadolu'nun geleneksel tatlarını şehrin kendine özgü kültürüyle bir araya getiriyor. Yerel lezzetler ve geçmişten günümüze ulaşan tarifler, şehir yolculuğunun önemli bir parçasını oluşturuyor.")}</p>
 
-                <p className="mt-5 text-[15px] leading-8 text-[#6f6b64]">
-                  Kütahya'yı
-                  keşfederken
-                  yalnızca tarihi ve
-                  kültürü değil,
-                  şehrin sofra
-                  geleneğini de
-                  deneyimleyin.
-                </p>
+                <p className="mt-5 text-[15px] leading-8 text-[#6f6b64]">{siteCopy("Kütahya'yı keşfederken yalnızca tarihi ve kültürü değil, şehrin sofra geleneğini de deneyimleyin.")}</p>
 
                 <div className="mt-10 grid grid-cols-2 border-y border-black/10">
                   <div className="border-r border-black/10 py-7 pr-6">
-                    <span className="text-[8px] font-semibold tracking-[0.2em] text-[#9d7b4e]">
-                      DENEYİM
-                    </span>
+                    <span className="text-[8px] font-semibold tracking-[0.2em] text-[#9d7b4e]">{siteCopy("DENEYİM")}</span>
 
-                    <div className="font-display mt-3 text-2xl text-[#222]">
-                      Yerel Lezzetler
-                    </div>
+                    <div className="font-display mt-3 text-2xl text-[#222]">{siteCopy("Yerel Lezzetler")}</div>
                   </div>
 
                   <div className="py-7 pl-6">
-                    <span className="text-[8px] font-semibold tracking-[0.2em] text-[#9d7b4e]">
-                      KÜLTÜR
-                    </span>
+                    <span className="text-[8px] font-semibold tracking-[0.2em] text-[#9d7b4e]">{siteCopy("KÜLTÜR")}</span>
 
-                    <div className="font-display mt-3 text-2xl text-[#222]">
-                      Geleneksel
-                      Mutfak
-                    </div>
+                    <div className="font-display mt-3 text-2xl text-[#222]">{siteCopy("Geleneksel Mutfak")}</div>
                   </div>
                 </div>
 
@@ -751,11 +617,7 @@ function Kutahya() {
                   target="_blank"
                   rel="noreferrer"
                   className="group mt-9 inline-flex items-center gap-7 text-[9px] font-semibold tracking-[0.18em] text-[#222]"
-                >
-                  YEREL LEZZETLERİ
-                  KEŞFET
-
-                  <span className="flex h-11 w-11 items-center justify-center rounded-full border border-black/20 transition group-hover:bg-[#222] group-hover:text-white">
+                >{siteCopy("YEREL LEZZETLERİ KEŞFET")}<span className="flex h-11 w-11 items-center justify-center rounded-full border border-black/20 transition group-hover:bg-[#222] group-hover:text-white">
                     <ArrowUpRight
                       size={
                         16
@@ -773,7 +635,7 @@ function Kutahya() {
                 src={
                   localFlavorsImage
                 }
-                alt="Kütahya Mutfağı"
+                alt={siteCopy("Kütahya Mutfağı")}
                 className="absolute inset-0 h-full w-full object-cover transition duration-[1200ms] group-hover:scale-[1.03]"
               />
 
@@ -781,10 +643,7 @@ function Kutahya() {
 
               <div className="absolute bottom-8 left-8 sm:bottom-10 sm:left-10">
                 <div className="border border-white/25 bg-black/20 px-5 py-3 backdrop-blur-md">
-                  <span className="text-[9px] font-semibold tracking-[0.2em] text-white">
-                    KÜTAHYA • YEREL
-                    MUTFAK
-                  </span>
+                  <span className="text-[9px] font-semibold tracking-[0.2em] text-white">{siteCopy("KÜTAHYA • YEREL MUTFAK")}</span>
                 </div>
               </div>
             </div>
@@ -800,7 +659,7 @@ function Kutahya() {
             src={
               frigImage
             }
-            alt="Frig Vadisi"
+            alt={siteCopy("Frig Vadisi")}
             className="absolute inset-0 h-full w-full object-cover"
           />
 
@@ -813,41 +672,17 @@ function Kutahya() {
               <div className="mb-7 flex items-center gap-4">
                 <span className="h-px w-10 bg-[#d0ad75]" />
 
-                <span className="text-[9px] font-semibold tracking-[0.32em] text-[#e1c79d]">
-                  ŞEHRİN ÖTESİNDE
-                </span>
+                <span className="text-[9px] font-semibold tracking-[0.32em] text-[#e1c79d]">{siteCopy("ŞEHRİN ÖTESİNDE")}</span>
               </div>
 
-              <h2 className="font-display text-[58px] leading-[0.94] text-white sm:text-[78px] lg:text-[94px]">
-                Binlerce yıllık
-                <br />
+              <h2 className="font-display text-[58px] leading-[0.94] text-white sm:text-[78px] lg:text-[94px]">{siteCopy("Binlerce yıllık")}<br />
 
-                <span className="italic text-[#ead6b6]">
-                  bir yolculuk.
-                </span>
+                <span className="italic text-[#ead6b6]">{siteCopy("bir yolculuk.")}</span>
               </h2>
 
-              <p className="mt-8 max-w-[600px] text-[15px] leading-8 text-white/65">
-                Frig Vadisi;
-                kayalara işlenmiş
-                izleri, doğal
-                oluşumları ve
-                binlerce yıllık
-                geçmişiyle Kütahya
-                çevresindeki en
-                etkileyici keşif
-                rotalarından biri.
-              </p>
+              <p className="mt-8 max-w-[600px] text-[15px] leading-8 text-white/65">{siteCopy("Frig Vadisi; kayalara işlenmiş izleri, doğal oluşumları ve binlerce yıllık geçmişiyle Kütahya çevresindeki en etkileyici keşif rotalarından biri.")}</p>
 
-              <p className="mt-5 max-w-[600px] text-[15px] leading-8 text-white/55">
-                Doğa ve tarihin iç
-                içe geçtiği bu özel
-                coğrafyada,
-                Anadolu'nun
-                geçmişine uzanan
-                farklı bir
-                yolculuğa çıkın.
-              </p>
+              <p className="mt-5 max-w-[600px] text-[15px] leading-8 text-white/55">{siteCopy("Doğa ve tarihin iç içe geçtiği bu özel coğrafyada, Anadolu'nun geçmişine uzanan farklı bir yolculuğa çıkın.")}</p>
 
               <div className="mt-10 flex flex-wrap gap-4">
                 <a
@@ -855,11 +690,7 @@ function Kutahya() {
                   target="_blank"
                   rel="noreferrer"
                   className="group flex h-14 items-center gap-8 bg-white px-7 text-[9px] font-semibold tracking-[0.16em] text-[#222] transition hover:bg-[#b4915c] hover:text-white"
-                >
-                  FRİG VADİSİ'Nİ
-                  KEŞFET
-
-                  <ArrowUpRight
+                >{siteCopy("FRİG VADİSİ'Nİ KEŞFET")}<ArrowUpRight
                     size={
                       16
                     }
@@ -877,31 +708,20 @@ function Kutahya() {
                     size={
                       16
                     }
-                  />
-
-                  HARİTADA GÖR
-                </a>
+                  />{siteCopy("HARİTADA GÖR")}</a>
               </div>
 
               <div className="mt-14 flex flex-wrap gap-x-10 gap-y-5 border-t border-white/15 pt-7">
                 <div>
-                  <span className="block text-[8px] font-semibold tracking-[0.2em] text-[#d0ad75]">
-                    DENEYİM
-                  </span>
+                  <span className="block text-[8px] font-semibold tracking-[0.2em] text-[#d0ad75]">{siteCopy("DENEYİM")}</span>
 
-                  <span className="font-display mt-2 block text-2xl text-white">
-                    Tarih & Doğa
-                  </span>
+                  <span className="font-display mt-2 block text-2xl text-white">{siteCopy("Tarih & Doğa")}</span>
                 </div>
 
                 <div>
-                  <span className="block text-[8px] font-semibold tracking-[0.2em] text-[#d0ad75]">
-                    BÖLGE
-                  </span>
+                  <span className="block text-[8px] font-semibold tracking-[0.2em] text-[#d0ad75]">{siteCopy("BÖLGE")}</span>
 
-                  <span className="font-display mt-2 block text-2xl text-white">
-                    Frigya
-                  </span>
+                  <span className="font-display mt-2 block text-2xl text-white">{siteCopy("Frigya")}</span>
                 </div>
               </div>
             </div>
@@ -935,44 +755,19 @@ function Kutahya() {
                   </span>
                 </div>
 
-                <h2 className="font-display max-w-[850px] text-[55px] leading-[0.95] sm:text-[72px] lg:text-[88px]">
-                  Şehri keşfedin,
-                  <br />
+                <h2 className="font-display max-w-[850px] text-[55px] leading-[0.95] sm:text-[72px] lg:text-[88px]">{siteCopy("Şehri keşfedin,")}<br />
 
-                  <span className="italic text-[#d9c09a]">
-                    konforunuza
-                    geri dönün.
-                  </span>
+                  <span className="italic text-[#d9c09a]">{siteCopy("konforunuza geri dönün.")}</span>
                 </h2>
 
-                <p className="mt-8 max-w-[600px] text-[15px] leading-8 text-white/50">
-                  Kütahya'nın
-                  tarihini,
-                  kültürünü ve
-                  eşsiz atmosferini
-                  keşfettikten sonra
-                  gününüzü şehir
-                  merkezindeki
-                  konforlu konaklama
-                  deneyiminizle
-                  tamamlayın.
-                </p>
+                <p className="mt-8 max-w-[600px] text-[15px] leading-8 text-white/50">{siteCopy("Kütahya'nın tarihini, kültürünü ve eşsiz atmosferini keşfettikten sonra gününüzü şehir merkezindeki konforlu konaklama deneyiminizle tamamlayın.")}</p>
               </div>
 
               <div className="lg:pb-2">
                 <div className="border-l border-white/10 pl-8">
-                  <span className="text-[8px] font-semibold tracking-[0.24em] text-white/35">
-                    KONAKLAMANIZI
-                    PLANLAYIN
-                  </span>
+                  <span className="text-[8px] font-semibold tracking-[0.24em] text-white/35">{siteCopy("KONAKLAMANIZI PLANLAYIN")}</span>
 
-                  <p className="mt-4 text-[13px] leading-7 text-white/45">
-                    Size uygun odayı
-                    keşfedin ve
-                    Kütahya
-                    seyahatinizi
-                    tamamlayın.
-                  </p>
+                  <p className="mt-4 text-[13px] leading-7 text-white/45">{siteCopy("Size uygun odayı keşfedin ve Kütahya seyahatinizi tamamlayın.")}</p>
                 </div>
               </div>
             </div>
@@ -981,10 +776,7 @@ function Kutahya() {
               <Link
                 to="/odalar"
                 className="group flex h-16 min-w-[220px] items-center justify-between bg-white px-7 text-[10px] font-semibold tracking-[0.17em] text-[#222] transition hover:bg-[#b4915c] hover:text-white"
-              >
-                ODALARIMIZ
-
-                <ArrowUpRight
+              >{siteCopy("ODALARIMIZ")}<ArrowUpRight
                   size={
                     17
                   }
@@ -995,10 +787,7 @@ function Kutahya() {
               <Link
                 to="/rezervasyon"
                 className="group flex h-16 min-w-[250px] items-center justify-between bg-[#b4915c] px-7 text-[10px] font-semibold tracking-[0.17em] text-white transition hover:bg-[#c5a36d]"
-              >
-                REZERVASYON YAP
-
-                <ArrowUpRight
+              >{siteCopy("REZERVASYON YAP")}<ArrowUpRight
                   size={
                     17
                   }
@@ -1009,19 +798,13 @@ function Kutahya() {
 
             <div className="mt-16 grid gap-8 border-t border-white/10 pt-10 sm:grid-cols-3">
               <div>
-                <span className="text-[8px] font-semibold tracking-[0.2em] text-[#c5a36d]">
-                  KONUM
-                </span>
+                <span className="text-[8px] font-semibold tracking-[0.2em] text-[#c5a36d]">{siteCopy("KONUM")}</span>
 
-                <div className="font-display mt-3 text-2xl">
-                  Kütahya Merkez
-                </div>
+                <div className="font-display mt-3 text-2xl">{siteCopy("Kütahya Merkez")}</div>
               </div>
 
               <div>
-                <span className="text-[8px] font-semibold tracking-[0.2em] text-[#c5a36d]">
-                  RESEPSİYON
-                </span>
+                <span className="text-[8px] font-semibold tracking-[0.2em] text-[#c5a36d]">{siteCopy("RESEPSİYON")}</span>
 
                 <div className="font-display mt-3 text-2xl">
                   7 / 24
@@ -1029,13 +812,9 @@ function Kutahya() {
               </div>
 
               <div>
-                <span className="text-[8px] font-semibold tracking-[0.2em] text-[#c5a36d]">
-                  KONAKLAMA
-                </span>
+                <span className="text-[8px] font-semibold tracking-[0.2em] text-[#c5a36d]">{siteCopy("KONAKLAMA")}</span>
 
-                <div className="font-display mt-3 text-2xl">
-                  Şehrin Kalbinde
-                </div>
+                <div className="font-display mt-3 text-2xl">{siteCopy("Şehrin Kalbinde")}</div>
               </div>
             </div>
           </div>

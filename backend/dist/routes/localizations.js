@@ -11,28 +11,28 @@ router.get("/", async (req, res) => {
               r.id,
               r.slug,
               COALESCE(
-                MAX(et.content_value)
+                MAX(NULLIF(et.content_value, ''))
                   FILTER (
                     WHERE et.field_key = 'name'
                   ),
-                r.name
+                CASE WHEN $1 = 'tr' THEN r.name ELSE '' END
               ) AS name,
 
               COALESCE(
-                MAX(et.content_value)
+                MAX(NULLIF(et.content_value, ''))
                   FILTER (
                     WHERE et.field_key = 'description'
                   ),
-                r.description,
+                CASE WHEN $1 = 'tr' THEN r.description ELSE '' END,
                 ''
               ) AS description,
 
               COALESCE(
-                MAX(et.content_value)
+                MAX(NULLIF(et.content_value, ''))
                   FILTER (
                     WHERE et.field_key = 'bed'
                   ),
-                r.bed,
+                CASE WHEN $1 = 'tr' THEN r.bed ELSE '' END,
                 ''
               ) AS bed
 
@@ -42,6 +42,7 @@ router.get("/", async (req, res) => {
               ON et.entity_type = 'room'
              AND et.entity_id = r.id
              AND et.language = $1
+             AND $1 <> 'tr'
 
             GROUP BY
               r.id,
@@ -60,19 +61,19 @@ router.get("/", async (req, res) => {
               hs.service_key,
 
               COALESCE(
-                MAX(et.content_value)
+                MAX(NULLIF(et.content_value, ''))
                   FILTER (
                     WHERE et.field_key = 'title'
                   ),
-                hs.title
+                CASE WHEN $1 = 'tr' THEN hs.title ELSE '' END
               ) AS title,
 
               COALESCE(
-                MAX(et.content_value)
+                MAX(NULLIF(et.content_value, ''))
                   FILTER (
                     WHERE et.field_key = 'description'
                   ),
-                hs.description,
+                CASE WHEN $1 = 'tr' THEN hs.description ELSE '' END,
                 ''
               ) AS description
 
@@ -82,6 +83,7 @@ router.get("/", async (req, res) => {
               ON et.entity_type = 'service'
              AND et.entity_id = hs.id
              AND et.language = $1
+             AND $1 <> 'tr'
 
             GROUP BY
               hs.id,

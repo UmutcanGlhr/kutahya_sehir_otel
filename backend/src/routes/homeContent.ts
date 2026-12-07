@@ -35,10 +35,7 @@ router.get(
           SELECT
             tr.content_key,
 
-            COALESCE(
-              requested.content_value,
-              tr.content_value
-            ) AS content_value
+            CASE WHEN $1 = 'tr' THEN tr.content_value ELSE requested.content_value END AS content_value
 
           FROM homepage_content tr
 
@@ -50,6 +47,7 @@ router.get(
 
           WHERE
             tr.language = 'tr'
+            AND ($1 = 'tr' OR requested.content_value IS NOT NULL)
 
           ORDER BY
             tr.id ASC

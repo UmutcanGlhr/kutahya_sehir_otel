@@ -2753,3 +2753,66 @@ export async function syncGoogleReviews(): Promise<{
   };
 }
 
+
+
+// GOOGLE PLACES API (NEW)
+
+export type PlacesLiveReview = {
+  name?: string;
+  rating?: number;
+  text?: {
+    text: string;
+    languageCode?: string;
+  };
+  originalText?: {
+    text: string;
+    languageCode?: string;
+  };
+  authorAttribution?: {
+    displayName?: string;
+    uri?: string;
+    photoUri?: string;
+  };
+  relativePublishTimeDescription?: string;
+  publishTime?: string;
+  googleMapsUri?: string;
+  flagContentUri?: string;
+};
+
+export type PlacesLiveData = {
+  success: boolean;
+  displayName?: {
+    text: string;
+  };
+  rating?: number;
+  userRatingCount?: number;
+  googleMapsUri?: string;
+  reviews?: PlacesLiveReview[];
+  attributions?: {
+    provider?: string;
+    providerUri?: string;
+  }[];
+  message?: string;
+};
+
+export async function getLivePlacesReviews(
+  language: string = "tr"
+):
+  Promise<PlacesLiveData> {
+
+  const response = await fetch(
+    `${API_URL}/places-reviews?lang=${encodeURIComponent(language)}`,
+    { cache: "no-store" }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok || !data.success) {
+    throw new Error(
+      data.message || "Google yorumları alınamadı."
+    );
+  }
+
+  return data;
+}
+

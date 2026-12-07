@@ -1,1310 +1,765 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
-  useEffect,
-  useMemo,
-  useState,
-} from "react";
-
-import {
-  BedDouble,
-  Calendar,
-  Check,
+  CalendarDays,
   Clock,
-  Mail,
-  Phone,
+  CheckCircle,
+  XCircle,
   RefreshCw,
   Search,
+  ChevronLeft,
+  ChevronRight,
   User,
-  X,
+  Phone,
+  Mail,
+  BedDouble,
+  ArrowUpRight,
 } from "lucide-react";
 
+import AdminDrawer from "../components/AdminDrawer";
+
 import {
-  getAdminBooking,
   getAdminBookings,
   updateAdminBookingStatus,
   type AdminBooking,
-  type AdminBookingCounts,
   type AdminBookingStatus,
 } from "../../lib/api";
 
-type FilterValue =
-  | "all"
-  | AdminBookingStatus;
+type Filter = "all" | AdminBookingStatus;
 
-const emptyCounts: AdminBookingCounts = {
-  total: 0,
-  pending: 0,
-  confirmed: 0,
-  cancelled: 0,
+const labels: Record<Filter, string> = {
+  all: "Tümü",
+  pending: "Onay bekliyor",
+  confirmed: "Onaylı",
+  cancelled: "İptal",
 };
 
-function AdminBookings() {
-  const [
-    bookings,
-    setBookings,
-  ] = useState<AdminBooking[]>([]);
+const filters: Filter[] = [
+  "all",
+  "pending",
+  "confirmed",
+  "cancelled",
+];
 
-  const [
-    counts,
-    setCounts,
-  ] =
-    useState<AdminBookingCounts>(
-      emptyCounts
-    );
+const button =
+  "inline-flex items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40";
 
-  const [
-    filter,
-    setFilter,
-  ] =
-    useState<FilterValue>("all");
+const field =
+  "rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-slate-500";
 
-  const [
-    search,
-    setSearch,
-  ] = useState("");
+function statusClass(status: AdminBookingStatus) {
+  return status === "confirmed"
+    ? "bg-emerald-50 text-emerald-700"
+    : status === "cancelled"
+    ? "bg-red-50 text-red-700"
+    : "bg-amber-50 text-amber-700";
+}
 
-  const [
-    loading,
-    setLoading,
-  ] = useState(true);
+function date(value: string) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(
+    String(value ?? "")
+  );
 
-  const [
-    selectedId,
-    setSelectedId,
-  ] =
-    useState<number | null>(
-      null
-    );
+  return m ? `${m[3]}.${m[2]}.${m[1]}` : "—";
+}
 
-  const [
-    selectedBooking,
-    setSelectedBooking,
-  ] =
-    useState<AdminBooking | null>(
-      null
-    );
+function dateTime(value: string) {
+  const d = new Date(value);
 
-  const [
-    detailLoading,
-    setDetailLoading,
-  ] =
-    useState(false);
+  return Number.isNaN(d.getTime())
+    ? "—"
+    : d.toLocaleString("tr-TR", {
+        timeZone: "Europe/Istanbul",
+      });
+}
 
-  const [
-    busy,
-    setBusy,
-  ] = useState(false);
+function money(value: string | number) {
+  const n = Number(value);
 
-  const [
-    error,
-    setError,
-  ] = useState("");
+  return Number.isFinite(n)
+    ? n.toLocaleString("tr-TR", {
+        style: "currency",
+        currency: "TRY",
+      })
+    : "—";
+}
 
-  const [
-    success,
-    setSuccess,
-  ] = useState("");
+function errorText(e: unknown) {
+  return e instanceof Error
+    ? e.message
+    : "İşlem başarısız oldu.";
+}
 
-  async function loadDetail(
-    bookingId: number
-  ) {
+function StatusBadge({
+  status,
+}: {
+  status: AdminBookingStatus;
+}) {
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1.5 text-xs font-medium ${statusClass(status)}`}
+    >
+      <span className="h-1.5 w-1.5 rounded-full bg-current" />
+      {labels[status]}
+    </span>
+  );
+}
+
+export default function AdminBookings() {
+  const [rows, setRows] = useState<AdminBooking[]>([]);
+  const [filter, setFilter] = useState<Filter>("all");
+  const [search, setSearch] = useState("");
+  const [room, setRoom] = useState("");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError("");
+
     try {
-      setDetailLoading(
-        true
-      );
-
-      const booking =
-        await getAdminBooking(
-          bookingId
-        );
-
-      setSelectedBooking(
-        booking
-      );
-    } catch (error) {
-      setError(
-        error instanceof Error
-          ? error.message
-          : "Rezervasyon detayı alınamadı."
-      );
-    } finally {
-      setDetailLoading(
-        false
-      );
-    }
-  }
-
-  async function loadBookings(
-    nextFilter:
-      FilterValue = filter
-  ) {
-    try {
-      setLoading(true);
-      setError("");
-
-      const result =
-        await getAdminBookings(
-          nextFilter
-        );
-
-      setBookings(
-        result.bookings
-      );
-
-      setCounts(
-        result.counts
-      );
-
-      if (
-        result.bookings.length ===
-        0
-      ) {
-        setSelectedId(null);
-        setSelectedBooking(
-          null
-        );
-        return;
-      }
-
-      const selectedStillExists =
-        selectedId !== null &&
-        result.bookings.some(
-          (booking) =>
-            booking.id ===
-            selectedId
-        );
-
-      const nextSelectedId =
-        selectedStillExists
-          ? selectedId
-          : result.bookings[0]
-              .id;
-
-      setSelectedId(
-        nextSelectedId
-      );
-
-      if (nextSelectedId) {
-        await loadDetail(
-          nextSelectedId
-        );
-      }
-    } catch (error) {
-      setError(
-        error instanceof Error
-          ? error.message
-          : "Rezervasyonlar alınamadı."
-      );
+      const result = await getAdminBookings("all");
+      setRows(result.bookings);
+    } catch (e) {
+      setError(errorText(e));
     } finally {
       setLoading(false);
     }
-  }
+  }, []);
 
   useEffect(() => {
-    void loadBookings(
-      filter
-    );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filter]);
+    void load();
+  }, [load]);
 
-  async function handleSelect(
-    bookingId: number
-  ) {
-    setSelectedId(
-      bookingId
-    );
+  useEffect(() => {
+    setPage(1);
+  }, [filter, search, room, startDate, endDate, pageSize]);
 
-    setSuccess("");
+  const counts = useMemo(
+    () => ({
+      all: rows.length,
+      pending: rows.filter(r => r.status === "pending").length,
+      confirmed: rows.filter(r => r.status === "confirmed").length,
+      cancelled: rows.filter(r => r.status === "cancelled").length,
+    }),
+    [rows]
+  );
+
+  const roomNames = useMemo(
+    () =>
+      Array.from(
+        new Set(rows.map(r => r.room_name).filter((name): name is string => typeof name === "string" && name.trim().length > 0))
+      ).sort(),
+    [rows]
+  );
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLocaleLowerCase("tr-TR");
+
+    return rows.filter(r => {
+      const matchesStatus =
+        filter === "all" || r.status === filter;
+
+      const matchesRoom =
+        !room || r.room_name === room;
+
+      const checkIn = String(r.check_in ?? "").slice(0, 10);
+
+      const matchesDate =
+        (!startDate || checkIn >= startDate) &&
+        (!endDate || checkIn <= endDate);
+
+      const matchesSearch = [
+        r.booking_code,
+        r.full_name,
+        r.room_name,
+        r.phone,
+        r.email,
+        date(r.check_in),
+        date(r.check_out),
+      ].some(v =>
+        String(v ?? "")
+          .toLocaleLowerCase("tr-TR")
+          .includes(q)
+      );
+
+      return (
+        matchesStatus &&
+        matchesRoom &&
+        matchesDate &&
+        matchesSearch
+      );
+    });
+  }, [rows, filter, search, room, startDate, endDate]);
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filtered.length / pageSize)
+  );
+
+  const currentPage = Math.min(page, totalPages);
+
+  const visibleRows = filtered.slice(
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize
+  );
+
+  const selected = rows.find(r => r.id === selectedId);
+
+  function openDetails(id: number) {
+    setSelectedId(id);
     setError("");
-
-    await loadDetail(
-      bookingId
-    );
+    setSuccess("");
   }
 
-  async function handleStatus(
-    status:
-      AdminBookingStatus
-  ) {
+  function clearFilters() {
+    setFilter("all");
+    setSearch("");
+    setRoom("");
+    setStartDate("");
+    setEndDate("");
+    setPage(1);
+  }
+
+  async function changeStatus(status: AdminBookingStatus) {
     if (
-      !selectedBooking ||
+      !selected ||
       busy ||
-      selectedBooking.status ===
-        status
-    ) {
-      return;
-    }
+      loading ||
+      selected.status === status
+    ) return;
+
+    if (
+      !window.confirm(
+        `${selected.booking_code} kodlu rezervasyonun durumu "${labels[status]}" olarak değiştirilsin mi?`
+      )
+    ) return;
+
+    setBusy(true);
+    setError("");
+    setSuccess("");
 
     try {
-      setBusy(true);
-      setError("");
-      setSuccess("");
-
-      const updated =
-        await updateAdminBookingStatus(
-          selectedBooking.id,
-          status
-        );
-
-      setSelectedBooking(
-        updated
+      const updated = await updateAdminBookingStatus(
+        selected.id,
+        status
       );
 
-      setSuccess(
-        status ===
-          "confirmed"
-          ? "Rezervasyon onaylandı."
-          : status ===
-            "cancelled"
-          ? "Rezervasyon iptal edildi. Oda tekrar müsait hale geldi."
-          : "Rezervasyon onay bekliyor durumuna alındı."
+      setRows(old =>
+        old.map(r =>
+          r.id === selected.id
+            ? { ...r, ...updated, status: updated.status }
+            : r
+        )
       );
 
-      const refreshed =
-        await getAdminBookings(
-          filter
-        );
-
-      setBookings(
-        refreshed.bookings
-      );
-
-      setCounts(
-        refreshed.counts
-      );
-
-      if (
-        filter !== "all" &&
-        updated.status !==
-          filter
-      ) {
-        const next =
-          refreshed.bookings[0];
-
-        if (next) {
-          setSelectedId(
-            next.id
-          );
-
-          await loadDetail(
-            next.id
-          );
-        } else {
-          setSelectedId(
-            null
-          );
-
-          setSelectedBooking(
-            null
-          );
-        }
-      }
-    } catch (error) {
-      setError(
-        error instanceof Error
-          ? error.message
-          : "Rezervasyon durumu değiştirilemedi."
-      );
+      setSuccess("Rezervasyon durumu güncellendi.");
+      await load();
+    } catch (e) {
+      setError(errorText(e));
     } finally {
       setBusy(false);
     }
   }
 
-  const visibleBookings =
-    useMemo(() => {
-      const query =
-        search
-          .trim()
-          .toLocaleLowerCase(
-            "tr-TR"
-          );
+  const stats = [
+    {
+      key: "all" as const,
+      title: "Toplam rezervasyon",
+      icon: CalendarDays,
+      color: "bg-slate-100 text-slate-700",
+    },
+    {
+      key: "pending" as const,
+      title: "Onay bekleyen",
+      icon: Clock,
+      color: "bg-amber-50 text-amber-700",
+    },
+    {
+      key: "confirmed" as const,
+      title: "Onaylanan",
+      icon: CheckCircle,
+      color: "bg-emerald-50 text-emerald-700",
+    },
+    {
+      key: "cancelled" as const,
+      title: "İptal edilen",
+      icon: XCircle,
+      color: "bg-red-50 text-red-700",
+    },
+  ];
 
-      return [...bookings]
-        .filter((booking) => {
-          if (!query) {
-            return true;
-          }
-
-          const searchable =
-            [
-              booking.booking_code,
-              booking.full_name,
-              booking.phone,
-              booking.email,
-              booking.room_name,
-            ]
-              .filter(Boolean)
-              .join(" ")
-              .toLocaleLowerCase(
-                "tr-TR"
-              );
-
-          return searchable.includes(
-            query
-          );
-        })
-        .sort(
-          (
-            first,
-            second
-          ) =>
-            new Date(
-              second.created_at
-            ).getTime() -
-            new Date(
-              first.created_at
-            ).getTime()
-        );
-    }, [
-      bookings,
-      search,
-    ]);
+  const feedback = (
+    <>
+      {error && (
+        <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+          {error}
+        </div>
+      )}
+      {success && (
+        <div role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700">
+          {success}
+        </div>
+      )}
+    </>
+  );
 
   return (
-    <div className="pb-12">
-      {/* HEADER */}
-      <div className="mb-8 flex flex-col gap-5 xl:flex-row xl:items-end xl:justify-between">
+    <div className="space-y-6 text-sm text-slate-800">
+
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <div className="mb-4 flex items-center gap-3">
-            <span className="h-px w-8 bg-[#a17d4c]" />
-
-            <span className="text-[9px] font-semibold tracking-[0.25em] text-[#9d7b4e]">
-              REZERVASYON YÖNETİMİ
-            </span>
-          </div>
-
-          <h1 className="font-display text-[48px] leading-none text-[#222] sm:text-[62px]">
-            Rezervasyonları
-            <span className="italic text-[#9d7b4e]">
-              {" "}
-              yönetin.
-            </span>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+            Rezervasyonlar
           </h1>
-
-          <p className="mt-5 max-w-[720px] text-sm leading-7 text-[#77736b]">
-            Gelen talepleri inceleyin,
-            rezervasyonu onaylayın veya
-            iptal edin. İptal edilen
-            rezervasyonun odası ilgili
-            tarihlerde otomatik olarak
-            tekrar müsait olur.
+          <p className="mt-1 text-sm text-slate-500">
+            Konaklama taleplerini ve misafir rezervasyonlarını yönetin.
           </p>
         </div>
 
         <button
-          type="button"
-          onClick={() =>
-            void loadBookings(
-              filter
-            )
-          }
-          disabled={loading}
-          className="flex h-12 items-center justify-center gap-3 border border-black/10 bg-white px-5 text-[8px] font-semibold tracking-[0.15em] text-[#222] transition hover:border-[#b4915c] hover:text-[#9d7b4e] disabled:opacity-50"
+          className={button}
+          disabled={loading || busy}
+          onClick={() => {
+            setSuccess("");
+            void load();
+          }}
         >
-          <RefreshCw
-            size={14}
-          />
-          YENİLE
+          <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
+          Yenile
         </button>
       </div>
 
-      {/* STATS / FILTERS */}
-      <div className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <FilterCard
-          label="TÜM REZERVASYONLAR"
-          value={counts.total}
-          active={
-            filter === "all"
-          }
-          onClick={() =>
-            setFilter("all")
-          }
-        />
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        {stats.map(stat => {
+          const Icon = stat.icon;
 
-        <FilterCard
-          label="ONAY BEKLİYOR"
-          value={
-            counts.pending
-          }
-          active={
-            filter ===
-            "pending"
-          }
-          onClick={() =>
-            setFilter(
-              "pending"
-            )
-          }
-        />
+          return (
+            <button
+              type="button"
+              key={stat.key}
+              aria-pressed={filter === stat.key}
+              disabled={busy}
+              onClick={() => setFilter(stat.key)}
+              className={`rounded-xl border bg-white p-4 text-left transition hover:shadow-sm ${
+                filter === stat.key
+                  ? "border-slate-500 ring-1 ring-slate-500"
+                  : "border-slate-200"
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className={`rounded-lg p-2.5 ${stat.color}`}>
+                  <Icon size={19} />
+                </div>
+                <ArrowUpRight size={15} className="text-slate-400" />
+              </div>
 
-        <FilterCard
-          label="ONAYLANDI"
-          value={
-            counts.confirmed
-          }
-          active={
-            filter ===
-            "confirmed"
-          }
-          onClick={() =>
-            setFilter(
-              "confirmed"
-            )
-          }
-        />
+              <div className="mt-4 text-3xl font-semibold tracking-tight text-slate-900">
+                {loading && !rows.length ? "—" : counts[stat.key]}
+              </div>
 
-        <FilterCard
-          label="İPTAL EDİLDİ"
-          value={
-            counts.cancelled
-          }
-          active={
-            filter ===
-            "cancelled"
-          }
-          onClick={() =>
-            setFilter(
-              "cancelled"
-            )
-          }
-        />
+              <div className="mt-1 text-xs font-medium text-slate-500">
+                {stat.title}
+              </div>
+            </button>
+          );
+        })}
       </div>
 
-      {error && (
-        <div className="mb-5 border-l-2 border-red-700 bg-red-50 px-5 py-4 text-xs text-red-800">
-          {error}
-        </div>
-      )}
+      {!selected && feedback}
 
-      {success && (
-        <div className="mb-5 border-l-2 border-[#8b744e] bg-[#f4eee4] px-5 py-4 text-xs text-[#675336]">
-          {success}
-        </div>
-      )}
+      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white">
 
-      {/* MAIN */}
-      <div className="grid gap-5 xl:grid-cols-[390px_minmax(0,1fr)]">
-        {/* LIST */}
-        <section className="overflow-hidden border border-black/[0.07] bg-white">
-          <div className="border-b border-black/[0.07] bg-[#f7f3ec] p-5">
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <p className="text-[8px] font-semibold tracking-[0.2em] text-[#9d7b4e]">
-                  REZERVASYONLAR
-                </p>
+        <div className="space-y-4 border-b border-slate-200 p-4">
 
-                <p className="font-display mt-1 text-[25px] leading-none text-[#222]">
-                  {
-                    visibleBookings.length
-                  }{" "}
-                  kayıt
-                </p>
-              </div>
+          <div className="flex flex-wrap items-center justify-between gap-3">
 
-              <div className="flex h-9 w-9 items-center justify-center rounded-full border border-black/[0.07] bg-white text-black/35">
-                <BedDouble
-                  size={15}
-                />
-              </div>
+            <div className="flex flex-wrap gap-1 rounded-lg bg-slate-100 p-1">
+              {filters.map(f => (
+                <button
+                  key={f}
+                  type="button"
+                  aria-pressed={filter === f}
+                  disabled={busy}
+                  onClick={() => setFilter(f)}
+                  className={`rounded-md px-3 py-2 text-xs font-medium transition ${
+                    filter === f
+                      ? "bg-white text-slate-900 shadow-sm"
+                      : "text-slate-500 hover:text-slate-900"
+                  }`}
+                >
+                  {labels[f]}
+                </button>
+              ))}
             </div>
 
-            <div className="relative mt-5">
+            <div className="relative w-full sm:w-72">
               <Search
-                size={14}
-                className="absolute left-4 top-1/2 -translate-y-1/2 text-black/30"
+                size={17}
+                className="absolute left-3 top-3 text-slate-400"
               />
-
               <input
-                type="text"
+                type="search"
+                aria-label="Rezervasyon ara"
+                placeholder="Misafir, kod veya telefon..."
                 value={search}
-                onChange={(
-                  event
-                ) =>
-                  setSearch(
-                    event.target
-                      .value
-                  )
-                }
-                placeholder="İsim, kod, telefon veya oda ara..."
-                className="h-11 w-full border border-black/[0.08] bg-white pl-10 pr-4 text-[11px] text-[#333] outline-none transition placeholder:text-black/25 focus:border-[#b4915c]"
+                onChange={e => setSearch(e.target.value)}
+                className={`${field} w-full pl-9`}
               />
             </div>
           </div>
 
-          {loading ? (
-            <div className="flex min-h-[480px] items-center justify-center">
-              <div className="text-center">
-                <div className="mx-auto h-9 w-9 animate-spin rounded-full border-2 border-black/10 border-t-[#b4915c]" />
+          <div className="flex flex-wrap items-end gap-3">
+            <label className="flex flex-col gap-1.5">
+              <span className="text-xs font-medium text-slate-500">
+                Oda tipi
+              </span>
+              <select
+                className={field}
+                value={room}
+                onChange={e => setRoom(e.target.value)}
+              >
+                <option value="">Tüm odalar</option>
+                {roomNames.map(name => (
+                  <option key={name} value={name}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </label>
 
-                <p className="mt-5 text-[8px] font-semibold tracking-[0.18em] text-black/35">
-                  YÜKLENİYOR
-                </p>
-              </div>
-            </div>
-          ) : visibleBookings.length ===
-            0 ? (
-            <div className="flex min-h-[480px] items-center justify-center p-8 text-center">
-              <div>
-                <BedDouble
-                  size={28}
-                  className="mx-auto text-[#b4915c]"
-                />
+            <label className="flex flex-col gap-1.5">
+              <span className="text-xs font-medium text-slate-500">
+                Giriş tarihi başlangıç
+              </span>
+              <input
+                className={field}
+                type="date"
+                value={startDate}
+                onChange={e => setStartDate(e.target.value)}
+              />
+            </label>
 
-                <p className="font-display mt-5 text-3xl text-[#222]">
-                  Kayıt bulunamadı.
-                </p>
+            <label className="flex flex-col gap-1.5">
+              <span className="text-xs font-medium text-slate-500">
+                Giriş tarihi bitiş
+              </span>
+              <input
+                className={field}
+                type="date"
+                min={startDate || undefined}
+                value={endDate}
+                onChange={e => setEndDate(e.target.value)}
+              />
+            </label>
 
-                <p className="mt-3 text-xs leading-6 text-black/40">
-                  Bu filtre veya arama
-                  için rezervasyon yok.
-                </p>
-              </div>
-            </div>
-          ) : (
-            <div className="max-h-[690px] overflow-y-auto">
-              {visibleBookings.map(
-                (booking) => {
-                  const active =
-                    selectedId ===
-                    booking.id;
+            <button
+              type="button"
+              className={button}
+              onClick={clearFilters}
+            >
+              Filtreleri temizle
+            </button>
+          </div>
+        </div>
 
-                  return (
-                    <button
-                      key={
-                        booking.id
-                      }
-                      type="button"
-                      onClick={() =>
-                        void handleSelect(
-                          booking.id
-                        )
-                      }
-                      className={`w-full border-b border-black/[0.06] p-5 text-left transition ${
-                        active
-                          ? "bg-[#1d1e1b] text-white"
-                          : "bg-white text-[#222] hover:bg-[#faf8f4]"
-                      }`}
-                    >
-                      <div className="flex items-start justify-between gap-4">
-                        <div className="min-w-0">
-                          <StatusBadge
-                            status={
-                              booking.status
-                            }
-                            dark={
-                              active
-                            }
-                          />
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[780px] text-left text-sm">
+            <thead className="border-b border-slate-200 bg-slate-50 text-xs font-medium text-slate-500">
+              <tr>
+                <th className="px-4 py-3">Misafir / Rezervasyon</th>
+                <th className="px-4 py-3">Oda tipi</th>
+                <th className="px-4 py-3">Konaklama</th>
+                <th className="px-4 py-3">Toplam tutar</th>
+                <th className="px-4 py-3">Durum</th>
+                <th className="px-4 py-3 text-right">İşlem</th>
+              </tr>
+            </thead>
 
-                          <p className="font-display mt-3 truncate text-[27px] leading-none">
-                            {
-                              booking.full_name
-                            }
-                          </p>
+            <tbody className="divide-y divide-slate-100">
+              {loading ? (
+                <tr>
+                  <td colSpan={6} className="p-12 text-center text-slate-500">
+                    Rezervasyonlar yükleniyor...
+                  </td>
+                </tr>
+              ) : visibleRows.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="p-12 text-center text-slate-500">
+                    Rezervasyon bulunamadı.
+                  </td>
+                </tr>
+              ) : (
+                visibleRows.map(r => (
+                  <tr
+                    key={r.id}
+                    onClick={() => {
+                      if (!busy) openDetails(r.id);
+                    }}
+                    className="cursor-pointer transition hover:bg-slate-50"
+                  >
+                    <td className="px-4 py-4">
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600">
+                          <User size={17} />
                         </div>
-
-                        <span
-                          className={`shrink-0 text-[8px] font-semibold tracking-[0.12em] ${
-                            active
-                              ? "text-[#d8bd92]"
-                              : "text-[#9d7b4e]"
-                          }`}
-                        >
-                          {
-                            booking.booking_code
-                          }
-                        </span>
+                        <div>
+                          <div className="font-semibold text-slate-800">
+                            {r.full_name}
+                          </div>
+                          <div className="mt-1 text-xs text-slate-400">
+                            {r.booking_code}
+                          </div>
+                        </div>
                       </div>
+                    </td>
 
-                      <div
-                        className={`mt-4 space-y-2 border-t pt-4 text-[10px] ${
-                          active
-                            ? "border-white/10 text-white/50"
-                            : "border-black/[0.06] text-black/45"
-                        }`}
+                    <td className="px-4 py-4 font-medium">
+                      {r.room_name || "—"}
+                    </td>
+
+                    <td className="whitespace-nowrap px-4 py-4">
+                      <div className="font-medium">
+                        {date(r.check_in)}
+                      </div>
+                      <div className="mt-1 text-xs text-slate-500">
+                        {date(r.check_out)} · {r.nights} gece
+                      </div>
+                    </td>
+
+                    <td className="whitespace-nowrap px-4 py-4 font-semibold tabular-nums">
+                      {money(r.total_price)}
+                    </td>
+
+                    <td className="px-4 py-4">
+                      <StatusBadge status={r.status} />
+                    </td>
+
+                    <td className="px-4 py-4 text-right">
+                      <button
+                        type="button"
+                        disabled={busy}
+                        className={button}
+                        onClick={e => {
+                          e.stopPropagation();
+                          openDetails(r.id);
+                        }}
                       >
-                        <div className="flex items-center justify-between gap-3">
-                          <span className="truncate">
-                            {booking.room_name ||
-                              "Oda"}
-                          </span>
-
-                          <span className="shrink-0">
-                            {
-                              booking.nights
-                            }{" "}
-                            gece
-                          </span>
-                        </div>
-
-                        <div className="flex items-center justify-between gap-3">
-                          <span>
-                            {
-                              formatDateShort(
-                                booking.check_in
-                              )
-                            }
-                          </span>
-
-                          <span className="opacity-45">
-                            →
-                          </span>
-
-                          <span>
-                            {
-                              formatDateShort(
-                                booking.check_out
-                              )
-                            }
-                          </span>
-                        </div>
-                      </div>
-                    </button>
-                  );
-                }
+                        Detay
+                        <ChevronRight size={14} />
+                      </button>
+                    </td>
+                  </tr>
+                ))
               )}
-            </div>
-          )}
-        </section>
+            </tbody>
+          </table>
+        </div>
 
-        {/* DETAIL */}
-        <section className="min-w-0 overflow-hidden border border-black/[0.07] bg-white">
-          {!selectedId ? (
-            <div className="flex min-h-[690px] items-center justify-center p-10 text-center">
-              <div>
-                <Calendar
-                  size={30}
-                  className="mx-auto text-[#b4915c]"
-                />
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 p-4">
+          <span className="text-xs text-slate-500">
+            {filtered.length
+              ? `${filtered.length} kayıttan ${(currentPage - 1) * pageSize + 1}–${Math.min(currentPage * pageSize, filtered.length)} arası`
+              : "0 kayıt"}
+          </span>
 
-                <p className="font-display mt-5 text-3xl text-[#222]">
-                  Rezervasyon seçin.
-                </p>
+          <div className="flex items-center gap-2">
+            <select
+              aria-label="Sayfa başına kayıt"
+              className="rounded-lg border border-slate-200 px-2 py-2 text-xs"
+              value={pageSize}
+              onChange={e => setPageSize(Number(e.target.value))}
+            >
+              <option value={10}>10 kayıt</option>
+              <option value={25}>25 kayıt</option>
+              <option value={50}>50 kayıt</option>
+            </select>
 
-                <p className="mt-3 text-xs text-black/40">
-                  Detayları görüntülemek
-                  için soldaki listeden
-                  bir kayıt seçin.
-                </p>
+            <button
+              type="button"
+              aria-label="Önceki sayfa"
+              className={button}
+              disabled={currentPage === 1}
+              onClick={() => setPage(currentPage - 1)}
+            >
+              <ChevronLeft size={16} />
+            </button>
+
+            <span className="px-2 text-xs font-medium">
+              {currentPage} / {totalPages}
+            </span>
+
+            <button
+              type="button"
+              aria-label="Sonraki sayfa"
+              className={button}
+              disabled={currentPage === totalPages}
+              onClick={() => setPage(currentPage + 1)}
+            >
+              <ChevronRight size={16} />
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {selected && (
+        <AdminDrawer
+          title="Rezervasyon detayı"
+          subtitle={selected.booking_code}
+          busy={busy}
+          onClose={() => setSelectedId(null)}
+          footer={
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-slate-500">
+                  Rezervasyon durumu
+                </span>
+                <StatusBadge status={selected.status} />
+              </div>
+
+              <div className="grid grid-cols-3 gap-2">
+                <button
+                  className={button}
+                  disabled={busy || loading || selected.status === "pending"}
+                  onClick={() => void changeStatus("pending")}
+                >
+                  Beklemeye al
+                </button>
+
+                <button
+                  className="rounded-lg bg-slate-900 px-3 py-2.5 text-sm font-medium text-white hover:bg-slate-700 disabled:opacity-40"
+                  disabled={busy || loading || selected.status === "confirmed"}
+                  onClick={() => void changeStatus("confirmed")}
+                >
+                  Onayla
+                </button>
+
+                <button
+                  className="rounded-lg border border-red-200 px-3 py-2.5 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-40"
+                  disabled={busy || loading || selected.status === "cancelled"}
+                  onClick={() => void changeStatus("cancelled")}
+                >
+                  İptal et
+                </button>
               </div>
             </div>
-          ) : detailLoading ||
-            !selectedBooking ? (
-            <div className="flex min-h-[690px] items-center justify-center">
-              <div className="h-9 w-9 animate-spin rounded-full border-2 border-black/10 border-t-[#b4915c]" />
-            </div>
-          ) : (
-            <BookingDetail
-              booking={
-                selectedBooking
-              }
-              busy={busy}
-              onStatus={
-                handleStatus
-              }
-            />
-          )}
-        </section>
-      </div>
+          }
+        >
+          <div className="space-y-5">
+
+            {feedback}
+
+            <section className="rounded-xl border border-slate-200 bg-white p-5">
+              <div className="flex items-center gap-4">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600">
+                  <User size={23} />
+                </div>
+
+                <div className="min-w-0">
+                  <h3 className="break-words text-lg font-semibold text-slate-900">
+                    {selected.full_name}
+                  </h3>
+                  <p className="mt-1 text-xs text-slate-500">
+                    {selected.adults} yetişkin · {selected.children} çocuk
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-5 space-y-3 border-t border-slate-100 pt-4">
+                <div className="flex items-center gap-3">
+                  <Phone size={16} className="shrink-0 text-slate-400" />
+                  <a
+                    href={`tel:${selected.phone}`}
+                    className="text-sm font-medium hover:underline"
+                  >
+                    {selected.phone || "—"}
+                  </a>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <Mail size={16} className="shrink-0 text-slate-400" />
+                  <a
+                    href={`mailto:${encodeURIComponent(selected.email)}`}
+                    className="break-all text-sm font-medium hover:underline"
+                  >
+                    {selected.email || "—"}
+                  </a>
+                </div>
+              </div>
+            </section>
+
+            <section className="rounded-xl border border-slate-200 bg-white p-5">
+              <h3 className="mb-4 flex items-center gap-2 font-semibold">
+                <BedDouble size={18} />
+                Konaklama bilgileri
+              </h3>
+
+              <div className="grid grid-cols-2 gap-3">
+                {[
+                  ["Oda tipi", selected.room_name],
+                  ["Konaklama", `${selected.nights} gece`],
+                  ["Giriş tarihi", date(selected.check_in)],
+                  ["Çıkış tarihi", date(selected.check_out)],
+                  ["Yetişkin", selected.adults],
+                  ["Çocuk", selected.children],
+                ].map(([label, value]) => (
+                  <div
+                    key={label}
+                    className="rounded-lg bg-slate-50 p-3"
+                  >
+                    <div className="text-xs text-slate-500">
+                      {label}
+                    </div>
+                    <div className="mt-1 font-semibold">
+                      {value ?? "—"}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <section className="rounded-xl bg-slate-900 p-5 text-white">
+              <div className="text-xs text-slate-300">
+                Toplam rezervasyon tutarı
+              </div>
+              <div className="mt-2 text-3xl font-semibold tracking-tight">
+                {money(selected.total_price)}
+              </div>
+              <div className="mt-2 text-xs text-slate-400">
+                {selected.nights} gecelik konaklama
+              </div>
+            </section>
+
+            <section className="rounded-xl border border-slate-200 bg-white p-5">
+              <h3 className="font-semibold">Özel talep / Not</h3>
+              <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-6 text-slate-600">
+                {selected.special_request?.trim() || "Özel talep bulunmuyor."}
+              </p>
+            </section>
+
+            <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-5">
+              <h3 className="font-semibold">Kayıt bilgileri</h3>
+
+              <div className="flex flex-wrap justify-between gap-2 text-xs">
+                <span className="text-slate-500">Oluşturulma</span>
+                <span>{dateTime(selected.created_at)}</span>
+              </div>
+
+              <div className="flex flex-wrap justify-between gap-2 text-xs">
+                <span className="text-slate-500">Son güncelleme</span>
+                <span>{dateTime(selected.updated_at)}</span>
+              </div>
+            </section>
+
+          </div>
+        </AdminDrawer>
+      )}
     </div>
   );
 }
-
-function BookingDetail({
-  booking,
-  busy,
-  onStatus,
-}: {
-  booking: AdminBooking;
-  busy: boolean;
-  onStatus: (
-    status:
-      AdminBookingStatus
-  ) => void;
-}) {
-  return (
-    <div>
-      {/* DETAIL HEADER */}
-      <div className="bg-[#1d1e1b] p-6 text-white sm:p-8">
-        <div className="flex flex-col gap-7 lg:flex-row lg:items-start lg:justify-between">
-          <div className="min-w-0">
-            <StatusBadge
-              status={
-                booking.status
-              }
-              dark
-            />
-
-            <p className="mt-5 text-[8px] font-semibold tracking-[0.22em] text-[#c5a36d]">
-              {
-                booking.booking_code
-              }
-            </p>
-
-            <h2 className="font-display mt-3 break-words text-[42px] leading-none sm:text-[54px]">
-              {
-                booking.full_name
-              }
-            </h2>
-
-            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[10px] text-white/45">
-              <span>
-                {booking.room_name ||
-                  "Oda"}
-              </span>
-
-              <span className="h-1 w-1 rounded-full bg-white/20" />
-
-              <span>
-                {
-                  booking.nights
-                }{" "}
-                gece
-              </span>
-
-              <span className="h-1 w-1 rounded-full bg-white/20" />
-
-              <span>
-                {
-                  booking.adults +
-                  booking.children
-                }{" "}
-                misafir
-              </span>
-            </div>
-          </div>
-
-          <div className="shrink-0 lg:text-right">
-            <p className="text-[8px] tracking-[0.18em] text-white/35">
-              TOPLAM TUTAR
-            </p>
-
-            <p className="font-display mt-2 text-[42px] leading-none text-[#d8bd92]">
-              {formatPrice(
-                booking.total_price
-              )}{" "}
-              ₺
-            </p>
-
-            <p className="mt-2 text-[9px] text-white/30">
-              {
-                booking.nights
-              }{" "}
-              gecelik konaklama
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* STATUS ACTIONS */}
-      <div className="border-b border-black/[0.07] bg-[#faf8f4] p-5">
-        <div className="grid gap-3 sm:grid-cols-3">
-          <StatusButton
-            label="BEKLEMEYE AL"
-            icon={
-              <Clock
-                size={15}
-              />
-            }
-            active={
-              booking.status ===
-              "pending"
-            }
-            disabled={busy}
-            onClick={() =>
-              onStatus(
-                "pending"
-              )
-            }
-          />
-
-          <StatusButton
-            label="ONAYLA"
-            icon={
-              <Check
-                size={15}
-              />
-            }
-            active={
-              booking.status ===
-              "confirmed"
-            }
-            disabled={busy}
-            onClick={() =>
-              onStatus(
-                "confirmed"
-              )
-            }
-          />
-
-          <StatusButton
-            label="İPTAL ET"
-            icon={
-              <X size={15} />
-            }
-            active={
-              booking.status ===
-              "cancelled"
-            }
-            disabled={busy}
-            onClick={() =>
-              onStatus(
-                "cancelled"
-              )
-            }
-          />
-        </div>
-      </div>
-
-      <div className="p-6 sm:p-8">
-        {/* PRIMARY INFO */}
-        <div className="grid gap-4 md:grid-cols-3">
-          <InfoCard
-            icon={
-              <User
-                size={17}
-              />
-            }
-            label="MİSAFİR"
-            value={
-              booking.full_name
-            }
-          />
-
-          <InfoCard
-            icon={
-              <Phone
-                size={17}
-              />
-            }
-            label="TELEFON"
-            value={
-              booking.phone
-            }
-            href={`tel:${booking.phone}`}
-          />
-
-          <InfoCard
-            icon={
-              <Mail
-                size={17}
-              />
-            }
-            label="E-POSTA"
-            value={
-              booking.email
-            }
-            href={`mailto:${booking.email}`}
-          />
-        </div>
-
-        {/* STAY + PAYMENT */}
-        <div className="mt-5 grid gap-5 lg:grid-cols-[1.15fr_0.85fr]">
-          <div className="border border-black/[0.07] bg-[#f6f2ea] p-6 sm:p-7">
-            <div className="flex items-center gap-3">
-              <BedDouble
-                size={18}
-                className="text-[#9d7b4e]"
-              />
-
-              <p className="text-[8px] font-semibold tracking-[0.2em] text-[#9d7b4e]">
-                KONAKLAMA DETAYI
-              </p>
-            </div>
-
-            <h3 className="font-display mt-5 text-[34px] leading-none text-[#222]">
-              {booking.room_name ||
-                "Oda"}
-            </h3>
-
-            <div className="mt-6 divide-y divide-black/[0.07] border-t border-black/[0.07]">
-              <DetailRow
-                label="Giriş"
-                value={
-                  formatDate(
-                    booking.check_in
-                  )
-                }
-              />
-
-              <DetailRow
-                label="Çıkış"
-                value={
-                  formatDate(
-                    booking.check_out
-                  )
-                }
-              />
-
-              <DetailRow
-                label="Gece"
-                value={`${booking.nights}`}
-              />
-
-              <DetailRow
-                label="Yetişkin"
-                value={`${booking.adults}`}
-              />
-
-              <DetailRow
-                label="Çocuk"
-                value={`${booking.children}`}
-              />
-            </div>
-          </div>
-
-          <div className="bg-[#1d1e1b] p-6 text-white sm:p-7">
-            <p className="text-[8px] font-semibold tracking-[0.2em] text-[#c5a36d]">
-              REZERVASYON ÖZETİ
-            </p>
-
-            <p className="font-display mt-5 text-[44px] leading-none text-[#d8bd92]">
-              {formatPrice(
-                booking.total_price
-              )}{" "}
-              ₺
-            </p>
-
-            <p className="mt-2 text-[9px] text-white/30">
-              toplam konaklama
-            </p>
-
-            <div className="mt-7 border-t border-white/10 pt-6">
-              <p className="text-[8px] tracking-[0.17em] text-white/30">
-                OLUŞTURULMA
-              </p>
-
-              <p className="mt-2 text-xs text-white/65">
-                {
-                  formatDateTime(
-                    booking.created_at
-                  )
-                }
-              </p>
-            </div>
-
-            <div className="mt-5 border-t border-white/10 pt-5">
-              <p className="text-[8px] tracking-[0.17em] text-white/30">
-                SON GÜNCELLEME
-              </p>
-
-              <p className="mt-2 text-xs text-white/65">
-                {
-                  formatDateTime(
-                    booking.updated_at
-                  )
-                }
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* NOTE */}
-        <div className="mt-5 border border-black/[0.07] bg-white p-6 sm:p-7">
-          <p className="text-[8px] font-semibold tracking-[0.2em] text-[#9d7b4e]">
-            ÖZEL TALEP / NOT
-          </p>
-
-          <p className="mt-4 whitespace-pre-wrap text-sm leading-7 text-[#656159]">
-            {booking.special_request?.trim() ||
-              "Özel talep belirtilmemiş."}
-          </p>
-        </div>
-
-        {booking.status ===
-          "cancelled" && (
-          <div className="mt-5 border-l-2 border-red-700 bg-red-50 px-5 py-4 text-xs leading-6 text-red-800">
-            Bu rezervasyon iptal edildi.
-            Oda bu tarihler için tekrar
-            müsait kabul edilir.
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function FilterCard({
-  label,
-  value,
-  active,
-  onClick,
-}: {
-  label: string;
-  value: number;
-  active: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`border p-5 text-left transition ${
-        active
-          ? "border-[#1d1e1b] bg-[#1d1e1b] text-white"
-          : "border-black/[0.07] bg-white text-[#222] hover:border-[#b4915c]"
-      }`}
-    >
-      <p
-        className={`text-[8px] font-semibold tracking-[0.18em] ${
-          active
-            ? "text-[#d8bd92]"
-            : "text-[#9d7b4e]"
-        }`}
-      >
-        {label}
-      </p>
-
-      <p className="font-display mt-3 text-[38px] leading-none">
-        {value}
-      </p>
-    </button>
-  );
-}
-
-function StatusBadge({
-  status,
-  dark,
-}: {
-  status:
-    AdminBookingStatus;
-  dark?: boolean;
-}) {
-  const label =
-    status === "confirmed"
-      ? "ONAYLI"
-      : status ===
-        "cancelled"
-      ? "İPTAL"
-      : "BEKLİYOR";
-
-  return (
-    <span
-      className={`inline-flex px-3 py-1.5 text-[7px] font-semibold tracking-[0.16em] ${
-        status ===
-        "confirmed"
-          ? dark
-            ? "bg-emerald-400/15 text-emerald-300"
-            : "bg-emerald-50 text-emerald-700"
-          : status ===
-            "cancelled"
-          ? dark
-            ? "bg-red-400/15 text-red-300"
-            : "bg-red-50 text-red-700"
-          : dark
-          ? "bg-[#c5a36d]/15 text-[#d8bd92]"
-          : "bg-[#f4eee4] text-[#8a6b40]"
-      }`}
-    >
-      {label}
-    </span>
-  );
-}
-
-function StatusButton({
-  label,
-  icon,
-  active,
-  disabled,
-  onClick,
-}: {
-  label: string;
-  icon:
-    React.ReactNode;
-  active: boolean;
-  disabled: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={
-        disabled ||
-        active
-      }
-      className={`flex h-12 items-center justify-center gap-3 border px-4 text-[8px] font-semibold tracking-[0.14em] transition disabled:cursor-default ${
-        active
-          ? "border-[#1d1e1b] bg-[#1d1e1b] text-white"
-          : "border-black/10 bg-white text-[#333] hover:border-[#b4915c] hover:text-[#9d7b4e]"
-      }`}
-    >
-      {icon}
-      {label}
-    </button>
-  );
-}
-
-function InfoCard({
-  icon,
-  label,
-  value,
-  href,
-}: {
-  icon:
-    React.ReactNode;
-  label: string;
-  value: string;
-  href?: string;
-}) {
-  const inner = (
-    <>
-      <div className="text-[#9d7b4e]">
-        {icon}
-      </div>
-
-      <p className="mt-4 text-[7px] font-semibold tracking-[0.18em] text-black/30">
-        {label}
-      </p>
-
-      <p className="mt-2 break-words text-[13px] font-medium leading-5 text-[#333]">
-        {value}
-      </p>
-    </>
-  );
-
-  if (href) {
-    return (
-      <a
-        href={href}
-        className="border border-black/[0.07] bg-white p-5 transition hover:border-[#b4915c]"
-      >
-        {inner}
-      </a>
-    );
-  }
-
-  return (
-    <div className="border border-black/[0.07] bg-white p-5">
-      {inner}
-    </div>
-  );
-}
-
-function DetailRow({
-  label,
-  value,
-}: {
-  label: string;
-  value: string;
-}) {
-  return (
-    <div className="flex items-center justify-between gap-5 py-3.5 text-xs">
-      <span className="text-black/40">
-        {label}
-      </span>
-
-      <span className="text-right font-medium text-[#333]">
-        {value}
-      </span>
-    </div>
-  );
-}
-
-function parseDate(
-  value: string
-) {
-  const raw =
-    String(value || "");
-
-  const datePart =
-    raw.slice(0, 10);
-
-  const match =
-    /^(\d{4})-(\d{2})-(\d{2})$/.exec(
-      datePart
-    );
-
-  if (!match) {
-    return null;
-  }
-
-  return new Date(
-    Number(match[1]),
-    Number(match[2]) - 1,
-    Number(match[3])
-  );
-}
-
-function formatDate(
-  value: string
-) {
-  const date =
-    parseDate(value);
-
-  if (!date) {
-    return value;
-  }
-
-  return new Intl.DateTimeFormat(
-    "tr-TR",
-    {
-      day: "2-digit",
-      month: "long",
-      year: "numeric",
-    }
-  ).format(date);
-}
-
-function formatDateShort(
-  value: string
-) {
-  const date =
-    parseDate(value);
-
-  if (!date) {
-    return value;
-  }
-
-  return new Intl.DateTimeFormat(
-    "tr-TR",
-    {
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric",
-    }
-  ).format(date);
-}
-
-function formatDateTime(
-  value: string
-) {
-  const date =
-    new Date(value);
-
-  if (
-    Number.isNaN(
-      date.getTime()
-    )
-  ) {
-    return value;
-  }
-
-  return new Intl.DateTimeFormat(
-    "tr-TR",
-    {
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    }
-  ).format(date);
-}
-
-function formatPrice(
-  value:
-    | string
-    | number
-) {
-  return Number(
-    value
-  ).toLocaleString(
-    "tr-TR",
-    {
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 2,
-    }
-  );
-}
-
-export default AdminBookings;

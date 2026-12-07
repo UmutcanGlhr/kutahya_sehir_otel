@@ -1,0 +1,1217 @@
+{
+  "Kütahya Şehir Otel Kahvaltı": {},
+  "Kütahya Şehir Otel Konumu": {},
+  "Kütahya": {
+    "en": "Kütahya",
+    "fa": "کوتاهیا",
+    "ru": "Кютахья",
+    "fr": "Kütahya"
+  },
+  "REZERVASYON DETAYLARI": {
+    "en": "RESERVATION DETAILS",
+    "fa": "جزئیات رزرو",
+    "ru": "ДЕТАЛИ БРОНИРОВАНИЯ",
+    "fr": "DÉTAILS DE RÉSERVATION"
+  },
+  "Rezervasyon Bilgileri": {
+    "en": "Reservation information",
+    "fa": "اطلاعات رزرو",
+    "ru": "Информация о бронировании",
+    "fr": "Informations de réservation"
+  },
+  "Misafir Adı Soyadı": {
+    "en": "Guest name",
+    "fa": "نام مهمان",
+    "ru": "Имя гостя",
+    "fr": "Nom du client"
+  },
+  "Misafir Telefonu": {
+    "en": "Guest phone",
+    "fa": "تلفن مهمان",
+    "ru": "Телефон гостя",
+    "fr": "Téléphone du client"
+  },
+  "Misafir E-posta": {
+    "en": "Guest email",
+    "fa": "ایمیل مهمان",
+    "ru": "Электронная почта гостя",
+    "fr": "E-mail du client"
+  },
+  "Oda Tipi": {
+    "en": "Room type",
+    "fa": "نوع اتاق",
+    "ru": "Тип номера",
+    "fr": "Type de chambre"
+  },
+  "Giriş Tarihi": {
+    "en": "Check-in date",
+    "fa": "تاریخ ورود",
+    "ru": "Дата заезда",
+    "fr": "Date d’arrivée"
+  },
+  "Çıkış Tarihi": {
+    "en": "Check-out date",
+    "fa": "تاریخ خروج",
+    "ru": "Дата выезда",
+    "fr": "Date de départ"
+  },
+  "Toplam Gece": {
+    "en": "Total nights",
+    "fa": "تعداد شب‌ها",
+    "ru": "Всего ночей",
+    "fr": "Nombre de nuits"
+  },
+  "Toplam Tutar": {
+    "en": "Total amount",
+    "fa": "مبلغ کل",
+    "ru": "Общая сумма",
+    "fr": "Montant total"
+  },
+  "ÖZEL TALEP": {
+    "en": "SPECIAL REQUEST",
+    "fa": "درخواست ویژه",
+    "ru": "ОСОБЫЙ ЗАПРОС",
+    "fr": "DEMANDE SPÉCIALE"
+  },
+  "DURUM": {
+    "en": "STATUS",
+    "fa": "وضعیت",
+    "ru": "СТАТУС",
+    "fr": "STATUT"
+  },
+  "KVKK Aydınlatma Metni": {
+    "en": "Personal Data Protection Notice (KVKK)",
+    "fa": "اطلاعیه حفاظت از داده‌های شخصی (KVKK)",
+    "ru": "Уведомление о защите персональных данных (KVKK)",
+    "fr": "Notice de protection des données (KVKK)"
+  },
+  "ve": {
+    "en": "and",
+    "fa": "و",
+    "ru": "и",
+    "fr": "et"
+  },
+  "Rezervasyon, İptal ve İade Koşulları": {
+    "en": "Reservation, Cancellation and Refund Terms",
+    "fa": "شرایط رزرو، لغو و بازپرداخت",
+    "ru": "Условия бронирования, отмены и возврата",
+    "fr": "Conditions de réservation, d’annulation et de remboursement"
+  },
+  "Takvimi kapat": {
+    "en": "Close calendar",
+    "fa": "بستن تقویم",
+    "ru": "Закрыть календарь",
+    "fr": "Fermer le calendrier"
+  },
+  "Tarihleri Seçin": {
+    "en": "Select dates",
+    "fa": "تاریخ‌ها را انتخاب کنید",
+    "ru": "Выберите даты",
+    "fr": "Choisir les dates"
+  },
+  "Giriş ve çıkış tarihlerini aynı takvimden seçebilirsiniz.": {
+    "en": "Select check-in and check-out dates in the same calendar.",
+    "fa": "تاریخ ورود و خروج را در یک تقویم انتخاب کنید.",
+    "ru": "Выберите даты заезда и выезда в одном календаре.",
+    "fr": "Sélectionnez les dates d’arrivée et de départ dans le même calendrier."
+  },
+  "Bugün": {
+    "en": "Today",
+    "fa": "امروز",
+    "ru": "Сегодня",
+    "fr": "Aujourd’hui"
+  },
+  "Yarın": {
+    "en": "Tomorrow",
+    "fa": "فردا",
+    "ru": "Завтра",
+    "fr": "Demain"
+  },
+  "Bu Hafta Sonu": {
+    "en": "This weekend",
+    "fa": "این آخر هفته",
+    "ru": "Эти выходные",
+    "fr": "Ce week-end"
+  },
+  "Gelecek Hafta": {
+    "en": "Next week",
+    "fa": "هفته آینده",
+    "ru": "Следующая неделя",
+    "fr": "La semaine prochaine"
+  },
+  "Önceki ay": {
+    "en": "Previous month",
+    "fa": "ماه قبل",
+    "ru": "Предыдущий месяц",
+    "fr": "Mois précédent"
+  },
+  "GİRİŞ VE ÇIKIŞ TARİHİ": {
+    "en": "CHECK-IN AND CHECK-OUT",
+    "fa": "تاریخ ورود و خروج",
+    "ru": "ДАТЫ ЗАЕЗДА И ВЫЕЗДА",
+    "fr": "DATES D’ARRIVÉE ET DE DÉPART"
+  },
+  "Sonraki ay": {
+    "en": "Next month",
+    "fa": "ماه بعد",
+    "ru": "Следующий месяц",
+    "fr": "Mois suivant"
+  },
+  "SEÇİLEN TARİHLER": {
+    "en": "SELECTED DATES",
+    "fa": "تاریخ‌های انتخاب‌شده",
+    "ru": "ВЫБРАННЫЕ ДАТЫ",
+    "fr": "DATES SÉLECTIONNÉES"
+  },
+  "Giriş seçilmedi": {
+    "en": "Check-in not selected",
+    "fa": "تاریخ ورود انتخاب نشده",
+    "ru": "Дата заезда не выбрана",
+    "fr": "Arrivée non sélectionnée"
+  },
+  "Çıkış seçilmedi": {
+    "en": "Check-out not selected",
+    "fa": "تاریخ خروج انتخاب نشده",
+    "ru": "Дата выезда не выбрана",
+    "fr": "Départ non sélectionné"
+  },
+  "gece": {
+    "en": "Nights",
+    "fa": "شب",
+    "ru": "Ночей",
+    "fr": "Nuits"
+  },
+  "TARİHLERİ UYGULA": {
+    "en": "APPLY DATES",
+    "fa": "تأیید تاریخ‌ها",
+    "ru": "ПРИМЕНИТЬ ДАТЫ",
+    "fr": "APPLIQUER LES DATES"
+  },
+  "Tarih Seçin": {
+    "en": "Select date",
+    "fa": "انتخاب تاریخ",
+    "ru": "Выберите дату",
+    "fr": "Choisir une date"
+  },
+  "BİZE ULAŞIN": {
+    "en": "CONTACT US",
+    "fa": "تماس با ما",
+    "ru": "СВЯЖИТЕСЬ С НАМИ",
+    "fr": "CONTACTEZ-NOUS"
+  },
+  "Sizi dinlemek": {
+    "en": "We are here",
+    "fa": "ما اینجا هستیم",
+    "ru": "Мы готовы",
+    "fr": "Nous sommes là"
+  },
+  "için buradayız.": {
+    "en": "to listen.",
+    "fa": "تا به شما گوش دهیم.",
+    "ru": "вас выслушать.",
+    "fr": "pour vous écouter."
+  },
+  "Rezervasyon, konaklama ve otelimiz hakkındaki tüm sorularınız için bizimle iletişime geçebilirsiniz.": {
+    "en": "Contact us with any questions about reservations, accommodation or our hotel.",
+    "fa": "برای هر پرسشی درباره رزرو، اقامت یا هتل با ما تماس بگیرید.",
+    "ru": "Свяжитесь с нами по любым вопросам бронирования, проживания и отеля.",
+    "fr": "Contactez-nous pour toute question concernant la réservation, le séjour ou notre hôtel."
+  },
+  "İLETİŞİM": {
+    "en": "Contact",
+    "fa": "تماس",
+    "ru": "Контакты",
+    "fr": "Contact"
+  },
+  "Kütahya'nın": {
+    "en": "In the heart of",
+    "fa": "در مرکز",
+    "ru": "В самом центре",
+    "fr": "Au cœur de"
+  },
+  "merkezindeyiz.": {
+    "en": "Kütahya.",
+    "fa": "کوتاهیا هستیم.",
+    "ru": "Кютахьи.",
+    "fr": "Kütahya."
+  },
+  "Konaklamanız öncesinde veya sırasında ihtiyaç duyabileceğiniz her konuda ekibimizle iletişime geçebilirsiniz.": {
+    "en": "Our team is available to help with anything you may need before or during your stay.",
+    "fa": "پیش از اقامت یا در طول آن می‌توانید برای هر نیازی با تیم ما تماس بگیرید.",
+    "ru": "Наша команда готова помочь вам до и во время проживания.",
+    "fr": "Notre équipe est à votre disposition avant et pendant votre séjour."
+  },
+  "ADRES": {
+    "en": "Address",
+    "fa": "آدرس",
+    "ru": "Адрес",
+    "fr": "Adresse"
+  },
+  "HARİTADA GÖR": {
+    "en": "VIEW ON MAP",
+    "fa": "نمایش روی نقشه",
+    "ru": "ПОКАЗАТЬ НА КАРТЕ",
+    "fr": "VOIR SUR LA CARTE"
+  },
+  "TELEFON": {
+    "en": "Phone",
+    "fa": "تلفن",
+    "ru": "Телефон",
+    "fr": "Téléphone"
+  },
+  "Telefon bilgisi yakında": {
+    "en": "Phone details coming soon",
+    "fa": "شماره تلفن به‌زودی",
+    "ru": "Телефон будет указан позже",
+    "fr": "Téléphone bientôt disponible"
+  },
+  "Rezervasyon ve bilgi talepleriniz için.": {
+    "en": "For reservations and enquiries.",
+    "fa": "برای رزرو و کسب اطلاعات.",
+    "ru": "Для бронирования и справок.",
+    "fr": "Pour vos réservations et demandes d’informations."
+  },
+  "E-posta bilgisi yakında": {
+    "en": "Email details coming soon",
+    "fa": "ایمیل به‌زودی",
+    "ru": "Электронная почта будет указана позже",
+    "fr": "E-mail bientôt disponible"
+  },
+  "E-posta bilgisi": {
+    "en": "Email details",
+    "fa": "اطلاعات ایمیل",
+    "ru": "Электронная почта",
+    "fr": "Coordonnées e-mail"
+  },
+  "Talepleriniz için bize e-posta gönderebilirsiniz.": {
+    "en": "Send us an email with your enquiries.",
+    "fa": "درخواست‌های خود را از طریق ایمیل ارسال کنید.",
+    "ru": "Отправьте нам запрос по электронной почте.",
+    "fr": "Envoyez-nous vos demandes par e-mail."
+  },
+  "RESEPSİYON": {
+    "en": "RECEPTION",
+    "fa": "پذیرش",
+    "ru": "СТОЙКА РЕГИСТРАЦИИ",
+    "fr": "RÉCEPTION"
+  },
+  "Misafirlerimiz için kesintisiz resepsiyon hizmeti.": {
+    "en": "Reception service available around the clock.",
+    "fa": "پذیرش شبانه‌روزی برای مهمانان.",
+    "ru": "Круглосуточная стойка регистрации.",
+    "fr": "Réception ouverte 24 h/24."
+  },
+  "MESAJ GÖNDERİN": {
+    "en": "SEND A MESSAGE",
+    "fa": "ارسال پیام",
+    "ru": "ОТПРАВИТЬ СООБЩЕНИЕ",
+    "fr": "ENVOYER UN MESSAGE"
+  },
+  "Size nasıl": {
+    "en": "How can we",
+    "fa": "چگونه می‌توانیم",
+    "ru": "Чем можем",
+    "fr": "Comment pouvons-nous"
+  },
+  "yardımcı olabiliriz?": {
+    "en": "help you?",
+    "fa": "به شما کمک کنیم؟",
+    "ru": "вам помочь?",
+    "fr": "vous aider ?"
+  },
+  "Sorunuzu veya talebinizi form aracılığıyla bize iletebilirsiniz. Ekibimiz en kısa sürede sizinle iletişime geçecektir.": {
+    "en": "Send us your question or request using the form. Our team will contact you as soon as possible.",
+    "fa": "پرسش یا درخواست خود را با این فرم ارسال کنید. تیم ما در اسرع وقت با شما تماس می‌گیرد.",
+    "ru": "Отправьте вопрос или запрос через форму. Наша команда свяжется с вами как можно скорее.",
+    "fr": "Envoyez votre question ou demande via le formulaire. Notre équipe vous contactera dans les meilleurs délais."
+  },
+  "AD SOYAD *": {
+    "en": "FULL NAME *",
+    "fa": "نام و نام خانوادگی *",
+    "ru": "ИМЯ И ФАМИЛИЯ *",
+    "fr": "NOM COMPLET *"
+  },
+  "Adınız ve soyadınız": {
+    "en": "Your full name",
+    "fa": "نام و نام خانوادگی شما",
+    "ru": "Ваше имя и фамилия",
+    "fr": "Votre nom complet"
+  },
+  "Telefon numaranız": {
+    "en": "Your phone number",
+    "fa": "شماره تلفن شما",
+    "ru": "Ваш номер телефона",
+    "fr": "Votre numéro de téléphone"
+  },
+  "E-POSTA *": {
+    "en": "EMAIL *",
+    "fa": "ایمیل *",
+    "ru": "ЭЛЕКТРОННАЯ ПОЧТА *",
+    "fr": "E-MAIL *"
+  },
+  "E-posta adresiniz": {
+    "en": "Your email address",
+    "fa": "نشانی ایمیل شما",
+    "ru": "Ваш адрес электронной почты",
+    "fr": "Votre adresse e-mail"
+  },
+  "KONU *": {
+    "en": "SUBJECT *",
+    "fa": "موضوع *",
+    "ru": "ТЕМА *",
+    "fr": "OBJET *"
+  },
+  "Konu seçiniz": {
+    "en": "Select a subject",
+    "fa": "موضوع را انتخاب کنید",
+    "ru": "Выберите тему",
+    "fr": "Choisir un sujet"
+  },
+  "Rezervasyon": {
+    "en": "Reservation",
+    "fa": "رزرو",
+    "ru": "Бронирование",
+    "fr": "Réservation"
+  },
+  "Konaklama": {
+    "en": "Accommodation",
+    "fa": "اقامت",
+    "ru": "Проживание",
+    "fr": "Hébergement"
+  },
+  "Genel Bilgi": {
+    "en": "General information",
+    "fa": "اطلاعات عمومی",
+    "ru": "Общая информация",
+    "fr": "Informations générales"
+  },
+  "Diğer": {
+    "en": "Other",
+    "fa": "سایر",
+    "ru": "Другое",
+    "fr": "Autre"
+  },
+  "MESAJINIZ *": {
+    "en": "YOUR MESSAGE *",
+    "fa": "پیام شما *",
+    "ru": "ВАШЕ СООБЩЕНИЕ *",
+    "fr": "VOTRE MESSAGE *"
+  },
+  "Size nasıl yardımcı olabiliriz?": {
+    "en": "How can we help you?",
+    "fa": "چگونه می‌توانیم به شما کمک کنیم؟",
+    "ru": "Чем можем вам помочь?",
+    "fr": "Comment pouvons-nous vous aider ?"
+  },
+  "MESAJ GÖNDERİLDİ": {
+    "en": "MESSAGE SENT",
+    "fa": "پیام ارسال شد",
+    "ru": "СООБЩЕНИЕ ОТПРАВЛЕНО",
+    "fr": "MESSAGE ENVOYÉ"
+  },
+  "MESAJ GÖNDERİLEMEDİ": {
+    "en": "MESSAGE NOT SENT",
+    "fa": "پیام ارسال نشد",
+    "ru": "СООБЩЕНИЕ НЕ ОТПРАВЛЕНО",
+    "fr": "MESSAGE NON ENVOYÉ"
+  },
+  "GÖNDERİLİYOR...": {
+    "en": "SENDING...",
+    "fa": "در حال ارسال...",
+    "ru": "ОТПРАВКА...",
+    "fr": "ENVOI..."
+  },
+  "MESAJI GÖNDER": {
+    "en": "SEND MESSAGE",
+    "fa": "ارسال پیام",
+    "ru": "ОТПРАВИТЬ",
+    "fr": "ENVOYER LE MESSAGE"
+  },
+  "KONUM": {
+    "en": "LOCATION",
+    "fa": "موقعیت",
+    "ru": "РАСПОЛОЖЕНИЕ",
+    "fr": "EMPLACEMENT"
+  },
+  "Bizi kolayca": {
+    "en": "Find us",
+    "fa": "به‌راحتی ما را",
+    "ru": "Найдите нас",
+    "fr": "Trouvez-nous"
+  },
+  "bulun.": {
+    "en": "easily.",
+    "fa": "پیدا کنید.",
+    "ru": "без труда.",
+    "fr": "facilement."
+  },
+  "GOOGLE MAPS'TE YOL TARİFİ AL": {
+    "en": "GET DIRECTIONS ON GOOGLE MAPS",
+    "fa": "مسیریابی در گوگل مپس",
+    "ru": "МАРШРУТ В GOOGLE MAPS",
+    "fr": "ITINÉRAIRE SUR GOOGLE MAPS"
+  },
+  "Şehrin merkezinde,": {
+    "en": "In the city centre,",
+    "fa": "در مرکز شهر،",
+    "ru": "В центре города,",
+    "fr": "Au centre-ville,"
+  },
+  "kolay ulaşım.": {
+    "en": "easy to reach.",
+    "fa": "با دسترسی آسان.",
+    "ru": "удобный доступ.",
+    "fr": "facile d’accès."
+  },
+  "YOL TARİFİ AL": {
+    "en": "GET DIRECTIONS",
+    "fa": "مسیریابی",
+    "ru": "ПРОЛОЖИТЬ МАРШРУТ",
+    "fr": "OBTENIR L’ITINÉRAIRE"
+  },
+  "Haritayı sürükleyebilir, yakınlaştırabilir veya yol tarifi için Google Maps'i açabilirsiniz.": {
+    "en": "Drag or zoom the map, or open Google Maps for directions.",
+    "fa": "نقشه را جابه‌جا یا بزرگ‌نمایی کنید یا برای مسیریابی گوگل مپس را باز کنید.",
+    "ru": "Перемещайте и масштабируйте карту или откройте Google Maps для маршрута.",
+    "fr": "Déplacez ou zoomez sur la carte, ou ouvrez Google Maps pour obtenir un itinéraire."
+  },
+  "ANA SAYFA": {
+    "en": "Home",
+    "fa": "صفحه اصلی",
+    "ru": "Главная",
+    "fr": "Accueil"
+  },
+  "KÜTAHYA'YI KEŞFEDİN": {
+    "en": "DISCOVER KUTAHYA",
+    "fa": "کوتاهیا را کشف کنید",
+    "ru": "ОТКРОЙТЕ КЮТАХЬЮ",
+    "fr": "DÉCOUVREZ KÜTAHYA"
+  },
+  "Tarihin,": {},
+  "kültürün şehri.": {
+    "en": "and culture.",
+    "fa": "و فرهنگ.",
+    "ru": "и культуры.",
+    "fr": "et de culture."
+  },
+  "ŞEHRİ KEŞFEDİN": {
+    "en": "DISCOVER THE CITY",
+    "fa": "شهر را کشف کنید",
+    "ru": "ОТКРОЙТЕ ГОРОД",
+    "fr": "DÉCOUVREZ LA VILLE"
+  },
+  "ruhunu yaşayın.": {},
+  "Tarihi yapıları, çini sanatı, geleneksel kültürü ve doğal güzellikleriyle Kütahya, misafirlerine keşfedilecek zengin bir şehir deneyimi sunuyor.": {},
+  "Kütahya, Türkiye": {
+    "en": "Kütahya, Türkiye",
+    "fa": "کوتاهیا، ترکیه",
+    "ru": "Кютахья, Турция",
+    "fr": "Kütahya, Turquie"
+  },
+  "Şehrin hikâyesine": {},
+  "yakından bakın.": {},
+  "Tarihi yapılardan geleneksel sanatlara, antik kentlerden eşsiz doğa rotalarına kadar Kütahya'nın farklı yüzlerini keşfedin.": {},
+  "Kütahya Çini Sanatı": {},
+  "01 / KÜTAHYA MİRASI": {},
+  "GELENEKSEL SANAT": {},
+  "KÜTAHYA'NIN İMZASI": {},
+  "Yüzyılların": {},
+  "sanatı: çini.": {},
+  "Kütahya'nın kültürel kimliğinin en güçlü simgelerinden biri olan çini sanatı, yüzyıllardır ustaların ellerinde şekillenerek yaşamaya devam ediyor.": {},
+  "Geleneksel motiflerden özgün renk paletlerine uzanan bu köklü miras, şehrin sokaklarında, müzelerinde ve atölyelerinde ziyaretçilerini karşılıyor.": {},
+  "KÜLTÜR": {},
+  "Geleneksel Çini": {},
+  "KEŞİF": {},
+  "Müze & Atölyeler": {},
+  "ÇİNİ KÜLTÜRÜNÜ KEŞFET": {},
+  "KÜTAHYA MUTFAĞI": {
+    "en": "Kütahya Cuisine",
+    "fa": "غذاهای کوتاهیا",
+    "ru": "Кухня Кютахьи",
+    "fr": "Cuisine de Kütahya"
+  },
+  "Kütahya'yı": {},
+  "tadın.": {},
+  "Kütahya'nın mutfağı, Anadolu'nun geleneksel tatlarını şehrin kendine özgü kültürüyle bir araya getiriyor. Yerel lezzetler ve geçmişten günümüze ulaşan tarifler, şehir yolculuğunun önemli bir parçasını oluşturuyor.": {},
+  "Kütahya'yı keşfederken yalnızca tarihi ve kültürü değil, şehrin sofra geleneğini de deneyimleyin.": {},
+  "DENEYİM": {},
+  "Yerel Lezzetler": {},
+  "Geleneksel Mutfak": {},
+  "YEREL LEZZETLERİ KEŞFET": {},
+  "Kütahya Mutfağı": {
+    "en": "Kütahya Cuisine",
+    "fa": "غذاهای کوتاهیا",
+    "ru": "Кухня Кютахьи",
+    "fr": "Cuisine de Kütahya"
+  },
+  "KÜTAHYA • YEREL MUTFAK": {},
+  "Frig Vadisi": {
+    "en": "Phrygian Valley",
+    "fa": "دره فریگیه",
+    "ru": "Фригийская долина",
+    "fr": "Vallée Phrygienne"
+  },
+  "ŞEHRİN ÖTESİNDE": {},
+  "Binlerce yıllık": {},
+  "bir yolculuk.": {},
+  "Frig Vadisi; kayalara işlenmiş izleri, doğal oluşumları ve binlerce yıllık geçmişiyle Kütahya çevresindeki en etkileyici keşif rotalarından biri.": {},
+  "Doğa ve tarihin iç içe geçtiği bu özel coğrafyada, Anadolu'nun geçmişine uzanan farklı bir yolculuğa çıkın.": {},
+  "FRİG VADİSİ'Nİ KEŞFET": {},
+  "Tarih & Doğa": {},
+  "BÖLGE": {},
+  "Frigya": {},
+  "Şehri keşfedin,": {},
+  "konforunuza geri dönün.": {},
+  "Kütahya'nın tarihini, kültürünü ve eşsiz atmosferini keşfettikten sonra gününüzü şehir merkezindeki konforlu konaklama deneyiminizle tamamlayın.": {},
+  "KONAKLAMANIZI PLANLAYIN": {},
+  "Size uygun odayı keşfedin ve Kütahya seyahatinizi tamamlayın.": {},
+  "ODALARIMIZ": {
+    "en": "Rooms",
+    "fa": "اتاق‌ها",
+    "ru": "Номера",
+    "fr": "Chambres"
+  },
+  "REZERVASYON YAP": {
+    "en": "BOOK NOW",
+    "fa": "رزرو کنید",
+    "ru": "ЗАБРОНИРОВАТЬ",
+    "fr": "RÉSERVER"
+  },
+  "Kütahya Merkez": {},
+  "KONAKLAMA": {},
+  "Şehrin Kalbinde": {},
+  "KİŞİSEL VERİLERİN KORUNMASI": {},
+  "Kütahya Şehir Otel tarafından kişisel verilerin hangi amaçlarla ve hangi hukuki sebeplerle işlendiğine ilişkin bilgilendirme.": {},
+  "1. Veri Sorumlusu": {},
+  "6698 sayılı Kişisel Verilerin Korunması Kanunu (“KVKK”) kapsamında kişisel verileriniz, veri sorumlusu sıfatıyla GİMİ Turizm İnşaat Ltd. Şti. tarafından işlenebilmektedir.": {},
+  "2. İşlenen Kişisel Veriler": {},
+  "Ad ve soyad": {},
+  "Telefon numarası": {},
+  "E-posta adresi": {},
+  "Rezervasyon giriş ve çıkış tarihleri": {},
+  "Oda tercihleri": {},
+  "Yetişkin ve çocuk sayısı": {},
+  "Rezervasyon kapsamında iletilen özel talepler": {},
+  "Rezervasyon kodu ve rezervasyon durumu": {},
+  "İnternet sitesi kullanımına ilişkin teknik kayıtlar ve zorunlu çerez bilgileri": {},
+  "İletişim veya rezervasyon formlarında kullanıcı tarafından paylaşılan diğer bilgiler": {},
+  "Özel talep alanına sağlık bilgisi veya diğer özel nitelikli kişisel verilerin yazılmaması tavsiye edilir.": {},
+  "3. Kişisel Verilerin İşlenme Amaçları": {},
+  "Rezervasyon taleplerinin alınması ve yönetilmesi": {},
+  "Rezervasyonun oluşturulması, onaylanması, değiştirilmesi veya iptal edilmesi": {},
+  "Konaklama hizmetlerinin planlanması ve sunulması": {},
+  "Misafirlerle iletişim kurulması": {},
+  "Rezervasyon bildirimlerinin SMS ve benzeri iletişim kanallarıyla gerçekleştirilmesi": {},
+  "Misafir taleplerinin ve iletişim başvurularının cevaplandırılması": {},
+  "Finans, muhasebe ve vergisel yükümlülüklerin yerine getirilmesi": {},
+  "Bilgi güvenliği süreçlerinin yürütülmesi": {},
+  "Yetkili kamu kurum ve kuruluşlarının taleplerinin karşılanması": {},
+  "Olası uyuşmazlıklarda hakların tesisi, kullanılması veya korunması": {},
+  "4. Hukuki Sebepler": {},
+  "Kişisel verileriniz KVKK’nın 5. maddesinde düzenlenen; sözleşmenin kurulması veya ifasıyla doğrudan ilgili olma, veri sorumlusunun hukuki yükümlülüğünü yerine getirebilmesi, bir hakkın tesisi, kullanılması veya korunması ve meşru menfaat gibi hukuki sebeplere dayanılarak işlenebilir.": {},
+  "Açık rızanın gerekli olduğu ayrı bir veri işleme faaliyeti bulunması halinde ilgili kişiden ayrıca açık rıza alınır.": {},
+  "5. Kişisel Verilerin Toplanma Yöntemi": {},
+  "Kişisel veriler; internet sitesi, online rezervasyon formu, iletişim formu, telefon, e-posta ve konaklama süreçlerinde kullanılan dijital sistemler aracılığıyla otomatik veya kısmen otomatik yöntemlerle toplanabilir.": {},
+  "6. Kişisel Verilerin Aktarılması": {},
+  "Kişisel verileriniz yalnızca ilgili işlemin gerektirdiği ölçüde ve mevzuata uygun olarak aşağıdaki taraflara aktarılabilir:": {},
+  "Yetkili kamu kurum ve kuruluşları": {},
+  "Hukuken yetkili merciler": {},
+  "Muhasebe ve mali müşavirlik hizmet sağlayıcıları": {},
+  "Bilişim, sunucu, yazılım, güvenlik ve teknik altyapı hizmet sağlayıcıları": {},
+  "Rezervasyon bildirimlerinde kullanılan SMS ve e-posta hizmet sağlayıcıları": {},
+  "Kişisel veriler yetkisiz üçüncü kişilere ticari amaçla satılmaz.": {},
+  "7. Saklama Süresi": {},
+  "Kişisel veriler, işlendikleri amaç için gerekli süre boyunca ve ilgili mevzuatta öngörülen yasal saklama süreleri dikkate alınarak muhafaza edilir. Saklama süresinin sona ermesi ve verilerin işlenmesini gerektiren başka bir hukuki sebebin kalmaması halinde veriler mevzuata uygun biçimde silinir, yok edilir veya anonim hale getirilir.": {},
+  "8. KVKK Kapsamındaki Haklarınız": {},
+  "Kişisel verilerinizin işlenip işlenmediğini öğrenme": {},
+  "İşlenmişse buna ilişkin bilgi talep etme": {},
+  "İşlenme amacını ve amacına uygun kullanılıp kullanılmadığını öğrenme": {},
+  "Verilerin aktarıldığı üçüncü kişileri bilme": {},
+  "Eksik veya yanlış işlenmiş verilerin düzeltilmesini isteme": {},
+  "Kanuni şartlar kapsamında silinmesini veya yok edilmesini isteme": {},
+  "Düzeltme, silme veya yok etme işlemlerinin üçüncü kişilere bildirilmesini isteme": {},
+  "Otomatik sistemlerle analiz sonucu aleyhe bir sonucun ortaya çıkmasına itiraz etme": {},
+  "Kanuna aykırı işleme nedeniyle zararın giderilmesini talep etme": {},
+  "9. Başvuru": {},
+  "KVKK kapsamındaki taleplerinizi kimliğinizi ve talebinizi açıkça belirterek aşağıdaki iletişim bilgileri üzerinden iletebilirsiniz.": {},
+  "Son Güncelleme: Aralık 2026": {},
+  "GİZLİLİK": {},
+  "Gizlilik Politikası": {
+    "en": "Privacy Policy",
+    "fa": "سیاست حریم خصوصی",
+    "ru": "Политика конфиденциальности",
+    "fr": "Politique de confidentialité"
+  },
+  "Kütahya Şehir Otel internet sitesinde elde edilen bilgilerin kullanımı ve korunmasına ilişkin genel bilgilendirme.": {},
+  "Toplanan Bilgiler": {},
+  "Ad soyad": {
+    "en": "Full Name",
+    "fa": "نام و نام خانوادگی",
+    "ru": "Имя и фамилия",
+    "fr": "Nom complet"
+  },
+  "Rezervasyon tarihleri": {},
+  "Oda tercihleri ve misafir sayısı": {},
+  "Rezervasyon ve iletişim formlarında iletilen bilgiler": {},
+  "Sitenin güvenliği ve çalışması için gerekli teknik kayıtlar": {},
+  "Bilgilerin Kullanım Amaçları": {},
+  "Rezervasyon işlemlerinin gerçekleştirilmesi": {},
+  "Konaklama hizmetlerinin sunulması": {},
+  "İletişim taleplerinin yanıtlanması": {},
+  "Sistemin ve internet sitesinin güvenliğinin sağlanması": {},
+  "Hukuki yükümlülüklerin yerine getirilmesi": {},
+  "Veri Güvenliği": {},
+  "Kişisel verilerin yetkisiz erişim, kayıp, kötüye kullanım veya hukuka aykırı biçimde açıklanmasını önlemek amacıyla uygun teknik ve idari tedbirlerin uygulanmasına özen gösterilir.": {},
+  "İnternet üzerinden yapılan hiçbir veri aktarım yönteminin mutlak güvenliği garanti edilemez.": {},
+  "Üçüncü Taraf Hizmetleri": {},
+  "İnternet sitesi; harita, güvenlik, SMS, e-posta, sunucu ve benzeri hizmetlerin sağlanması amacıyla üçüncü taraf hizmetlerden yararlanabilir. Bu hizmetler kapsamında yalnızca ilgili hizmetin yürütülmesi için gerekli verilerin kullanılması amaçlanır.": {},
+  "Dış Bağlantılar": {},
+  "Web sitesinde üçüncü kişilere ait internet sitelerine bağlantılar bulunabilir. Bu sitelerin kendi gizlilik ve veri işleme uygulamalarından Kütahya Şehir Otel sorumlu değildir.": {},
+  "İletişim": {
+    "en": "Contact",
+    "fa": "تماس",
+    "ru": "Контакты",
+    "fr": "Contact"
+  },
+  "ÇEREZLER": {},
+  "Çerez Politikası": {
+    "en": "Cookie Policy",
+    "fa": "سیاست کوکی‌ها",
+    "ru": "Политика файлов cookie",
+    "fr": "Politique de cookies"
+  },
+  "Kütahya Şehir Otel internet sitesinde kullanılabilecek çerezler ve tercihlerinize ilişkin bilgilendirme.": {},
+  "Çerez Nedir?": {},
+  "Çerezler, ziyaret edilen internet siteleri tarafından tarayıcı veya cihaz üzerinde saklanabilen küçük veri dosyalarıdır. İnternet sitesinin düzgün çalışması, tercihlerin hatırlanması ve gerekli olması halinde kullanım istatistiklerinin oluşturulması amacıyla kullanılabilir.": {},
+  "Zorunlu Çerezler": {},
+  "Web sitesinin temel fonksiyonlarının çalışması ve güvenliğin sağlanması amacıyla kullanılan çerezlerdir. Bu çerezler olmadan internet sitesinin veya rezervasyon sisteminin bazı fonksiyonları düzgün çalışmayabilir.": {},
+  "İşlevsel Çerezler": {},
+  "Dil veya kullanıcı tercihleri gibi ziyaretçi tarafından seçilen ayarların hatırlanmasına yardımcı olan çerezlerdir.": {},
+  "Analitik Çerezler": {},
+  "Ziyaretçilerin siteyi nasıl kullandığını anlamak ve internet sitesinin performansını geliştirmek amacıyla kullanılabilir. Hukuken gerekli olduğu durumlarda kullanıcı tercihi alınmadan etkinleştirilmez.": {},
+  "Reklam ve Pazarlama Çerezleri": {},
+  "Reklam gösterimi veya kampanya performansı ölçümü amacıyla kullanılabilecek çerezlerdir. Bu tür çerezler kullanılması halinde gerekli izin ve tercih mekanizmaları uygulanır.": {},
+  "Çerez Tercihleri": {},
+  "Zorunlu olmayan çerezler kullanılması halinde ziyaretçiye kabul, reddetme ve tercihlerini yönetme seçenekleri sunulabilir. Zorunlu olmayan ve açık rızaya dayanan çerezler, kullanıcı izin verinceye kadar varsayılan olarak devre dışı tutulmalıdır.": {},
+  "Tarayıcı Ayarları": {},
+  "Çerezler kullanılan tarayıcının ayarlarından silinebilir veya engellenebilir. Zorunlu çerezlerin engellenmesi sitenin bazı özelliklerinin çalışmasını etkileyebilir.": {},
+  "REZERVASYON": {
+    "en": "Reservation",
+    "fa": "رزرو",
+    "ru": "Бронирование",
+    "fr": "Réservation"
+  },
+  "Kütahya Şehir Otel internet sitesi üzerinden oluşturulan rezervasyon taleplerine ilişkin temel koşullar.": {},
+  "1. Rezervasyon": {},
+  "İnternet sitesi üzerinden oluşturulan rezervasyon talebi Kütahya Şehir Otel’e iletilir. Rezervasyonun kesinleşmesi, otel tarafından rezervasyonun onaylanmasına bağlıdır.": {},
+  "Misafire rezervasyon talebinin alınması ve rezervasyonun onay durumu SMS, telefon, e-posta veya diğer uygun iletişim yöntemleri aracılığıyla bildirilebilir.": {},
+  "2. Bilgilerin Doğruluğu": {},
+  "Rezervasyon yapan kişi aşağıdaki bilgileri doğru ve eksiksiz bildirmekle sorumludur:": {},
+  "Telefon": {
+    "en": "Phone",
+    "fa": "تلفن",
+    "ru": "Телефон",
+    "fr": "Téléphone"
+  },
+  "E-posta": {
+    "en": "Email",
+    "fa": "ایمیل",
+    "ru": "E-mail",
+    "fr": "E-mail"
+  },
+  "Konaklama tarihleri": {},
+  "Misafir sayısı": {
+    "en": "Guests",
+    "fa": "تعداد مهمان",
+    "ru": "Количество гостей",
+    "fr": "Nombre de personnes"
+  },
+  "3. Giriş ve Çıkış": {},
+  "Rezervasyon sırasında belirtilen giriş ve çıkış tarihleri rezervasyonun temel unsurlarındandır. Erken giriş veya geç çıkış talepleri otelin müsaitlik durumuna göre değerlendirilir ve ek ücrete tabi olabilir.": {},
+  "4. Oda Tipi ve Misafir Sayısı": {},
+  "Rezervasyon yalnızca seçilen oda tipi ve bildirilen misafir sayısı için geçerlidir. Oda kapasitesini aşan talepler kabul edilmeyebilir veya uygun oda değişikliği ve fiyat farkı uygulanabilir.": {},
+  "5. Fiyatlar": {},
+  "Rezervasyon sırasında görüntülenen toplam fiyat; seçilen oda, tarih ve gece sayısına göre hesaplanır. Ek hizmetler, erken giriş, geç çıkış veya rezervasyon sırasında belirtilmeyen diğer hizmetler ayrıca ücretlendirilebilir.": {},
+  "6. Rezervasyonun Onaylanması": {},
+  "Web sitesi üzerinden talep oluşturulması tek başına rezervasyonun kesinleştiği anlamına gelmez. Rezervasyon, otelin onayının ardından kesinleşir.": {},
+  "Otel; kapasite, teknik hata, sistemsel sorun, yanlış fiyatlandırma veya mücbir sebep gibi istisnai hallerde rezervasyon talebini kabul etmeme hakkını saklı tutar.": {},
+  "7. İptal ve Değişiklik": {},
+  "Rezervasyon iptal veya tarih değişikliği talepleri mümkün olan en kısa sürede otelle iletişime geçilerek bildirilmelidir. İptal ve değişiklik şartları rezervasyon tarihi, konaklama tarihi, tarife, kampanya ve ödeme durumuna göre değişebilir.": {},
+  "Rezervasyon sırasında kullanıcıya özel bir iptal veya iade koşulu gösterilmişse öncelikle bu koşul uygulanır.": {},
+  "8. Cayma Hakkı": {},
+  "Belirli bir tarihte veya dönemde yerine getirilmesi gereken konaklama hizmetlerine ilişkin rezervasyonlar, ilgili tüketici mevzuatında düzenlenen cayma hakkı istisnaları kapsamında değerlendirilebilir. Bu nedenle genel 14 günlük cayma hakkının her rezervasyonda uygulanacağı kabul edilmemelidir.": {},
+  "9. Rezervasyona Gelmeme (No-Show)": {},
+  "Misafirin rezervasyon tarihinde otele gelmemesi ve önceden iptal bildiriminde bulunmaması halinde rezervasyon no-show olarak değerlendirilebilir. Uygulanacak ücretlendirme, rezervasyon sırasında belirtilen tarife ve iptal koşullarına göre belirlenir.": {},
+  "10. Mücbir Sebepler": {},
+  "Doğal afet, savaş, resmi makam kararları, salgın, ulaşımın ciddi biçimde kesintiye uğraması veya tarafların kontrolü dışında meydana gelen benzeri olağanüstü durumlarda rezervasyonların uygulanması veya değiştirilmesi olayın şartlarına göre değerlendirilir.": {},
+  "11. Ödeme ve İade": {},
+  "İade işlemleri gerektiğinde kullanılan ödeme yöntemi ve ilgili finans kuruluşlarının işlem süreleri dikkate alınarak gerçekleştirilir. Banka veya ödeme kuruluşlarından kaynaklanan işlem süreleri otelin doğrudan kontrolünde değildir.": {},
+  "12. Uyuşmazlıklar": {},
+  "Tüketicilerin yürürlükteki mevzuattan doğan başvuru hakları saklıdır. Uyuşmazlığın niteliği ve parasal sınırına göre ilgili Tüketici Hakem Heyeti, Tüketici Mahkemesi veya diğer yetkili mercilere başvurulabilir.": {},
+  "13. Hizmet Sağlayıcı": {},
+  "Kütahya'nın merkezinde modern konforu ve sıcak misafirperverliği bir araya getiren ayrıcalıklı bir konaklama deneyimi.": {
+    "en": "An exceptional stay combining modern comfort and warm hospitality in central Kütahya.",
+    "fa": "اقامتی ممتاز با آسایش مدرن و مهمان‌نوازی گرم در مرکز کوتاهیا.",
+    "ru": "Особый отдых, сочетающий современный комфорт и тёплое гостеприимство в центре Кютахьи.",
+    "fr": "Un séjour privilégié alliant confort moderne et hospitalité chaleureuse au centre de Kütahya."
+  },
+  "OTEL": {
+    "en": "HOTEL",
+    "fa": "هتل",
+    "ru": "ОТЕЛЬ",
+    "fr": "HÔTEL"
+  },
+  "Otelimiz": {
+    "en": "Hotel",
+    "fa": "هتل",
+    "ru": "Отель",
+    "fr": "Hôtel"
+  },
+  "Odalarımız": {
+    "en": "Rooms",
+    "fa": "اتاق‌ها",
+    "ru": "Номера",
+    "fr": "Chambres"
+  },
+  "Hizmetler": {
+    "en": "Services",
+    "fa": "خدمات",
+    "ru": "Услуги",
+    "fr": "Services"
+  },
+  "KEŞFET": {
+    "en": "DISCOVER",
+    "fa": "کشف کنید",
+    "ru": "ОТКРОЙТЕ",
+    "fr": "DÉCOUVRIR"
+  },
+  "Galeri": {
+    "en": "Gallery",
+    "fa": "گالری",
+    "ru": "Галерея",
+    "fr": "Galerie"
+  },
+  "WhatsApp üzerinden ulaşın": {
+    "en": "Contact us on WhatsApp",
+    "fa": "از طریق واتس‌اپ تماس بگیرید",
+    "ru": "Свяжитесь с нами в WhatsApp",
+    "fr": "Contactez-nous sur WhatsApp"
+  },
+  ". Tüm hakları saklıdır.": {
+    "en": ". All rights reserved.",
+    "fa": ". تمامی حقوق محفوظ است.",
+    "ru": ". Все права защищены.",
+    "fr": ". Tous droits réservés."
+  },
+  "Misafir deneyimleri": {
+    "en": "Guest experiences",
+    "fa": "تجربه مهمانان",
+    "ru": "Впечатления гостей",
+    "fr": "Expériences des clients"
+  },
+  "Misafirlerimiz": {
+    "en": "What our guests",
+    "fa": "مهمانان ما",
+    "ru": "Что говорят",
+    "fr": "Ce que disent"
+  },
+  "ne diyor?": {
+    "en": "are saying",
+    "fa": "چه می‌گویند؟",
+    "ru": "наши гости?",
+    "fr": "nos clients"
+  },
+  "Kütahya Şehir Otel misafirlerinin Google Maps üzerinden paylaştığı konaklama deneyimlerini keşfedin.": {
+    "en": "Discover the experiences shared by guests of Kütahya Şehir Otel on Google Maps.",
+    "fa": "تجربه‌های اقامت مهمانان هتل شهر کوتاهیا را در گوگل مپس بخوانید.",
+    "ru": "Узнайте о впечатлениях гостей Kütahya Şehir Otel, которыми они поделились в Google Maps.",
+    "fr": "Découvrez les expériences de séjour partagées par les clients du Kütahya Şehir Otel sur Google Maps."
+  },
+  "Google puanı": {
+    "en": "Google rating",
+    "fa": "امتیاز گوگل",
+    "ru": "Оценка Google",
+    "fr": "Note Google"
+  },
+  "Google yorumları": {
+    "en": "Google reviews",
+    "fa": "نظرات گوگل",
+    "ru": "Отзывы Google",
+    "fr": "Avis Google"
+  },
+  "Tüm yorumları görüntüle": {
+    "en": "View all reviews",
+    "fa": "مشاهده همه نظرات",
+    "ru": "Все отзывы",
+    "fr": "Voir tous les avis"
+  },
+  "Google yorumları yükleniyor...": {
+    "en": "Loading Google reviews…",
+    "fa": "در حال بارگیری نظرات گوگل…",
+    "ru": "Загрузка отзывов Google…",
+    "fr": "Chargement des avis Google…"
+  },
+  "Misafirlerimizin deneyimlerini keşfedin.": {
+    "en": "Discover our guests’ experiences.",
+    "fa": "تجربه مهمانان ما را بخوانید.",
+    "ru": "Узнайте о впечатлениях наших гостей.",
+    "fr": "Découvrez les expériences de nos clients."
+  },
+  "Yorumlar şu anda yüklenemiyor.": {
+    "en": "Reviews are currently unavailable.",
+    "fa": "نظرات فعلاً در دسترس نیستند.",
+    "ru": "Отзывы сейчас недоступны.",
+    "fr": "Les avis sont actuellement indisponibles."
+  },
+  "Google Maps üzerinden görüntüle": {
+    "en": "View on Google Maps",
+    "fa": "مشاهده در گوگل مپس",
+    "ru": "Смотреть в Google Maps",
+    "fr": "Voir sur Google Maps"
+  },
+  "Yorum metni": {
+    "en": "Review text",
+    "fa": "متن نظر",
+    "ru": "Текст отзыва",
+    "fr": "Texte de l’avis"
+  },
+  "Bu kullanıcı yalnızca yıldız puanı vermiştir.": {
+    "en": "This user left a star rating only.",
+    "fa": "این کاربر فقط امتیاز ستاره‌ای داده است.",
+    "ru": "Пользователь оставил только оценку.",
+    "fr": "Cet utilisateur a uniquement attribué une note."
+  },
+  "Google tarafından çevrilmiştir.": {
+    "en": "Translated by Google.",
+    "fa": "ترجمه توسط گوگل.",
+    "ru": "Переведено Google.",
+    "fr": "Traduit par Google."
+  },
+  "Yorum sahibi": {
+    "en": "Reviewer",
+    "fa": "نویسنده نظر",
+    "ru": "Автор отзыва",
+    "fr": "Auteur de l’avis"
+  },
+  "Google kullanıcısı": {
+    "en": "Google user",
+    "fa": "کاربر گوگل",
+    "ru": "Пользователь Google",
+    "fr": "Utilisateur Google"
+  },
+  "Orijinal yorumu görüntüle": {
+    "en": "View original review",
+    "fa": "مشاهده نظر اصلی",
+    "ru": "Оригинал отзыва",
+    "fr": "Voir l’avis original"
+  },
+  "Görüntülenecek Google yorumu bulunamadı.": {
+    "en": "No Google reviews available to display.",
+    "fa": "نظری از گوگل برای نمایش موجود نیست.",
+    "ru": "Нет доступных отзывов Google.",
+    "fr": "Aucun avis Google à afficher."
+  },
+  "Önceki yorum": {
+    "en": "Previous review",
+    "fa": "نظر قبلی",
+    "ru": "Предыдущий отзыв",
+    "fr": "Avis précédent"
+  },
+  "Sonraki yorum": {
+    "en": "Next review",
+    "fa": "نظر بعدی",
+    "ru": "Следующий отзыв",
+    "fr": "Avis suivant"
+  },
+  "Google sıralaması: İlgi düzeyi": {
+    "en": "Google sort: relevance",
+    "fa": "ترتیب گوگل: ارتباط",
+    "ru": "Сортировка Google: по релевантности",
+    "fr": "Tri Google : pertinence"
+  },
+  "Otomatik geçişi başlat": {
+    "en": "Start autoplay",
+    "fa": "شروع پخش خودکار",
+    "ru": "Включить автопрокрутку",
+    "fr": "Lancer le défilement automatique"
+  },
+  "Otomatik geçişi durdur": {
+    "en": "Pause autoplay",
+    "fa": "توقف پخش خودکار",
+    "ru": "Приостановить автопрокрутку",
+    "fr": "Mettre en pause le défilement"
+  },
+  "ANA SAYFAYA DÖN": {
+    "en": "BACK TO HOME",
+    "fa": "بازگشت به صفحه اصلی",
+    "ru": "НА ГЛАВНУЮ",
+    "fr": "RETOUR À L’ACCUEIL"
+  },
+  "Vergi Dairesi: Çinili Vergi Dairesi": {
+    "en": "Tax office: Çinili",
+    "fa": "اداره مالیات: چینلی",
+    "ru": "Налоговая инспекция: Çinili",
+    "fr": "Service fiscal : Çinili"
+  },
+  "Rezervasyon Koşulları": {
+    "en": "Reservation Terms",
+    "fa": "شرایط رزرو",
+    "ru": "Условия бронирования",
+    "fr": "Conditions de réservation"
+  },
+  "Kütahya Şehir Otel WhatsApp": {},
+  "BİZE YAZIN": {
+    "en": "MESSAGE US",
+    "fa": "به ما پیام دهید",
+    "ru": "НАПИШИТЕ НАМ",
+    "fr": "ÉCRIVEZ-NOUS"
+  },
+  "EN ÇOK TERCİH EDİLEN": {
+    "en": "MOST POPULAR",
+    "fa": "محبوب‌ترین",
+    "ru": "САМЫЙ ПОПУЛЯРНЫЙ",
+    "fr": "LE PLUS APPRÉCIÉ"
+  },
+  "Kişi": {
+    "en": "Guests",
+    "fa": "نفر",
+    "ru": "Гостей",
+    "fr": "Personnes"
+  },
+  "Dil seçimi": {
+    "en": "Select language",
+    "fa": "انتخاب زبان",
+    "ru": "Выбор языка",
+    "fr": "Choisir la langue"
+  },
+  "Menüyü kapat": {
+    "en": "Close Menu",
+    "fa": "بستن منو",
+    "ru": "Закрыть меню",
+    "fr": "Fermer le menu"
+  },
+  "Menüyü aç": {},
+  "DİL": {
+    "en": "LANGUAGE",
+    "fa": "زبان",
+    "ru": "ЯЗЫК",
+    "fr": "LANGUE"
+  },
+  "Kütahya Kalesi": {
+    "en": "Kütahya Castle",
+    "fa": "قلعه کوتاهیا",
+    "ru": "Крепость Кютахьи",
+    "fr": "Château de Kütahya"
+  },
+  "TARİH": {},
+  "Şehre hâkim konumu ve tarihi dokusuyla Kütahya'nın en önemli simgelerinden biri.": {
+    "en": "One of the city's most important landmarks, overlooking Kütahya with its historic character.",
+    "fa": "یکی از مهم‌ترین نمادهای شهر با چشم‌اندازی مشرف به کوتاهیا و بافت تاریخی ارزشمند.",
+    "ru": "Один из главных символов города с исторической атмосферой и панорамным видом на Кютахью.",
+    "fr": "L’un des symboles majeurs de la ville, dominant Kütahya avec son caractère historique."
+  },
+  "Ulu Camii": {
+    "en": "Grand Mosque",
+    "fa": "مسجد جامع",
+    "ru": "Большая мечеть",
+    "fr": "Grande Mosquée"
+  },
+  "MİMARİ": {},
+  "Kütahya'nın tarihi merkezinde şehrin kültürel mirasını yansıtan önemli yapılardan biri.": {},
+  "Çini Müzesi": {
+    "en": "Tile Museum",
+    "fa": "موزه کاشی",
+    "ru": "Музей керамики",
+    "fr": "Musée de la Faïence"
+  },
+  "SANAT": {},
+  "Kütahya'nın köklü çini geleneğini ve eşsiz sanat mirasını yakından keşfedin.": {},
+  "Germiyan Sokak": {},
+  "ŞEHİR KÜLTÜRÜ": {},
+  "Geleneksel Kütahya evleri ve tarihi şehir dokusuyla geçmişin izlerini taşıyan özel bir rota.": {},
+  "DOĞA & TARİH": {},
+  "Kayalara işlenmiş binlerce yıllık izler ve etkileyici doğasıyla unutulmaz bir keşif rotası.": {},
+  "Aizanoi Antik Kenti": {
+    "en": "Ancient City of Aizanoi",
+    "fa": "شهر باستانی آیزانوی",
+    "ru": "Древний город Айзаной",
+    "fr": "Cité antique d’Aizanoi"
+  },
+  "ANTİK KENT": {},
+  "Anadolu'nun önemli antik yerleşimlerinden biri olan Aizanoi'de geçmişe doğru yolculuğa çıkın.": {},
+  "Hızlı Wi-Fi": {
+    "en": "High-speed Wi-Fi",
+    "fa": "وای‌فای پرسرعت",
+    "ru": "Быстрый Wi-Fi",
+    "fr": "Wi-Fi haut débit"
+  },
+  "Otelin tüm alanlarında kesintisiz ve hızlı internet erişimi.": {
+    "en": "Fast, uninterrupted internet access throughout the hotel.",
+    "fa": "اینترنت سریع و پیوسته در سراسر هتل.",
+    "ru": "Быстрый и стабильный интернет на всей территории отеля.",
+    "fr": "Accès Internet rapide et continu dans tout l’hôtel."
+  },
+  "Açık Büfe Kahvaltı": {
+    "en": "Buffet breakfast",
+    "fa": "صبحانه بوفه",
+    "ru": "Завтрак «шведский стол»",
+    "fr": "Petit-déjeuner buffet"
+  },
+  "Güne özenle hazırlanan zengin kahvaltı seçenekleriyle başlayın.": {
+    "en": "Start your day with a carefully prepared breakfast selection.",
+    "fa": "روز خود را با صبحانه‌ای متنوع و با دقت آماده‌شده آغاز کنید.",
+    "ru": "Начните день с разнообразного завтрака, приготовленного с заботой.",
+    "fr": "Commencez la journée avec un petit-déjeuner varié préparé avec soin."
+  },
+  "24 Saat Resepsiyon": {
+    "en": "24-hour reception",
+    "fa": "پذیرش ۲۴ ساعته",
+    "ru": "Круглосуточная стойка регистрации",
+    "fr": "Réception 24 h/24"
+  },
+  "Günün her saatinde ihtiyaçlarınız için yanınızdayız.": {
+    "en": "We are here to help at any time of day.",
+    "fa": "در تمام ساعات شبانه‌روز در کنار شما هستیم.",
+    "ru": "Мы готовы помочь в любое время суток.",
+    "fr": "Nous sommes à votre disposition à toute heure."
+  },
+  "Otopark": {
+    "en": "Parking",
+    "fa": "پارکینگ",
+    "ru": "Парковка",
+    "fr": "Parking"
+  },
+  "Misafirlerimizin araçları için rahat ve güvenli park imkânı.": {
+    "en": "Convenient and secure parking for our guests.",
+    "fa": "پارکینگ راحت و امن برای خودروهای مهمانان.",
+    "ru": "Удобная и безопасная парковка для гостей.",
+    "fr": "Stationnement pratique et sécurisé pour nos clients."
+  },
+  "Google yorumu": {
+    "en": "Google reviews",
+    "fa": "نظر گوگل",
+    "ru": "отзывов Google",
+    "fr": "avis Google"
+  },
+  "Merhaba, Kütahya Şehir Otel hakkında bilgi almak istiyorum.": {
+    "en": "Hello, I would like information about Kütahya Şehir Otel.",
+    "fa": "سلام، می‌خواهم درباره هتل شهر کوتاهیا اطلاعات بگیرم.",
+    "ru": "Здравствуйте, я хотел бы получить информацию о Kütahya Şehir Otel.",
+    "fr": "Bonjour, je souhaiterais obtenir des informations sur le Kütahya Şehir Otel."
+  },
+  "Okudum ve bilgilendirildim:": {
+    "en": "I have read and acknowledge:",
+    "fa": "مطالعه کردم و مطلع شدم:",
+    "ru": "Я ознакомился с документами:",
+    "fr": "J’ai lu et pris connaissance des documents suivants :"
+  },
+  "Mesajınız başarıyla gönderildi.": {
+    "en": "Your message was sent successfully.",
+    "fa": "پیام شما با موفقیت ارسال شد.",
+    "ru": "Ваше сообщение успешно отправлено.",
+    "fr": "Votre message a bien été envoyé."
+  },
+  "Mesaj gönderilirken bir hata oluştu.": {
+    "en": "Unable to send your message. Please try again.",
+    "fa": "ارسال پیام ناموفق بود. دوباره تلاش کنید.",
+    "ru": "Не удалось отправить сообщение. Повторите попытку.",
+    "fr": "Impossible d’envoyer votre message. Veuillez réessayer."
+  },
+  "azalt": {
+    "en": "decrease",
+    "fa": "کاهش",
+    "ru": "уменьшить",
+    "fr": "diminuer"
+  },
+  "artır": {
+    "en": "increase",
+    "fa": "افزایش",
+    "ru": "увеличить",
+    "fr": "augmenter"
+  },
+  "Yıldız": {
+    "en": "stars",
+    "fa": "ستاره",
+    "ru": "звёзд",
+    "fr": "étoiles"
+  },
+  "Yorum": {
+    "en": "Review",
+    "fa": "نظر",
+    "ru": "Отзыв",
+    "fr": "Avis"
+  },
+  "KÜTAHYA'NIN KALBİNDE": {},
+  "Şehrin ruhunu": {},
+  "konforla yaşayın.": {},
+  "Modern konforu, sıcak misafirperverliği ve Kütahya'nın eşsiz atmosferini bir araya getiren ayrıcalıklı bir konaklama deneyimi.": {},
+  "ODALARI KEŞFET": {},
+  "KÜTAHYA'YI KEŞFET": {},
+  "Şehrin merkezinde": {},
+  "ayrıcalıklı bir konaklama.": {},
+  "Kütahya'nın kalbinde konumlanan Şehir Otel, modern tasarımı, özenli hizmet anlayışı ve sıcak atmosferiyle konaklamanızı özel bir deneyime dönüştürüyor.": {},
+  "İş seyahatlerinden şehir keşiflerine kadar her konaklamada ihtiyaç duyduğunuz konforu, şehrin ruhuyla bir araya getiriyoruz.": {},
+  "ODA SEÇENEĞİ": {},
+  "RESEPSİYON HİZMETİ": {},
+  "OTELİMİZİ KEŞFEDİN": {},
+  "KONFORUNUZ İÇİN": {},
+  "Modern detaylar, rahat yaşam alanları ve özenle düşünülmüş dokunuşlarla konforlu bir konaklama deneyimi.": {},
+  "TÜM ODALARI GÖR": {},
+  "KONFORUN HER DETAYI": {},
+  "Size özel": {},
+  "hizmetler.": {},
+  "Konaklamanız boyunca ihtiyaç duyabileceğiniz her ayrıntıyı önceden düşündük. Şehir merkezindeki konumumuzdan kesintisiz hizmetlerimize kadar her şey konforunuz için.": {},
+  "Şu anda aktif hizmet bulunmuyor.": {},
+  "GÜNE GÜZEL BAŞLAYIN": {},
+  "Sabahın en": {},
+  "güzel hali.": {},
+  "Taze ürünler, sıcak lezzetler ve özenle hazırlanan kahvaltı seçenekleriyle güne keyifli bir başlangıç yapın.": {},
+  "HER SABAH": {},
+  "KAHVALTI": {},
+  "SERVİS": {},
+  "Açık Büfe": {},
+  "GALERİYİ KEŞFET": {},
+  "Kütahya Şehir Otel, şehir merkezindeki konumuyla konaklamanız boyunca ihtiyaç duyacağınız noktalara kolay ulaşım imkânı sunar.": {},
+  "Tarihin ve": {},
+  "Çini sanatından tarihi sokaklara, Frig Vadisi'nden geleneksel Kütahya mutfağına uzanan benzersiz bir şehri keşfetmeye hazır olun.": {},
+  "Konaklamanızı": {},
+  "şimdi planlayın.": {},
+  "24 Saat": {
+    "en": "24 hours",
+    "fa": "۲۴ ساعت",
+    "ru": "24 часа",
+    "fr": "24 heures"
+  },
+  "Türkiye": {
+    "en": "Türkiye",
+    "fa": "ترکیه",
+    "ru": "Турция",
+    "fr": "Turquie"
+  },
+  "detaylarını görüntüle": {
+    "en": "view details",
+    "fa": "مشاهده جزئیات",
+    "ru": "подробнее",
+    "fr": "voir les détails"
+  },
+  "Hero görseli": {
+    "en": "Hero image",
+    "fa": "تصویر اصلی",
+    "ru": "Главное изображение",
+    "fr": "Image principale"
+  },
+  "Ana sayfa": {
+    "en": "Home",
+    "fa": "صفحه اصلی",
+    "ru": "Главная",
+    "fr": "Accueil"
+  },
+  "Kütahya Şehir Otel gizlilik bilgileri.": {},
+  "Kütahya Şehir Otel çerez politikası.": {},
+  "7 Gün / 24 Saat": {
+    "en": "24 hours / 7 days",
+    "fa": "۲۴ ساعت / ۷ روز",
+    "ru": "24 часа / 7 дней",
+    "fr": "24 h / 7 j"
+  }
+}

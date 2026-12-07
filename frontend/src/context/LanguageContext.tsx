@@ -5,6 +5,7 @@ import {
   useEffect,
   useMemo,
   useState,
+  useRef,
   type ReactNode,
 } from "react";
 
@@ -164,18 +165,14 @@ function LanguageProvider({
       language
     );
 
-    document.documentElement.lang =
-      language;
-
-    document.documentElement.dir =
-      language === "fa"
-        ? "rtl"
-        : "ltr";
   }, [language]);
 
+  const cmsVersion = useRef(0);
+  const [cmsLanguage, setCmsLanguage] = useState<LanguageCode | null>(null);
   const refreshCmsTranslations =
     useCallback(
       async () => {
+        const version = ++cmsVersion.current;
         try {
           setCmsLoading(
             true
@@ -195,9 +192,9 @@ function LanguageProvider({
               ),
             ]);
 
-          setCmsHome(
-            home
-          );
+          if (version !== cmsVersion.current) return;
+          setCmsLanguage(language);
+          setCmsHome(home);
 
           const roomMap:
             RoomLocalizationMap =
@@ -235,6 +232,8 @@ function LanguageProvider({
             serviceMap
           );
         } catch (error) {
+          if (version !== cmsVersion.current) return;
+          setCmsLanguage(language);
           console.error(
             "Dil içerikleri alınamadı:",
             error
@@ -256,9 +255,7 @@ function LanguageProvider({
             {}
           );
         } finally {
-          setCmsLoading(
-            false
-          );
+          if (version === cmsVersion.current) setCmsLoading(false);
         }
       },
       [
@@ -268,6 +265,7 @@ function LanguageProvider({
 
   useEffect(() => {
     void refreshCmsTranslations();
+    return () => { cmsVersion.current++; };
   }, [
     refreshCmsTranslations,
   ]);
@@ -301,16 +299,17 @@ function LanguageProvider({
             language
           ],
 
-        cmsHome,
-        cmsRooms,
-        cmsServices,
-        cmsLoading,
+        cmsHome: cmsLanguage === language ? cmsHome : {},
+        cmsRooms: cmsLanguage === language ? cmsRooms : {},
+        cmsServices: cmsLanguage === language ? cmsServices : {},
+        cmsLoading: cmsLanguage !== language || cmsLoading,
 
         refreshCmsTranslations,
       }),
       [
         language,
         activeLanguage,
+        cmsLanguage,
         cmsHome,
         cmsRooms,
         cmsServices,

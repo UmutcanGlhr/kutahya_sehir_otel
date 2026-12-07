@@ -5,15 +5,18 @@ import {
 import {
   BedDouble,
   Camera,
-  Clock,
+  Home,
+  LogOut,
   Mail,
   MapPin,
-  ShieldCheck,
   Menu,
-  Wifi,
-  Home,
+  ShieldCheck,
   Star,
+  Wifi,
   X,
+  CalendarDays,
+  ExternalLink,
+  LayoutDashboard,
 } from "lucide-react";
 
 import {
@@ -36,30 +39,13 @@ const menuItems = [
     to: "/admin",
     end: true,
     label: "Dashboard",
-    icon: Clock,
+    icon: LayoutDashboard,
   },
-
   {
-  to:
-    "/admin/ana-sayfa",
-
-  label:
-    "Ana Sayfa",
-
-  icon:
-    Home,
-},
-
-
-{
-  to:
-    "/admin/yorumlar",
-  label:
-    "Yorumlar",
-  icon:
-    Star,
-},
-
+    to: "/admin/ana-sayfa",
+    label: "Ana Sayfa",
+    icon: Home,
+  },
   {
     to: "/admin/otel-bilgileri",
     label: "Otel Bilgileri",
@@ -70,22 +56,20 @@ const menuItems = [
     label: "Odalar",
     icon: BedDouble,
   },
-
   {
-  to:
-    "/admin/hizmetler",
-
-  label:
-    "Hizmetler",
-
-  icon:
-    Wifi,
-},
-
+    to: "/admin/hizmetler",
+    label: "Hizmetler",
+    icon: Wifi,
+  },
   {
     to: "/admin/galeri",
     label: "Galeri",
     icon: Camera,
+  },
+  {
+    to: "/admin/yorumlar",
+    label: "Yorumlar",
+    icon: Star,
   },
   {
     to: "/admin/mesajlar",
@@ -95,7 +79,7 @@ const menuItems = [
   {
     to: "/admin/rezervasyonlar",
     label: "Rezervasyonlar",
-    icon: Clock,
+    icon: CalendarDays,
   },
   {
     to: "/admin/guvenlik",
@@ -127,48 +111,39 @@ function AdminLayout() {
     "Kütahya Şehir Otel";
 
   async function handleLogout() {
-    await logout();
-
-    navigate(
-      "/admin/giris",
-      {
-        replace: true,
-      }
-    );
+    try {
+      await logout();
+    } finally {
+      navigate(
+        "/admin/giris",
+        {
+          replace: true,
+        }
+      );
+    }
   }
 
   const sidebar = (
     <>
-      <div className="border-b border-white/10 px-7 py-8">
+      <div className="border-b border-slate-200 px-5 py-5">
         <Link
           to="/admin"
           onClick={() =>
             setMobileOpen(false)
           }
+          className="block"
         >
-          <div className="font-display text-[26px] tracking-[0.07em] text-white">
-            KÜTAHYA
+          <div className="text-base font-semibold text-slate-900">
+            {hotelName}
           </div>
 
-          <div className="mt-2 flex items-center gap-3">
-            <span className="h-px w-5 bg-[#b4915c]" />
-
-            <span className="text-[8px] tracking-[0.35em] text-[#c9a874]">
-              ŞEHİR OTEL
-            </span>
+          <div className="mt-1 text-xs text-slate-500">
+            Yönetim Paneli
           </div>
         </Link>
-
-        <p className="mt-6 text-[8px] font-semibold tracking-[0.23em] text-white/25">
-          YÖNETİM PANELİ
-        </p>
       </div>
 
-      <nav className="flex-1 overflow-y-auto px-4 py-7">
-        <p className="mb-4 px-4 text-[8px] font-semibold tracking-[0.24em] text-white/25">
-          ANA MENÜ
-        </p>
-
+      <nav className="flex-1 overflow-y-auto p-3">
         <div className="space-y-1">
           {menuItems.map(
             ({
@@ -182,65 +157,80 @@ function AdminLayout() {
                 to={to}
                 end={end}
                 onClick={() =>
-                  setMobileOpen(
-                    false
-                  )
+                  setMobileOpen(false)
                 }
                 className={({
                   isActive,
                 }) =>
-                  `flex items-center gap-4 px-4 py-4 text-[11px] transition ${
+                  [
+                    "flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition",
                     isActive
-                      ? "bg-[#b4915c] text-white"
-                      : "text-white/45 hover:bg-white/[0.05] hover:text-white"
-                  }`
+                      ? "bg-slate-900 text-white"
+                      : "text-slate-700 hover:bg-slate-100 hover:text-slate-950",
+                  ].join(" ")
                 }
               >
                 <Icon
-                  size={17}
-                  strokeWidth={
-                    1.5
-                  }
+                  size={18}
+                  strokeWidth={1.8}
                 />
 
-                {label}
+                <span>
+                  {label}
+                </span>
               </NavLink>
             )
           )}
         </div>
       </nav>
 
-      <div className="border-t border-white/10 p-5">
-        <div className="mb-5 px-2">
-          <p className="text-[8px] font-semibold tracking-[0.18em] text-[#b4915c]">
-            OTURUM
-          </p>
+      <div className="border-t border-slate-200 p-4">
+        <div className="mb-4 rounded-md bg-slate-50 px-3 py-3">
+          <div className="truncate text-sm font-medium text-slate-900">
+            {admin?.fullName ||
+              "Yönetici"}
+          </div>
 
-          <p className="mt-2 truncate text-sm text-white/70">
-            {admin?.fullName}
-          </p>
-
-          <p className="mt-1 truncate text-[10px] text-white/30">
-            {admin?.email}
-          </p>
+          <div className="mt-1 truncate text-xs text-slate-500">
+            {admin?.email || ""}
+          </div>
         </div>
 
-        <button
-          type="button"
-          onClick={
-            handleLogout
-          }
-          className="flex h-12 w-full items-center justify-center border border-white/10 text-[9px] font-semibold tracking-[0.18em] text-white/50 transition hover:border-[#b4915c] hover:text-white"
-        >
-          ÇIKIŞ YAP
-        </button>
+        <div className="space-y-2">
+          <Link
+            to="/"
+            target="_blank"
+            rel="noreferrer"
+            className="flex w-full items-center gap-3 rounded-md border border-slate-200 px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+          >
+            <ExternalLink
+              size={17}
+            />
+
+            Siteyi Görüntüle
+          </Link>
+
+          <button
+            type="button"
+            onClick={
+              handleLogout
+            }
+            className="flex w-full items-center gap-3 rounded-md border border-red-200 px-3 py-2.5 text-sm font-medium text-red-700 transition hover:bg-red-50"
+          >
+            <LogOut
+              size={17}
+            />
+
+            Çıkış Yap
+          </button>
+        </div>
       </div>
     </>
   );
 
   return (
-    <div className="min-h-screen bg-[#f3f0e9]">
-      <aside className="fixed bottom-0 left-0 top-0 z-40 hidden w-[280px] flex-col bg-[#171815] lg:flex">
+    <div className="min-h-screen bg-slate-100">
+      <aside className="fixed bottom-0 left-0 top-0 z-40 hidden w-[240px] flex-col border-r border-slate-200 bg-white lg:flex">
         {sidebar}
       </aside>
 
@@ -252,61 +242,78 @@ function AdminLayout() {
             onClick={() =>
               setMobileOpen(false)
             }
-            className="fixed inset-0 z-40 bg-black/60 lg:hidden"
+            className="fixed inset-0 z-40 bg-black/30 lg:hidden"
           />
 
-          <aside className="fixed bottom-0 left-0 top-0 z-50 flex w-[290px] flex-col bg-[#171815] lg:hidden">
+          <aside className="fixed bottom-0 left-0 top-0 z-50 flex w-[260px] flex-col bg-white shadow-xl lg:hidden">
+            <div className="absolute right-3 top-3">
+              <button
+                type="button"
+                onClick={() =>
+                  setMobileOpen(false)
+                }
+                className="flex h-9 w-9 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100"
+                aria-label="Menüyü kapat"
+              >
+                <X
+                  size={19}
+                />
+              </button>
+            </div>
+
             {sidebar}
           </aside>
         </>
       )}
 
-      <div className="min-h-screen lg:pl-[280px]">
-        <header className="sticky top-0 z-30 flex h-[82px] items-center justify-between border-b border-black/[0.07] bg-[#f3f0e9]/95 px-5 backdrop-blur-xl sm:px-8 lg:px-10">
-          <div className="flex items-center gap-4">
+      <div className="min-h-screen lg:pl-[240px]">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6">
+          <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() =>
-                setMobileOpen(
-                  true
-                )
+                setMobileOpen(true)
               }
-              className="flex h-11 w-11 items-center justify-center border border-black/10 text-[#222] lg:hidden"
+              className="flex h-10 w-10 items-center justify-center rounded-md border border-slate-200 text-slate-700 hover:bg-slate-50 lg:hidden"
               aria-label="Menüyü aç"
             >
-              {mobileOpen ? (
-                <X
-                  size={19}
-                />
-              ) : (
-                <Menu
-                  size={20}
-                />
-              )}
+              <Menu
+                size={20}
+              />
             </button>
 
             <div>
-              <p className="text-[8px] font-semibold tracking-[0.2em] text-[#9d7b4e]">
-                {hotelName}
-              </p>
+              <div className="text-sm font-semibold text-slate-900">
+                Yönetim Paneli
+              </div>
 
-              <p className="mt-1 text-xs text-black/40">
-                Yönetim Merkezi
-              </p>
+              <div className="text-xs text-slate-500">
+                {hotelName}
+              </div>
             </div>
           </div>
 
-          <Link
-            to="/"
-            target="_blank"
-            className="hidden text-[9px] font-semibold tracking-[0.16em] text-black/40 transition hover:text-[#9d7b4e] sm:block"
-          >
-            SİTEYİ GÖRÜNTÜLE →
-          </Link>
+          <div className="hidden items-center gap-3 sm:flex">
+            <span className="text-xs text-slate-500">
+              {admin?.fullName ||
+                "Yönetici"}
+            </span>
+
+            <Link
+              to="/"
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-md border border-slate-200 px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            >
+              Siteyi Aç
+            </Link>
+          </div>
         </header>
 
-        <main className="p-5 sm:p-8 lg:p-10">
-          <Outlet />
+        <main className="p-4 sm:p-6">
+          <div className="mx-auto max-w-[1600px]">
+            <Outlet />
+          </div>
         </main>
       </div>
     </div>

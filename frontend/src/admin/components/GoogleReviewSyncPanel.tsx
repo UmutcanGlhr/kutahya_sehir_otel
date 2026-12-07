@@ -25,6 +25,7 @@ function GoogleReviewSyncPanel({
       setError("");
       setStatus(await getGoogleReviewSyncStatus());
     } catch (error) {
+      setStatus(null);
       setError(
         error instanceof Error
           ? error.message
@@ -61,105 +62,42 @@ function GoogleReviewSyncPanel({
     }
   }
 
+  const lastSync = status?.lastSyncAt ? new Date(status.lastSyncAt) : null;
+  const buttonClass = "inline-flex h-9 items-center justify-center gap-2 rounded-md border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40";
+
   return (
-    <section className="mb-8 overflow-hidden border border-black/[0.07] bg-white">
-      <div className="flex flex-col gap-5 bg-[#1d1e1b] p-6 text-white sm:flex-row sm:items-center sm:justify-between">
+    <section className="overflow-hidden rounded-md border border-slate-200 bg-white text-slate-900">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 p-4">
         <div>
-          <div className="flex items-center gap-3">
-            <Star size={16} className="text-[#c5a36d]" />
-
-            <span className="text-[8px] font-semibold tracking-[0.22em] text-[#c5a36d]">
-              GOOGLE BUSINESS PROFILE
-            </span>
-          </div>
-
-          <h2 className="font-display mt-3 text-[32px] leading-none">
-            Gerçek Google yorumları
-          </h2>
-
-          <p className="mt-3 max-w-[650px] text-xs leading-6 text-white/45">
-            Gerçek Google yorumlarını veritabanına aktarır.
-            Yeni yorumlar varsayılan olarak pasif gelir; aşağıdaki listeden
-            yayınlamak istediklerini aktif edebilirsin.
-          </p>
+          <h2 className="flex items-center gap-2 text-base font-semibold"><Star size={17} /> Google yorumları</h2>
+          <p className="mt-1 text-sm text-slate-500">Google'dan gelen yorumları veritabanına aktarın.</p>
         </div>
-
-        <button
-          type="button"
-          onClick={() => void handleSync()}
-          disabled={syncing || loading || !status?.configured}
-          className="flex h-12 shrink-0 items-center justify-center gap-3 bg-[#b4915c] px-6 text-[8px] font-semibold tracking-[0.15em] text-white transition hover:bg-white hover:text-[#222] disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          <RefreshCw
-            size={14}
-            className={syncing ? "animate-spin" : ""}
-          />
-
-          {syncing
-            ? "SENKRONİZE EDİLİYOR"
-            : "GOOGLE'DAN YORUMLARI ÇEK"}
-        </button>
-      </div>
-
-      <div className="grid gap-5 p-6 sm:grid-cols-3">
-        <div>
-          <p className="text-[7px] font-semibold tracking-[0.16em] text-black/30">
-            BAĞLANTI
-          </p>
-
-          <p className="mt-2 text-sm font-medium text-[#333]">
-            {loading
-              ? "Kontrol ediliyor..."
-              : status?.configured
-              ? "Hazır"
-              : "Kurulum gerekli"}
-          </p>
-        </div>
-
-        <div>
-          <p className="text-[7px] font-semibold tracking-[0.16em] text-black/30">
-            GOOGLE PUANI
-          </p>
-
-          <p className="font-display mt-2 text-[27px] text-[#9d7b4e]">
-            {status?.averageRating
-              ? status.averageRating.toFixed(1)
-              : "—"}
-          </p>
-        </div>
-
-        <div>
-          <p className="text-[7px] font-semibold tracking-[0.16em] text-black/30">
-            TOPLAM YORUM
-          </p>
-
-          <p className="font-display mt-2 text-[27px] text-[#222]">
-            {status?.totalReviewCount ?? "—"}
-          </p>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" disabled={loading || syncing} onClick={() => void loadStatus()} className={buttonClass}>Bağlantıyı yenile</button>
+          <button type="button" disabled={syncing || loading || !status?.configured} onClick={() => void handleSync()} className="inline-flex h-9 items-center justify-center gap-2 rounded-md bg-slate-900 px-3 text-sm font-medium text-white hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50">
+            <RefreshCw size={15} />{syncing ? "Senkronize ediliyor..." : "Yorumları çek"}
+          </button>
         </div>
       </div>
-
-      {status?.lastSyncAt && (
-        <div className="border-t border-black/[0.06] px-6 py-4 text-[10px] text-black/40">
-          Son senkronizasyon:{" "}
-          {new Intl.DateTimeFormat("tr-TR", {
-            dateStyle: "medium",
-            timeStyle: "short",
-          }).format(new Date(status.lastSyncAt))}
+      <div className="grid gap-3 p-4 sm:grid-cols-3">
+        <div className="rounded-md border border-slate-200 p-3">
+          <p className="text-sm text-slate-500">Bağlantı ayarları</p>
+          <p className="mt-2 text-sm font-semibold">{loading ? "Kontrol ediliyor..." : error ? "Kontrol başarısız" : status?.configured ? "Yapılandırılmış" : "Kurulum gerekli"}</p>
         </div>
-      )}
-
-      {message && (
-        <div className="border-t border-[#b4915c]/20 bg-[#f4eee4] px-6 py-4 text-xs text-[#675336]">
-          {message}
+        <div className="rounded-md border border-slate-200 p-3">
+          <p className="text-sm text-slate-500">Google puanı</p>
+          <p className="mt-1 text-2xl font-semibold tabular-nums">{status?.averageRating != null ? Number(status.averageRating).toFixed(1) : "—"}</p>
         </div>
-      )}
-
-      {(error || status?.syncError) && (
-        <div className="border-t border-red-100 bg-red-50 px-6 py-4 text-xs text-red-800">
-          {error || status?.syncError}
+        <div className="rounded-md border border-slate-200 p-3">
+          <p className="text-sm text-slate-500">Toplam yorum</p>
+          <p className="mt-1 text-2xl font-semibold tabular-nums">{status?.totalReviewCount ?? "—"}</p>
         </div>
-      )}
+      </div>
+      <div className="border-t border-slate-200 px-4 py-3 text-sm text-slate-500">
+        Son senkronizasyon: {lastSync && !Number.isNaN(lastSync.getTime()) ? lastSync.toLocaleString("tr-TR") : "—"}
+      </div>
+      {message && <div role="status" className="border-t border-green-200 bg-green-50 p-3 text-sm text-green-800">{message}</div>}
+      {(error || status?.syncError) && <div role="alert" className="border-t border-red-200 bg-red-50 p-3 text-sm text-red-700">{error || status?.syncError}</div>}
     </section>
   );
 }

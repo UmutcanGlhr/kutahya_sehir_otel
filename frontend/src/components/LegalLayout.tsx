@@ -1,3 +1,4 @@
+import { useSiteCopy } from "../i18n/siteCopy";
 import type {
   ReactNode,
 } from "react";
@@ -26,6 +27,8 @@ function LegalLayout({
   description,
   children,
 }: LegalLayoutProps) {
+  const siteCopy = useSiteCopy();
+
   return (
     <div className="min-h-screen bg-[#f4f0e8]">
       <Header />
@@ -39,9 +42,7 @@ function LegalLayout({
             >
               <ArrowLeft
                 size={14}
-              />
-              ANA SAYFAYA DÖN
-            </Link>
+              />{siteCopy("ANA SAYFAYA DÖN")}</Link>
 
             <div className="mt-10 max-w-[820px]">
               <p className="text-[9px] font-semibold tracking-[0.28em] text-[#c5a36d]">
@@ -118,6 +119,8 @@ export function LegalItem({
 }
 
 export function CompanyBlock() {
+  const siteCopy = useSiteCopy();
+
   return (
     <div className="rounded-[18px] border border-[#b4915c]/20 bg-[#f8f4ed] p-5 text-[13px] leading-7 text-[#514d46]">
       <strong className="text-[#272824]">
@@ -125,9 +128,7 @@ export function CompanyBlock() {
       </strong>
       <br />
       Meydan Mahallesi, Gümüşdere Sokak No: 25/1, Merkez / Kütahya
-      <br />
-      Vergi Dairesi: Çinili Vergi Dairesi
-      <br />
+      <br />{siteCopy("Vergi Dairesi: Çinili Vergi Dairesi")}<br />
       Vergi No: 6131211435
       <br />
       MERSİS No: 0613121143500001

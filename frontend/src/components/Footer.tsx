@@ -1,3 +1,4 @@
+import { useSiteCopy } from "../i18n/siteCopy";
 import {
   Mail,
   MapPin,
@@ -12,6 +13,8 @@ import { useHotel } from "../context/HotelContext";
 import LegalFooterLinks from "./LegalFooterLinks";
 
 function Footer() {
+  const siteCopy = useSiteCopy();
+
 
   function InstagramIcon({
   size = 17,
@@ -161,11 +164,7 @@ function Footer() {
               )}
             </Link>
 
-            <p className="mt-7 max-w-[330px] text-sm leading-7 text-white/45">
-              Kütahya'nın merkezinde modern konforu ve sıcak
-              misafirperverliği bir araya getiren ayrıcalıklı bir
-              konaklama deneyimi.
-            </p>
+            <p className="mt-7 max-w-[330px] text-sm leading-7 text-white/45">{siteCopy("Kütahya'nın merkezinde modern konforu ve sıcak misafirperverliği bir araya getiren ayrıcalıklı bir konaklama deneyimi.")}</p>
 
             {/* SOCIAL */}
             {(instagram || whatsapp) && (
@@ -205,76 +204,56 @@ function Footer() {
 
           {/* OTEL */}
           <div>
-            <p className="text-[9px] font-semibold tracking-[0.25em] text-[#c4a16b]">
-              OTEL
-            </p>
+            <p className="text-[9px] font-semibold tracking-[0.25em] text-[#c4a16b]">{siteCopy("OTEL")}</p>
 
             <div className="mt-7 flex flex-col gap-4 text-sm text-white/45">
               <a
                 href="/#otelimiz"
                 className="transition hover:text-white"
-              >
-                Otelimiz
-              </a>
+              >{siteCopy("Otelimiz")}</a>
 
               <Link
                 to="/odalar"
                 className="transition hover:text-white"
-              >
-                Odalarımız
-              </Link>
+              >{siteCopy("Odalarımız")}</Link>
 
               <a
                 href="/#hizmetler"
                 className="transition hover:text-white"
-              >
-                Hizmetler
-              </a>
+              >{siteCopy("Hizmetler")}</a>
 
               <Link
                 to="/rezervasyon"
                 className="transition hover:text-white"
-              >
-                Rezervasyon
-              </Link>
+              >{siteCopy("Rezervasyon")}</Link>
             </div>
           </div>
 
           {/* KEŞFET */}
           <div>
-            <p className="text-[9px] font-semibold tracking-[0.25em] text-[#c4a16b]">
-              KEŞFET
-            </p>
+            <p className="text-[9px] font-semibold tracking-[0.25em] text-[#c4a16b]">{siteCopy("KEŞFET")}</p>
 
             <div className="mt-7 flex flex-col gap-4 text-sm text-white/45">
               <Link
                 to="/kutahya"
                 className="transition hover:text-white"
-              >
-                Kütahya
-              </Link>
+              >{siteCopy("Kütahya")}</Link>
 
               <Link
                 to="/iletisim"
                 className="transition hover:text-white"
-              >
-                İletişim
-              </Link>
+              >{siteCopy("İletişim")}</Link>
 
               <a
                 href="/#otelimiz"
                 className="transition hover:text-white"
-              >
-                Galeri
-              </a>
+              >{siteCopy("Galeri")}</a>
             </div>
           </div>
 
           {/* CONTACT */}
           <div>
-            <p className="text-[9px] font-semibold tracking-[0.25em] text-[#c4a16b]">
-              İLETİŞİM
-            </p>
+            <p className="text-[9px] font-semibold tracking-[0.25em] text-[#c4a16b]">{siteCopy("İLETİŞİM")}</p>
 
             <div className="mt-7 space-y-5 text-sm text-white/45">
 
@@ -320,9 +299,7 @@ function Footer() {
                     {phone}
                   </a>
                 ) : (
-                  <span className="leading-6 text-white/30">
-                    Telefon bilgisi yakında
-                  </span>
+                  <span className="leading-6 text-white/30">{siteCopy("Telefon bilgisi yakında")}</span>
                 )}
               </div>
 
@@ -341,9 +318,7 @@ function Footer() {
                     {email}
                   </a>
                 ) : (
-                  <span className="leading-6 text-white/30">
-                    E-posta bilgisi yakında
-                  </span>
+                  <span className="leading-6 text-white/30">{siteCopy("E-posta bilgisi yakında")}</span>
                 )}
               </div>
 
@@ -360,9 +335,7 @@ function Footer() {
                     target="_blank"
                     rel="noreferrer"
                     className="leading-6 transition hover:text-white"
-                  >
-                    WhatsApp üzerinden ulaşın
-                  </a>
+                  >{siteCopy("WhatsApp üzerinden ulaşın")}</a>
                 </div>
               )}
             </div>
@@ -372,8 +345,7 @@ function Footer() {
         {/* BOTTOM */}
         <div className="mt-16 flex flex-col justify-between gap-5 border-t border-white/10 pt-7 text-[9px] tracking-[0.1em] text-white/25 sm:flex-row">
           <span>
-            © {currentYear} {hotelName}. Tüm hakları saklıdır.
-          </span>
+            © {currentYear} {hotelName}{siteCopy(". Tüm hakları saklıdır.")}</span>
 
           <span>
             U&B YAZILIM

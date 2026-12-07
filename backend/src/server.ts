@@ -1747,6 +1747,92 @@ app.use(
 );
 
 
+
+// GOOGLE PLACES API (NEW)
+
+let placesRequestDay = "";
+let placesRequestCount = 0;
+
+app.get("/api/places-reviews", async (req, res) => {
+  const supportedLanguages = ["tr", "en", "fa", "ru", "fr"];
+
+  const requestedLanguage = String(
+    req.query.lang || "tr"
+  ).toLowerCase();
+
+  const language = supportedLanguages.includes(requestedLanguage)
+    ? requestedLanguage
+    : "tr";
+
+  res.setHeader("Cache-Control", "no-store");
+
+  const key = process.env.GOOGLE_PLACES_API_KEY?.trim();
+  const placeId = process.env.GOOGLE_PLACE_ID?.trim();
+
+  if (!key || !placeId) {
+    return res.status(503).json({
+      success: false,
+      message: "Google Places API ayarları eksik.",
+    });
+  }
+
+  const today = new Date().toISOString().slice(0, 10);
+
+  if (placesRequestDay !== today) {
+    placesRequestDay = today;
+    placesRequestCount = 0;
+  }
+
+  const limit = Number(
+    process.env.GOOGLE_PLACES_DAILY_LIMIT || 30
+  );
+
+  if (placesRequestCount >= limit) {
+    return res.status(429).json({
+      success: false,
+      message: "Günlük Google sorgu sınırına ulaşıldı.",
+    });
+  }
+
+  placesRequestCount++;
+
+  try {
+    const response = await fetch(
+      `https://places.googleapis.com/v1/places/${encodeURIComponent(placeId)}?languageCode=${language}`,
+      {
+        headers: {
+          "X-Goog-Api-Key": key,
+          "X-Goog-FieldMask":
+            "displayName,rating,userRatingCount,reviews,googleMapsUri,attributions",
+        },
+        signal: AbortSignal.timeout(12000),
+      }
+    );
+
+    if (!response.ok) {
+      console.error("Google Places HTTP:", response.status);
+
+      return res.status(502).json({
+        success: false,
+        message: `Google Places bağlantı hatası (${response.status}).`,
+      });
+    }
+
+    const data = await response.json();
+
+    return res.json({
+      success: true,
+      ...data,
+    });
+
+  } catch {
+    return res.status(502).json({
+      success: false,
+      message: "Google yorumları şu anda alınamadı.",
+    });
+  }
+});
+
 app.use(
 
   "/api/reviews",

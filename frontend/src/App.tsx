@@ -1,7 +1,10 @@
+import { useEffect } from "react";
+import { useLanguage } from "./context/LanguageContext";
 import {
   BrowserRouter,
   Route,
   Routes,
+  useLocation,
 } from "react-router-dom";
 
 import Home from "./pages/Home";
@@ -40,9 +43,21 @@ import ReservationTerms from "./pages/ReservationTerms";
 import WhatsAppButton from "./components/WhatsAppButton";
 
 
+function RouteLanguage() {
+  const { language } = useLanguage();
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const admin = pathname === "/admin" || pathname.startsWith("/admin/");
+    document.documentElement.lang = admin ? "tr" : language;
+    document.documentElement.dir = !admin && language === "fa" ? "rtl" : "ltr";
+  }, [pathname, language]);
+  return null;
+}
+
 function App() {
   return (
     <BrowserRouter>
+      <RouteLanguage />
     <SeoManager />
       <ScrollToTop />
 

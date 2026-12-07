@@ -1,3 +1,4 @@
+import { useSiteCopy } from "../i18n/siteCopy";
 import {
   useEffect,
   useMemo,
@@ -26,6 +27,9 @@ import HotelSpaces from "../components/HotelSpaces";
 import GoogleReviews from "../components/GoogleReviews";
 
 import { useLanguage } from "../context/LanguageContext";
+import { getLocalizedRoomContent } from "../i18n/roomTranslations";
+import { useHotel } from "../context/HotelContext";
+import { homeEditorSections } from "../data/homeEditorFields";
 
 import {
   getHotelGallery,
@@ -131,10 +135,26 @@ function ServiceIcon({
 }
 
 function Home() {
+  const siteCopy = useSiteCopy();
+
 
   
 
-  const { texts } = useLanguage();
+  const { texts, language, cmsHome, cmsRooms, cmsServices } = useLanguage();
+  const { hotel } = useHotel();
+  const defaults = Object.fromEntries(homeEditorSections.flatMap(section => section.fields.map(field => [field.key, field.defaultValue])));
+  function copy(key: string, fallback?: string) {
+    const saved = cmsHome[key];
+    return saved ?? fallback ?? siteCopy(defaults[key] ?? "");
+  }
+  const breakfastHours = `${(hotel?.breakfast_start || "07:30").slice(0, 5)} — ${(hotel?.breakfast_end || "10:00").slice(0, 5)}`;
+  const locationAddress = hotel?.address || "Meydan Mahallesi, Gümüşdere Sokak No: 25/1";
+  const locationCity = [hotel?.city || "Kütahya", hotel?.country || "Türkiye"].join(" / ");
+  const mapQuery = [hotel?.hotel_name || "Kütahya Şehir Otel", locationAddress, locationCity].join(" ");
+  const mapSearch = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`;
+  const mapLink = /^https?:\/\//i.test(hotel?.maps_url || "") ? hotel!.maps_url! : mapSearch;
+  const mapEmbed = `https://www.google.com/maps?q=${encodeURIComponent(mapQuery)}&output=embed`;
+
 
   /*
   |--------------------------------------------------------------------------
@@ -787,7 +807,14 @@ const kutahyaBackgroundImage =
         ].includes(
           room.slug
         )
-    );
+    ).map(room => {
+      const fallback = getLocalizedRoomContent(room.slug, language);
+      const dynamic = cmsRooms[room.slug];
+      return { ...room, name: dynamic?.name || fallback?.name || room.name,
+        shortDescription: fallback?.shortDescription || room.shortDescription,
+        description: dynamic?.description || fallback?.description || room.description,
+        bed: dynamic?.bed || fallback?.bed || room.bed, features: fallback?.features || room.features };
+    });
 
   /*
   |--------------------------------------------------------------------------
@@ -800,10 +827,10 @@ const kutahyaBackgroundImage =
   |
   */
 
-  const visibleServices =
-    servicesLoaded
-      ? services
-      : fallbackServices;
+  const visibleServices = (servicesLoaded ? services : fallbackServices).map(service => {
+    const localized = cmsServices[service.service_key];
+    return { ...service, title: localized?.title || siteCopy(service.title), description: localized?.description || siteCopy(service.description) };
+  });
 
   return (
     <div className="min-h-screen bg-[#f6f3ed]">
@@ -861,37 +888,25 @@ const kutahyaBackgroundImage =
               <div className="h-px w-12 bg-[#d9b97c]" />
 
               <span className="text-[11px] font-medium tracking-[0.3em] text-[#e5ca98]">
-                {
-                  texts.home
-                    .heroBadge
-                }
+                {copy("hero_badge", texts.home.heroBadge)}
               </span>
 
             </div>
 
             <h1 className="font-display text-[55px] font-medium leading-[0.95] tracking-[-0.03em] text-white sm:text-[75px] lg:text-[100px]">
 
-              {
-                texts.home
-                  .heroTitle1
-              }
+              {copy("hero_title", texts.home.heroTitle1)}
 
               <br />
 
               <span className="italic text-[#ead9bd]">
-                {
-                  texts.home
-                    .heroTitle2
-                }
+                {copy("hero_title_accent", texts.home.heroTitle2)}
               </span>
 
             </h1>
 
             <p className="mt-8 max-w-[600px] text-[15px] font-light leading-7 text-white/75">
-              {
-                texts.home
-                  .heroDescription
-              }
+              {copy("hero_description", texts.home.heroDescription)}
             </p>
 
             <div className="mt-10 flex flex-wrap items-center gap-7">
@@ -900,10 +915,7 @@ const kutahyaBackgroundImage =
                 to="/odalar"
                 className="flex h-[56px] items-center gap-8 bg-white px-7 text-[11px] font-semibold tracking-[0.15em] text-[#222] transition hover:bg-[#b6935b] hover:text-white"
               >
-                {
-                  texts.home
-                    .exploreRooms
-                }
+                {copy("hero_rooms_button", texts.home.exploreRooms)}
 
                 <ArrowRight
                   size={17}
@@ -919,10 +931,7 @@ const kutahyaBackgroundImage =
                 />
 
                 <span className="text-xs">
-                  {
-                    texts.home
-                      .discoverKutahya
-                  }
+                  {copy("hero_kutahya_button", texts.home.discoverKutahya)}
                 </span>
               </Link>
 
@@ -1067,41 +1076,29 @@ const kutahyaBackgroundImage =
                 <div className="h-px w-10 bg-[#b18d55]" />
 
                 <span className="text-[10px] font-semibold tracking-[0.3em] text-[#9b7948]">
-                  KÜTAHYA ŞEHİR OTEL
+                  {copy("intro_badge", texts.home.introBadge)}
                 </span>
 
               </div>
 
               <h2 className="font-display text-[48px] leading-[1.02] text-[#222] sm:text-[60px] lg:text-[72px]">
 
-                Şehrin merkezinde
+                {copy("intro_title", texts.home.introTitle)}
 
                 <br />
 
                 <span className="italic text-[#96784e]">
-                  ayrıcalıklı bir
-                  konaklama.
+                  {copy("intro_title_accent", texts.home.introTitleAccent)}
                 </span>
 
               </h2>
 
               <p className="mt-8 max-w-[560px] text-[15px] leading-8 text-[#6b6862]">
-                Kütahya'nın kalbinde
-                konumlanan Şehir Otel,
-                modern tasarımı, özenli
-                hizmet anlayışı ve sıcak
-                atmosferiyle konaklamanızı
-                özel bir deneyime
-                dönüştürüyor.
+                {copy("intro_description_1", texts.home.introDescription1)}
               </p>
 
               <p className="mt-5 max-w-[560px] text-[15px] leading-8 text-[#6b6862]">
-                İş seyahatlerinden şehir
-                keşiflerine kadar her
-                konaklamada ihtiyaç
-                duyduğunuz konforu, şehrin
-                ruhuyla bir araya
-                getiriyoruz.
+                {copy("intro_description_2", texts.home.introDescription2)}
               </p>
 
               <div className="mt-10 grid max-w-[560px] grid-cols-2 gap-7 border-y border-black/10 py-7">
@@ -1115,7 +1112,7 @@ const kutahyaBackgroundImage =
                   </div>
 
                   <div className="mt-1 text-[9px] font-semibold tracking-[0.18em] text-[#9b7948]">
-                    ODA SEÇENEĞİ
+                    {copy("intro_rooms_label", texts.home.roomOptions)}
                   </div>
 
                 </div>
@@ -1123,11 +1120,11 @@ const kutahyaBackgroundImage =
                 <div>
 
                   <div className="font-display text-4xl text-[#222]">
-                    24/7
+                    {copy("intro_reception_value")}
                   </div>
 
                   <div className="mt-1 text-[9px] font-semibold tracking-[0.18em] text-[#9b7948]">
-                    RESEPSİYON HİZMETİ
+                    {copy("intro_reception_label", texts.home.receptionService)}
                   </div>
 
                 </div>
@@ -1139,7 +1136,7 @@ const kutahyaBackgroundImage =
                 className="group mt-9 flex w-fit items-center gap-8 text-[11px] font-semibold tracking-[0.16em] text-[#222]"
               >
 
-                OTELİMİZİ KEŞFEDİN
+                {copy("intro_button", texts.home.discoverHotel)}
 
                 <span className="flex h-11 w-11 items-center justify-center rounded-full border border-black/20 transition duration-300 group-hover:bg-[#222] group-hover:text-white">
 
@@ -1178,21 +1175,17 @@ const kutahyaBackgroundImage =
                 <div className="h-px w-10 bg-[#c5a36d]" />
 
                 <span className="text-[10px] font-semibold tracking-[0.3em] text-[#c5a36d]">
-                  KONFORUNUZ İÇİN
+                  {copy("rooms_badge", texts.home.roomsBadge)}
                 </span>
 
               </div>
 
               <h2 className="font-display text-[50px] leading-none sm:text-[65px] lg:text-[78px]">
-                Odalarımız
+                {copy("rooms_title", texts.home.roomsTitle)}
               </h2>
 
               <p className="mt-6 max-w-[550px] text-sm leading-7 text-white/50">
-                Modern detaylar, rahat
-                yaşam alanları ve özenle
-                düşünülmüş dokunuşlarla
-                konforlu bir konaklama
-                deneyimi.
+                {copy("rooms_description", texts.home.roomsDescription)}
               </p>
 
             </div>
@@ -1202,7 +1195,7 @@ const kutahyaBackgroundImage =
               className="group flex items-center gap-7 text-[10px] font-semibold tracking-[0.16em] text-white"
             >
 
-              TÜM ODALARI GÖR
+              {copy("rooms_button", texts.home.allRooms)}
 
               <span className="flex h-11 w-11 items-center justify-center rounded-full border border-white/20 transition group-hover:bg-white group-hover:text-black">
 
@@ -1254,7 +1247,7 @@ const kutahyaBackgroundImage =
 
                       {room.featured && (
                         <div className="absolute left-6 top-6 bg-white/95 px-4 py-2 text-[9px] font-semibold tracking-[0.15em] text-black">
-                          EN ÇOK TERCİH EDİLEN
+                          {copy("rooms_featured", texts.home.featuredRoom)}
                         </div>
                       )}
 
@@ -1301,7 +1294,7 @@ const kutahyaBackgroundImage =
                         {
                           room.capacity
                         }{" "}
-                        Kişi
+                        {copy("rooms_person")}
 
                       </span>
 
@@ -1314,7 +1307,7 @@ const kutahyaBackgroundImage =
                         {
                           room.size
                         }{" "}
-                        m²
+                        {copy("rooms_size_unit")}
 
                       </span>
 
@@ -1383,27 +1376,21 @@ const kutahyaBackgroundImage =
                 <div className="h-px w-10 bg-[#ad8953]" />
 
                 <span className="text-[10px] font-semibold tracking-[0.3em] text-[#9a7748]">
-                  KONFORUN HER DETAYI
+                  {copy("services_badge", texts.home.servicesBadge)}
                 </span>
               </div>
 
               <h2 className="font-display text-[52px] leading-[1] text-[#222] sm:text-[65px]">
-                Size özel
+                {copy("services_title", texts.home.servicesTitle)}
                 <br />
 
                 <span className="italic text-[#9b7b50]">
-                  hizmetler.
+                  {copy("services_title_accent", texts.home.servicesTitleAccent)}
                 </span>
               </h2>
 
               <p className="mt-7 max-w-[430px] text-[14px] leading-7 text-[#6a6761]">
-                Konaklamanız boyunca
-                ihtiyaç duyabileceğiniz her
-                ayrıntıyı önceden düşündük.
-                Şehir merkezindeki
-                konumumuzdan kesintisiz
-                hizmetlerimize kadar her şey
-                konforunuz için.
+                {copy("services_description", texts.home.servicesDescription)}
               </p>
             </div>
 
@@ -1442,8 +1429,7 @@ const kutahyaBackgroundImage =
                   0 && (
                   <div className="col-span-full border-b border-r border-black/10 p-10">
                     <p className="text-sm text-[#77736c]">
-                      Şu anda aktif hizmet
-                      bulunmuyor.
+                      {copy("services_empty", texts.home.noActiveServices)}
                     </p>
                   </div>
                 )}
@@ -1468,7 +1454,7 @@ const kutahyaBackgroundImage =
               src={
                 breakfastImage
               }
-              alt="Kütahya Şehir Otel Kahvaltı"
+              alt={siteCopy("Kütahya Şehir Otel Kahvaltı")}
               className="absolute inset-0 h-full w-full object-cover"
             />
 
@@ -1477,7 +1463,7 @@ const kutahyaBackgroundImage =
             <div className="absolute bottom-8 left-8 border border-white/30 bg-black/20 px-5 py-3 backdrop-blur-md">
 
               <span className="text-[10px] tracking-[0.2em] text-white">
-                HER SABAH 07:30 — 10:00
+                {copy("breakfast_every_morning")} {breakfastHours}
               </span>
 
             </div>
@@ -1495,30 +1481,25 @@ const kutahyaBackgroundImage =
                 <span className="h-px w-10 bg-[#aa8753]" />
 
                 <span className="text-[10px] font-semibold tracking-[0.3em] text-[#967548]">
-                  GÜNE GÜZEL BAŞLAYIN
+                  {copy("breakfast_badge", texts.home.breakfastBadge)}
                 </span>
 
               </div>
 
               <h2 className="font-display text-[52px] leading-[1] text-[#222] sm:text-[68px]">
 
-                Sabahın en
+                {copy("breakfast_title", texts.home.breakfastTitle)}
 
                 <br />
 
                 <span className="italic text-[#99784f]">
-                  güzel hali.
+                  {copy("breakfast_title_accent", texts.home.breakfastTitleAccent)}
                 </span>
 
               </h2>
 
               <p className="mt-8 max-w-[520px] text-[15px] leading-8 text-[#6c6861]">
-                Taze ürünler, sıcak
-                lezzetler ve özenle
-                hazırlanan kahvaltı
-                seçenekleriyle güne
-                keyifli bir başlangıç
-                yapın.
+                {copy("breakfast_description", texts.home.breakfastDescription)}
               </p>
 
               <div className="mt-10 flex flex-wrap gap-x-10 gap-y-5 border-y border-black/10 py-7">
@@ -1526,11 +1507,11 @@ const kutahyaBackgroundImage =
                 <div>
 
                   <div className="text-[10px] tracking-[0.18em] text-[#a17d4c]">
-                    KAHVALTI
+                    {copy("breakfast_hours_label")}
                   </div>
 
                   <div className="font-display mt-2 text-2xl">
-                    07:30 — 10:00
+                    {breakfastHours}
                   </div>
 
                 </div>
@@ -1538,11 +1519,11 @@ const kutahyaBackgroundImage =
                 <div>
 
                   <div className="text-[10px] tracking-[0.18em] text-[#a17d4c]">
-                    SERVİS
+                    {copy("breakfast_service_label")}
                   </div>
 
                   <div className="font-display mt-2 text-2xl">
-                    Açık Büfe
+                    {copy("breakfast_service_value")}
                   </div>
 
                 </div>
@@ -1554,7 +1535,7 @@ const kutahyaBackgroundImage =
                 className="group mt-9 flex w-fit items-center gap-8 text-[10px] font-semibold tracking-[0.16em]"
               >
 
-                GALERİYİ KEŞFET
+                {copy("breakfast_button")}
 
                 <span className="flex h-11 w-11 items-center justify-center rounded-full border border-black/20 transition group-hover:bg-[#222] group-hover:text-white">
 
@@ -1587,31 +1568,31 @@ const kutahyaBackgroundImage =
                 <span className="h-px w-10 bg-[#a17d4c]" />
 
                 <span className="text-[9px] font-semibold tracking-[0.28em] text-[#9d7b4e]">
-                  KONUM
+                  {copy("location_badge")}
                 </span>
               </div>
 
               <h2 className="font-display mt-4 text-[44px] leading-none text-[#222] sm:text-[56px]">
-                Şehrin merkezinde,
+                {copy("location_title")}
                 <br />
 
                 <span className="italic text-[#9d7b4e]">
-                  kolay ulaşım.
+                  {copy("location_title_accent")}
                 </span>
               </h2>
 
               <p className="mt-5 max-w-[560px] text-[13px] leading-7 text-[#6f6b64]">
-                Kütahya Şehir Otel, şehir merkezindeki konumuyla konaklamanız boyunca ihtiyaç duyacağınız noktalara kolay ulaşım imkânı sunar.
+                {copy("location_description")}
               </p>
             </div>
 
             <a
-              href="https://www.google.com/maps/search/?api=1&query=Kütahya+Şehir+Otel"
+              href={mapLink}
               target="_blank"
               rel="noreferrer"
               className="group inline-flex items-center gap-5 text-[9px] font-semibold tracking-[0.16em] text-[#222]"
             >
-              GOOGLE MAPS'TE YOL TARİFİ AL
+              {copy("location_button_top")}
 
               <span className="flex h-11 w-11 items-center justify-center rounded-full border border-black/15 transition group-hover:bg-[#222] group-hover:text-white">
                 <ArrowUpRight
@@ -1633,35 +1614,35 @@ const kutahyaBackgroundImage =
                   </span>
 
                   <p className="mt-7 text-[9px] font-semibold tracking-[0.22em] text-[#c5a36d]">
-                    KÜTAHYA ŞEHİR OTEL
+                    {copy("location_card_badge")}
                   </p>
 
                   <h3 className="font-display mt-4 text-[34px] leading-[1.05] text-[#f7f3eb]">
-                    Bizi kolayca
+                    {copy("location_card_title")}
                     <br />
-                    bulun.
+                    {copy("location_card_title2")}
                   </h3>
 
                   <div className="mt-8 border-t border-white/10 pt-6">
                     <p className="text-[8px] font-semibold tracking-[0.18em] text-white/35">
-                      ADRES
+                      {copy("location_address_label")}
                     </p>
 
                     <p className="mt-3 text-[13px] leading-7 text-white/75">
-                      Meydan Mahallesi, Gümüşdere Sokak No: 25/1
+                      {locationAddress}
                       <br />
-                      Merkez / Kütahya
+                      {locationCity}
                     </p>
                   </div>
                 </div>
 
                 <a
-                  href="https://www.google.com/maps/search/?api=1&query=Kütahya+Şehir+Otel"
+                  href={mapLink}
                   target="_blank"
                   rel="noreferrer"
                   className="group mt-9 flex h-14 items-center justify-between rounded-[14px] bg-[#b4915c] px-5 text-[9px] font-semibold tracking-[0.15em] text-white transition hover:bg-[#c39d64]"
                 >
-                  YOL TARİFİ AL
+                  {copy("location_button")}
 
                   <ArrowUpRight
                     size={15}
@@ -1672,8 +1653,8 @@ const kutahyaBackgroundImage =
 
               <div className="relative min-h-[430px] bg-[#d8d1c6] lg:min-h-[520px]">
                 <iframe
-                  title="Kütahya Şehir Otel Konumu"
-                  src="https://www.google.com/maps?q=Kütahya%20Şehir%20Otel%20Meydan%20Mahallesi%20Gümüşdere%20Sokak%2025%2F1%20Kütahya&output=embed"
+                  title={siteCopy("Kütahya Şehir Otel Konumu")}
+                  src={mapEmbed}
                   width="100%"
                   height="100%"
                   loading="lazy"
@@ -1701,7 +1682,7 @@ const kutahyaBackgroundImage =
   src={
     kutahyaBackgroundImage
   }
-  alt="Kütahya"
+  alt={siteCopy("Kütahya")}
   className="absolute inset-0 h-full w-full object-cover"
 />
 
@@ -1718,30 +1699,25 @@ const kutahyaBackgroundImage =
               <div className="h-px w-10 bg-[#d0ad75]" />
 
               <span className="text-[10px] font-semibold tracking-[0.32em] text-[#e1c79d]">
-                ŞEHRİ KEŞFEDİN
+                {copy("kutahya_badge", texts.home.kutahyaBadge)}
               </span>
 
             </div>
 
             <h2 className="font-display text-[60px] leading-[0.95] text-white sm:text-[78px] lg:text-[90px]">
 
-              Tarihin ve
+              {copy("kutahya_title", texts.home.kutahyaTitle)}
 
               <br />
 
               <span className="italic text-[#ead6b6]">
-                kültürün şehri.
+                {copy("kutahya_title_accent", texts.home.kutahyaTitleAccent)}
               </span>
 
             </h2>
 
             <p className="mt-8 max-w-[570px] text-[15px] leading-8 text-white/65">
-              Çini sanatından tarihi
-              sokaklara, Frig Vadisi'nden
-              geleneksel Kütahya
-              mutfağına uzanan benzersiz
-              bir şehri keşfetmeye hazır
-              olun.
+              {copy("kutahya_description", texts.home.kutahyaDescription)}
             </p>
 
             <div className="mt-10 flex flex-wrap gap-4">
@@ -1751,10 +1727,7 @@ const kutahyaBackgroundImage =
                 className="flex h-14 items-center gap-8 bg-white px-7 text-[10px] font-semibold tracking-[0.15em] text-[#222] transition hover:bg-[#b4915c] hover:text-white"
               >
 
-                {
-                  texts.home
-                    .discoverKutahya
-                }
+                {copy("kutahya_button", texts.home.discoverKutahya)}
 
                 <ArrowRight
                   size={17}
@@ -1763,7 +1736,7 @@ const kutahyaBackgroundImage =
               </Link>
 
               <a
-                href="https://www.google.com/maps/search/?api=1&query=Kütahya+Şehir+Otel"
+                href={mapLink}
                 target="_blank"
                 rel="noreferrer"
                 className="flex h-14 items-center gap-3 border border-white/30 px-6 text-[10px] font-semibold tracking-[0.15em] text-white backdrop-blur-sm transition hover:bg-white hover:text-[#222]"
@@ -1773,10 +1746,7 @@ const kutahyaBackgroundImage =
                   size={17}
                 />
 
-                {
-                  texts.home
-                    .viewOnMap
-                }
+                {copy("kutahya_map_button", texts.home.viewOnMap)}
 
               </a>
 
@@ -1803,16 +1773,16 @@ const kutahyaBackgroundImage =
           <div>
 
             <span className="text-[9px] font-semibold tracking-[0.3em] text-white/60">
-              KÜTAHYA ŞEHİR OTEL
+              {copy("reservation_badge")}
             </span>
 
             <h2 className="font-display mt-4 text-[45px] leading-none text-white sm:text-[60px]">
 
-              Konaklamanızı
+              {copy("reservation_title", texts.home.reservationTitle)}
 
               <span className="italic">
                 {" "}
-                şimdi planlayın.
+                {copy("reservation_title_accent", texts.home.reservationTitleAccent)}
               </span>
 
             </h2>
@@ -1824,10 +1794,7 @@ const kutahyaBackgroundImage =
             className="group flex h-[64px] shrink-0 items-center justify-between gap-10 bg-[#1f201d] px-8 text-[10px] font-semibold tracking-[0.17em] text-white transition hover:bg-white hover:text-[#222]"
           >
 
-            {
-              texts.home
-                .bottomReservation
-            }
+            {copy("reservation_button", texts.home.bottomReservation)}
 
             <ArrowRight
               size={17}

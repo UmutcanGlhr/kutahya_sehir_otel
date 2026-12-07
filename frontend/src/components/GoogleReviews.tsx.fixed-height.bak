@@ -1,0 +1,430 @@
+import {
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+
+import {
+  Star,
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  Quote,
+  Pause,
+  Play,
+} from "lucide-react";
+
+import {
+  getLivePlacesReviews,
+  type PlacesLiveData,
+} from "../lib/api";
+
+const mapsUrl =
+  "https://www.google.com/maps/search/?api=1&query=Kütahya+Şehir+Otel&query_place_id=ChIJsZD0jrRJyRQRzTJbKy2zBc0";
+
+function Stars({ rating }: { rating: number }) {
+  return (
+    <div
+      className="flex items-center gap-1"
+      aria-label={`${rating} / 5 yıldız`}
+    >
+      {[1, 2, 3, 4, 5].map(n => (
+        <Star
+          key={n}
+          size={18}
+          strokeWidth={1.5}
+          className={
+            n <= Math.round(rating)
+              ? "fill-[#b58e52] text-[#b58e52]"
+              : "text-[#b58e52]/30"
+          }
+        />
+      ))}
+    </div>
+  );
+}
+
+export function GoogleReviews() {
+  const sectionRef = useRef<HTMLElement>(null);
+
+  const [visible, setVisible] = useState(false);
+  const [data, setData] = useState<PlacesLiveData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+
+  useEffect(() => {
+    const element = sectionRef.current;
+
+    if (!element) return;
+
+    if (!("IntersectionObserver" in window)) {
+      setVisible(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      entries => {
+        if (entries.some(entry => entry.isIntersecting)) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.1 }
+    );
+
+    observer.observe(element);
+
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!visible) return;
+
+    let active = true;
+
+    getLivePlacesReviews()
+      .then(result => {
+        if (active) setData(result);
+      })
+      .catch(e => {
+        if (active) {
+          setError(
+            e instanceof Error
+              ? e.message
+              : "Google yorumları alınamadı."
+          );
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [visible]);
+
+  const reviews = data?.reviews ?? [];
+  const review = reviews[index];
+  const author = review?.authorAttribution;
+
+  useEffect(() => {
+    if (
+      reviews.length < 2 ||
+      paused ||
+      hovered ||
+      focused
+    ) return;
+
+    if (
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) return;
+
+    const timer = window.setInterval(() => {
+      setIndex(old => (old + 1) % reviews.length);
+    }, 14000);
+
+    return () => window.clearInterval(timer);
+
+  }, [reviews.length, paused, hovered, focused]);
+
+  function move(direction: number) {
+    if (!reviews.length) return;
+
+    setIndex(old =>
+      (old + direction + reviews.length) % reviews.length
+    );
+  }
+
+  const googleUrl = data?.googleMapsUri || mapsUrl;
+
+  const translated =
+    review?.text?.languageCode &&
+    review?.originalText?.languageCode &&
+    review.text.languageCode !==
+      review.originalText.languageCode;
+
+  return (
+    <section
+      ref={sectionRef}
+      id="yorumlar"
+      className="relative overflow-hidden bg-[#f2ede4] py-20 lg:py-28"
+    >
+      <div className="mx-auto grid max-w-[1440px] items-center gap-10 px-6 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20 lg:px-16">
+
+        <div>
+          <div className="mb-7 flex items-center gap-4">
+            <span className="h-px w-10 bg-[#b58e52]" />
+
+            <span className="text-[10px] font-semibold uppercase tracking-[0.25em] text-[#a7834a]">
+              Misafir deneyimleri
+            </span>
+          </div>
+
+          <h2 className="font-serif text-5xl leading-tight text-[#22231f] lg:text-6xl">
+            Misafirlerimiz
+            <span className="block italic text-[#a7834a]">
+              ne diyor?
+            </span>
+          </h2>
+
+          <p className="mt-6 max-w-md text-sm leading-8 text-[#75736d]">
+            Kütahya Şehir Otel misafirlerinin Google
+            Maps üzerinden paylaştığı konaklama
+            deneyimlerini keşfedin.
+          </p>
+
+          <div className="mt-10 rounded-[28px] border border-white bg-white p-8 shadow-sm">
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] font-semibold uppercase tracking-widest text-[#a7834a]">
+                Google puanı
+              </span>
+
+              <span
+                translate="no"
+                className="whitespace-nowrap text-sm font-normal text-[#5e5e5e]"
+              >
+                Google Maps
+              </span>
+            </div>
+
+            <div className="my-5 flex items-end gap-2">
+              <span className="font-serif text-5xl text-[#22231f]">
+                {data?.rating != null
+                  ? data.rating.toFixed(1)
+                  : "—"}
+              </span>
+
+              <span className="pb-2 text-sm text-neutral-400">
+                / 5
+              </span>
+            </div>
+
+            {data?.rating != null && (
+              <Stars rating={data.rating} />
+            )}
+
+            <p className="mt-3 text-sm text-neutral-500">
+              {data?.userRatingCount != null
+                ? `${data.userRatingCount.toLocaleString("tr-TR")} Google yorumu`
+                : "Google yorumları"}
+            </p>
+
+            <a
+              href={googleUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-[#896735] hover:underline"
+            >
+              Tüm yorumları görüntüle
+              <ArrowUpRight size={15} />
+            </a>
+          </div>
+        </div>
+
+        <div
+          onMouseEnter={() => setHovered(true)}
+          onMouseLeave={() => setHovered(false)}
+          onFocusCapture={() => setFocused(true)}
+          onBlurCapture={e => {
+            if (!e.currentTarget.contains(e.relatedTarget)) {
+              setFocused(false);
+            }
+          }}
+          className="flex min-h-[480px] flex-col rounded-[36px] bg-[#1d1e19] p-7 text-white sm:p-10 lg:p-12"
+        >
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex h-14 w-14 items-center justify-center rounded-full border border-white/10 bg-white/5">
+              <Quote size={22} className="text-[#b58e52]" />
+            </div>
+
+            <span
+              translate="no"
+              className="whitespace-nowrap rounded-full border border-white/10 px-4 py-2 text-sm font-normal text-white"
+            >
+              Google Maps
+            </span>
+          </div>
+
+          <div className="flex flex-1 flex-col justify-center py-8">
+
+            {loading ? (
+              <p className="text-sm text-white/60">
+                Google yorumları yükleniyor...
+              </p>
+            ) : error ? (
+              <div>
+                <p className="font-serif text-2xl">
+                  Misafirlerimizin deneyimlerini keşfedin.
+                </p>
+                <p className="mt-4 text-sm text-white/60">
+                  Yorumlar şu anda yüklenemiyor.
+                </p>
+                <a
+                  href={googleUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-5 inline-flex items-center gap-2 text-sm text-[#d2ad73]"
+                >
+                  Google Maps üzerinden görüntüle
+                  <ArrowUpRight size={15} />
+                </a>
+              </div>
+            ) : review ? (
+              <div key={review.name || index}>
+                <Stars rating={review.rating ?? 0} />
+
+                <blockquote className="mt-6 whitespace-pre-wrap break-words font-serif text-2xl leading-relaxed text-[#f2ede4] lg:text-3xl">
+                  {review.text?.text
+                    ? `“${review.text.text}”`
+                    : "Bu kullanıcı yalnızca yıldız puanı vermiştir."}
+                </blockquote>
+
+                {translated && (
+                  <p className="mt-3 text-xs text-white/60">
+                    Google tarafından çevrilmiştir.
+                  </p>
+                )}
+
+                <div className="mt-8 flex items-center gap-4 border-t border-white/10 pt-6">
+                  {author?.photoUri ? (
+                    <img
+                      src={author.photoUri}
+                      alt={author.displayName || "Yorum sahibi"}
+                      className="h-12 w-12 rounded-full object-cover"
+                      referrerPolicy="no-referrer"
+                    />
+                  ) : (
+                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/10 font-serif text-xl text-[#b58e52]">
+                      {author?.displayName?.[0] || "G"}
+                    </div>
+                  )}
+
+                  <div>
+                    <a
+                      href={author?.uri || googleUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-sm font-medium hover:underline"
+                    >
+                      {author?.displayName || "Google kullanıcısı"}
+                    </a>
+
+                    <p className="mt-1 text-xs text-white/60">
+                      {review.relativePublishTimeDescription}
+                    </p>
+                  </div>
+                </div>
+
+                <a
+                  href={review.googleMapsUri || googleUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-5 inline-flex items-center gap-2 text-xs text-[#d2ad73] hover:underline"
+                >
+                  Orijinal yorumu görüntüle
+                  <ArrowUpRight size={13} />
+                </a>
+              </div>
+            ) : (
+              <p className="text-white/60">
+                Görüntülenecek Google yorumu bulunamadı.
+              </p>
+            )}
+          </div>
+
+          {reviews.length > 1 && (
+            <div className="flex items-center justify-between gap-4 border-t border-white/10 pt-6">
+
+              <button
+                type="button"
+                aria-label="Önceki yorum"
+                onClick={() => move(-1)}
+                className="rounded-full border border-white/15 p-3 text-[#d2ad73] transition hover:bg-white/10"
+              >
+                <ArrowLeft size={18} />
+              </button>
+
+              <div className="flex items-center gap-3">
+                {reviews.map((item, i) => (
+                  <button
+                    type="button"
+                    key={item.name || i}
+                    onClick={() => setIndex(i)}
+                    aria-label={`${i + 1}. yorum`}
+                    aria-current={index === i ? "true" : undefined}
+                    className={`h-2 rounded-full transition-all ${
+                      index === i
+                        ? "w-7 bg-[#b58e52]"
+                        : "w-2 bg-white/25"
+                    }`}
+                  />
+                ))}
+              </div>
+
+              <button
+                type="button"
+                aria-label="Sonraki yorum"
+                onClick={() => move(1)}
+                className="rounded-full border border-white/15 p-3 text-[#d2ad73] transition hover:bg-white/10"
+              >
+                <ArrowRight size={18} />
+              </button>
+            </div>
+          )}
+
+          {reviews.length > 0 && (
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-xs text-white/60">
+                Google tarafından ilgi düzeyine göre sıralanmıştır.
+              </p>
+
+              {reviews.length > 1 && (
+                <button
+                  type="button"
+                  aria-label={paused ? "Otomatik geçişi başlat" : "Otomatik geçişi durdur"}
+                  onClick={() => setPaused(old => !old)}
+                  className="text-[#d2ad73]"
+                >
+                  {paused ? <Play size={17} /> : <Pause size={17} />}
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+
+        <div className="text-xs leading-6 text-neutral-600 lg:col-span-2">
+          Google, yorumların gerçekliğini tek tek doğrulamaz.
+
+          {" "}
+
+          <a
+            href="https://support.google.com/contributionpolicy/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline"
+          >
+            Google yorum politikası
+          </a>
+
+          {data?.attributions?.map((item, i) => (
+            <span key={i} className="ml-3">
+              {item.providerUri ? (
+                <a href={item.providerUri} target="_blank" rel="noopener noreferrer">
+                  {item.provider}
+                </a>
+              ) : item.provider}
+            </span>
+          ))}
+        </div>
+
+      </div>
+    </section>
+  );
+}
+
+export default GoogleReviews;

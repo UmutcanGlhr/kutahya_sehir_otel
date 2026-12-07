@@ -1,3 +1,5 @@
+import { translateSiteCopy } from "../i18n/siteCopy";
+import { getLocalizedRoomContent } from "../i18n/roomTranslations";
 import {
   useEffect,
   useMemo,
@@ -341,6 +343,7 @@ function SeoManager() {
   const {
     language,
     texts,
+    cmsRooms,
   } = useLanguage();
 
   const [
@@ -496,14 +499,14 @@ function SeoManager() {
       roomSlug
     ) {
       const roomName =
-        room?.name ||
+        cmsRooms[roomSlug]?.name || getLocalizedRoomContent(roomSlug, language)?.name || room?.name ||
         texts.common.room;
 
       content = {
         title:
           `${roomName} | ${texts.common.hotelName}`,
         description:
-          room?.description ||
+          cmsRooms[roomSlug]?.description || getLocalizedRoomContent(roomSlug, language)?.description || room?.description ||
           current.rooms
             .description,
       };
@@ -524,6 +527,15 @@ function SeoManager() {
       content =
         current.kutahya;
     }
+
+    const legalPages: Record<string, [string, string]> = {
+      "/kvkk": ["KVKK Aydınlatma Metni", "Kütahya Şehir Otel tarafından kişisel verilerin hangi amaçlarla ve hangi hukuki sebeplerle işlendiğine ilişkin bilgilendirme."],
+      "/gizlilik": ["Gizlilik Politikası", "Kütahya Şehir Otel gizlilik bilgileri."],
+      "/cerez-politikasi": ["Çerez Politikası", "Kütahya Şehir Otel çerez politikası."],
+      "/rezervasyon-kosullari": ["Rezervasyon, İptal ve İade Koşulları", "Kütahya Şehir Otel internet sitesi üzerinden oluşturulan rezervasyon taleplerine ilişkin temel koşullar."]
+    };
+    const legal = legalPages[pathname];
+    if (legal) content = { title: `${translateSiteCopy(legal[0], language)} | ${texts.common.hotelName}`, description: translateSiteCopy(legal[1], language) };
 
     const canonicalPath =
       pathname === "/"
@@ -885,6 +897,7 @@ function SeoManager() {
     pathname,
     room,
     roomSlug,
+    cmsRooms,
     texts.common.hotelName,
     texts.common.room,
   ]);

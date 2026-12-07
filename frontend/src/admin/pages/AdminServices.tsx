@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useRef,
   useState,
   type FormEvent,
 } from "react";
@@ -21,6 +22,7 @@ import {
   getAdminServices,
   reorderAdminServices,
   updateAdminService,
+  syncAdminServiceTranslations,
   type AdminHotelService,
   type HotelServiceIcon,
   type UpdateAdminServiceData,
@@ -69,6 +71,7 @@ function getServiceIcon(
 }
 
 function AdminServices() {
+  const operationRef = useRef(false);
   const [
     services,
     setServices,
@@ -234,18 +237,18 @@ function AdminServices() {
         serviceId
       ];
 
-    if (!form) {
+    if (!form || operationRef.current) {
       return;
     }
 
     try {
-      setBusyId(
-        serviceId
-      );
+      operationRef.current = true;
+      setBusyId(serviceId);
 
       setError("");
       setSuccess("");
 
+      const previous = services.find(service => service.id === serviceId);
       const result =
         await updateAdminService(
           serviceId,
@@ -263,9 +266,11 @@ function AdminServices() {
           )
       );
 
-      setSuccess(
-        `${result.service.title} güncellendi.`
-      );
+      setSuccess(`${result.service.title} güncellendi.`);
+      if (!previous || previous.title !== form.title || previous.description !== form.description) {
+        try { await syncAdminServiceTranslations(serviceId); setSuccess(`${result.service.title} ve çevirileri güncellendi.`); }
+        catch { setError("Hizmet kaydedildi ancak diğer dil çevirileri güncellenemedi. Çeviri ayarlarını kontrol edin."); }
+      }
     } catch (error) {
       setError(
         error instanceof
@@ -274,9 +279,8 @@ function AdminServices() {
           : "Hizmet kaydedilemedi."
       );
     } finally {
-      setBusyId(
-        null
-      );
+      operationRef.current = false;
+      setBusyId(null);
     }
   }
 
@@ -292,8 +296,9 @@ function AdminServices() {
       | "left"
       | "right"
   ) {
-    const next =
-      [...services];
+    if (operationRef.current) return;
+    const previous = services;
+    const next = [...services];
 
     const target =
       direction ===
@@ -318,9 +323,8 @@ function AdminServices() {
     ];
 
     try {
-      setOrdering(
-        true
-      );
+      operationRef.current = true;
+      setOrdering(true);
 
       setError("");
       setSuccess("");
@@ -356,402 +360,87 @@ function AdminServices() {
           : "Sıralama değiştirilemedi."
       );
 
-      await load();
+      setServices(previous);
     } finally {
-      setOrdering(
-        false
-      );
+      operationRef.current = false;
+      setOrdering(false);
     }
   }
 
-  /*
-  |--------------------------------------------------------------------------
-  | LOADING
-  |--------------------------------------------------------------------------
-  */
-
-  if (
-    loading
-  ) {
-    return (
-      <div className="flex min-h-[500px] items-center justify-center">
-        <div className="text-center">
-          <div className="mx-auto h-10 w-10 animate-spin rounded-full border-2 border-black/10 border-t-[#b4915c]" />
-
-          <p className="mt-5 text-[9px] font-semibold tracking-[0.2em] text-black/35">
-            HİZMETLER
-            YÜKLENİYOR
-          </p>
-        </div>
-      </div>
-    );
-  }
+  const busy = ordering || busyId !== null;
+  const fieldClass = "mt-1.5 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-slate-500 focus:ring-1 focus:ring-slate-500 disabled:bg-slate-100";
+  const actionClass = "inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-700 hover:bg-slate-100 disabled:opacity-40";
 
   return (
-    <div>
-      {/* HEADER */}
-
-      <div className="mb-10">
-        <div className="mb-4 flex items-center gap-3">
-          <span className="h-px w-8 bg-[#a17d4c]" />
-
-          <span className="text-[9px] font-semibold tracking-[0.25em] text-[#9d7b4e]">
-            HİZMET YÖNETİMİ
-          </span>
+    <div className="space-y-4 text-slate-900">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold">Hizmetler</h1>
+          <p className="mt-1 text-sm text-slate-500">Hizmet bilgilerini, görünürlüğü ve yayın sırasını yönetin.</p>
         </div>
-
-        <h1 className="font-display text-[48px] leading-none text-[#222] sm:text-[62px]">
-          Otel
-          <span className="italic text-[#9d7b4e]">
-            {" "}
-            hizmetleri.
-          </span>
-        </h1>
-
-        <p className="mt-5 max-w-[720px] text-sm leading-7 text-[#77736b]">
-          Ana sayfada
-          gösterilen hizmet
-          kartlarının başlık,
-          açıklama, ikon,
-          görünürlük ve
-          sıralamasını buradan
-          yönetebilirsiniz.
-        </p>
+        <span className="text-sm text-slate-500">{services.length} hizmet</span>
       </div>
-
-      {/* ALERTS */}
-
-      {error && (
-        <div className="mb-6 border-l-2 border-red-700 bg-red-50 px-5 py-4 text-xs text-red-800">
-          {error}
+      {error && <div role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</div>}
+      {success && <div role="status" className="flex items-center gap-2 rounded-md border border-green-200 bg-green-50 p-3 text-sm text-green-800"><Check size={16} />{success}</div>}
+      {loading ? <div className="rounded-md border border-slate-200 bg-white p-5 text-sm text-slate-500">Hizmetler yükleniyor...</div> : services.length === 0 ? (
+        <div className="rounded-md border border-slate-200 bg-white p-5 text-sm text-slate-600">
+          {error ? "Hizmetler alınamadı." : "Kayıtlı hizmet bulunamadı."}
+          <button type="button" onClick={() => void load()} className={`${actionClass} ml-3`}>Yenile</button>
         </div>
-      )}
-
-      {success && (
-        <div className="mb-6 flex items-center gap-3 border-l-2 border-green-700 bg-green-50 px-5 py-4 text-xs text-green-800">
-          <Check
-            size={16}
-          />
-
-          {success}
-        </div>
-      )}
-
-      {/* SERVICES */}
-
-      <div className="grid gap-6 xl:grid-cols-2">
-        {services.map(
-          (
-            service,
-            index
-          ) => {
-            const form =
-              forms[
-                service.id
-              ];
-
-            if (!form) {
-              return null;
-            }
-
-            const saving =
-              busyId ===
-              service.id;
-
+      ) : (
+        <div className="space-y-3">
+          {services.map((service, index) => {
+            const form = forms[service.id];
+            if (!form) return null;
+            const saving = busyId === service.id;
+            const dirty = form.title !== service.title || form.description !== service.description || form.icon !== service.icon || form.active !== service.active;
             return (
-              <form
-                key={
-                  service.id
-                }
-                onSubmit={(
-                  event
-                ) =>
-                  saveService(
-                    event,
-                    service.id
-                  )
-                }
-                className="overflow-hidden border border-black/[0.08] bg-white"
-              >
-                {/* CARD HEADER */}
-
-                <div className="flex items-center justify-between border-b border-black/[0.07] bg-[#f6f2eb] p-6">
-                  <div className="flex items-center gap-4">
-                    <div className="flex h-12 w-12 items-center justify-center bg-[#1d1e1b] text-[#c5a36d]">
-                      {getServiceIcon(
-                        form.icon
-                      )}
-                    </div>
-
-                    <div>
-                      <span className="text-[8px] font-semibold tracking-[0.2em] text-[#9d7b4e]">
-                        HİZMET{" "}
-                        {String(
-                          index +
-                            1
-                        ).padStart(
-                          2,
-                          "0"
-                        )}
-                      </span>
-
-                      <h2 className="font-display mt-1 text-2xl text-[#222]">
-                        {
-                          form.title
-                        }
-                      </h2>
-                    </div>
+              <form key={service.id} onSubmit={(event) => void saveService(event, service.id)} className="overflow-hidden rounded-md border border-slate-200 bg-white">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-4 py-3">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="text-sm tabular-nums text-slate-500">{index + 1}.</span>
+                    <span className="shrink-0 text-slate-600">{getServiceIcon(form.icon, 19)}</span>
+                    <h2 className="break-words text-sm font-semibold">{form.title || "İsimsiz hizmet"}</h2>
                   </div>
-
-                  <div
-                    className={`flex items-center gap-2 px-3 py-2 text-[7px] font-semibold tracking-[0.13em] ${
-                      form.active
-                        ? "bg-green-50 text-green-700"
-                        : "bg-black/5 text-black/40"
-                    }`}
-                  >
-                    {form.active ? (
-                      <Eye
-                        size={
-                          12
-                        }
-                      />
-                    ) : (
-                      <EyeOff
-                        size={
-                          12
-                        }
-                      />
-                    )}
-
-                    {form.active
-                      ? "AKTİF"
-                      : "PASİF"}
+                  <div className="flex flex-wrap items-center gap-2">
+                    {dirty && <span className="text-xs text-amber-700">Kaydedilmedi</span>}
+                    <span className={`inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-medium ${service.active ? "bg-green-50 text-green-700" : "bg-slate-200 text-slate-700"}`}>
+                      {service.active ? <Eye size={13} /> : <EyeOff size={13} />}{service.active ? "Yayında" : "Pasif"}
+                    </span>
+                    <button type="button" title="Öne taşı" aria-label="Öne taşı" disabled={busy || index === 0} onClick={() => void move(index, "left")} className={actionClass}><ArrowLeft size={15} /></button>
+                    <button type="button" title="Arkaya taşı" aria-label="Arkaya taşı" disabled={busy || index === services.length - 1} onClick={() => void move(index, "right")} className={actionClass}><ArrowRight size={15} /></button>
                   </div>
                 </div>
-
-                <div className="p-6">
-                  {/* TITLE */}
-
-                  <label className="block">
-                    <span className="text-[8px] font-semibold tracking-[0.18em] text-[#77736b]">
-                      BAŞLIK
-                    </span>
-
-                    <input
-                      type="text"
-                      value={
-                        form.title
-                      }
-                      maxLength={
-                        120
-                      }
-                      onChange={(
-                        event
-                      ) =>
-                        updateField(
-                          service.id,
-                          "title",
-                          event
-                            .target
-                            .value
-                        )
-                      }
-                      className="mt-2 h-12 w-full border border-black/10 bg-[#faf8f4] px-4 text-sm outline-none transition focus:border-[#b4915c]"
-                    />
-                  </label>
-
-                  {/* DESCRIPTION */}
-
-                  <label className="mt-5 block">
-                    <span className="text-[8px] font-semibold tracking-[0.18em] text-[#77736b]">
-                      AÇIKLAMA
-                    </span>
-
-                    <textarea
-                      value={
-                        form.description
-                      }
-                      maxLength={
-                        1000
-                      }
-                      rows={
-                        4
-                      }
-                      onChange={(
-                        event
-                      ) =>
-                        updateField(
-                          service.id,
-                          "description",
-                          event
-                            .target
-                            .value
-                        )
-                      }
-                      className="mt-2 w-full resize-none border border-black/10 bg-[#faf8f4] p-4 text-sm leading-6 outline-none transition focus:border-[#b4915c]"
-                    />
-                  </label>
-
-                  {/* ICON */}
-
-                  <label className="mt-5 block">
-                    <span className="text-[8px] font-semibold tracking-[0.18em] text-[#77736b]">
-                      İKON
-                    </span>
-
-                    <select
-                      value={
-                        form.icon
-                      }
-                      onChange={(
-                        event
-                      ) =>
-                        updateField(
-                          service.id,
-                          "icon",
-                          event
-                            .target
-                            .value as HotelServiceIcon
-                        )
-                      }
-                      className="mt-2 h-12 w-full border border-black/10 bg-[#faf8f4] px-4 text-sm outline-none focus:border-[#b4915c]"
-                    >
-                      <option value="wifi">
-                        Wi-Fi
-                      </option>
-
-                      <option value="coffee">
-                        Kahvaltı /
-                        Kahve
-                      </option>
-
-                      <option value="clock">
-                        Saat /
-                        Resepsiyon
-                      </option>
-
-                      <option value="car">
-                        Araç /
-                        Otopark
-                      </option>
-                    </select>
-                  </label>
-
-                  {/* ACTIVE */}
-
-                  <div className="mt-5 flex items-center justify-between border border-black/[0.07] bg-[#faf8f4] p-4">
-                    <div>
-                      <div className="text-xs font-semibold text-[#333]">
-                        Sitede Göster
-                      </div>
-
-                      <p className="mt-1 text-[10px] text-[#888078]">
-                        Pasif hizmetler
-                        ziyaretçilere
-                        gösterilmez.
-                      </p>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() =>
-                        updateField(
-                          service.id,
-                          "active",
-                          !form.active
-                        )
-                      }
-                      className={`relative h-7 w-12 rounded-full transition ${
-                        form.active
-                          ? "bg-[#b4915c]"
-                          : "bg-black/15"
-                      }`}
-                    >
-                      <span
-                        className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition ${
-                          form.active
-                            ? "left-6"
-                            : "left-1"
-                        }`}
-                      />
-                    </button>
+                <fieldset disabled={busy} className="grid min-w-0 gap-4 p-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
+                  <div className="space-y-3">
+                    <label className="block text-sm font-medium text-slate-700">Başlık
+                      <input type="text" maxLength={120} value={form.title} onChange={(event) => updateField(service.id, "title", event.target.value)} className={fieldClass} />
+                    </label>
+                    <label className="block text-sm font-medium text-slate-700">İkon
+                      <select value={form.icon} onChange={(event) => updateField(service.id, "icon", event.target.value as HotelServiceIcon)} className={fieldClass}>
+                        <option value="wifi">Wi-Fi</option>
+                        <option value="coffee">Kahvaltı / Kahve</option>
+                        <option value="clock">Saat / Resepsiyon</option>
+                        <option value="car">Araç / Otopark</option>
+                      </select>
+                    </label>
+                    <label className="flex items-center gap-2 text-sm text-slate-700">
+                      <input type="checkbox" checked={form.active} onChange={(event) => updateField(service.id, "active", event.target.checked)} className="h-4 w-4 accent-slate-900" /> Sitede göster
+                    </label>
                   </div>
-
-                  {/* ACTIONS */}
-
-                  <div className="mt-6 grid grid-cols-[48px_48px_1fr] gap-2">
-                    <button
-                      type="button"
-                      disabled={
-                        ordering ||
-                        index ===
-                          0
-                      }
-                      onClick={() =>
-                        move(
-                          index,
-                          "left"
-                        )
-                      }
-                      title="Öne taşı"
-                      className="flex h-12 items-center justify-center border border-black/10 transition hover:bg-[#1d1e1b] hover:text-white disabled:opacity-20"
-                    >
-                      <ArrowLeft
-                        size={
-                          15
-                        }
-                      />
-                    </button>
-
-                    <button
-                      type="button"
-                      disabled={
-                        ordering ||
-                        index ===
-                          services.length -
-                            1
-                      }
-                      onClick={() =>
-                        move(
-                          index,
-                          "right"
-                        )
-                      }
-                      title="Arkaya taşı"
-                      className="flex h-12 items-center justify-center border border-black/10 transition hover:bg-[#1d1e1b] hover:text-white disabled:opacity-20"
-                    >
-                      <ArrowRight
-                        size={
-                          15
-                        }
-                      />
-                    </button>
-
-                    <button
-                      type="submit"
-                      disabled={
-                        saving
-                      }
-                      className="flex h-12 items-center justify-center gap-3 bg-[#1d1e1b] px-6 text-[8px] font-semibold tracking-[0.16em] text-white transition hover:bg-[#b4915c] disabled:opacity-50"
-                    >
-                      <Save
-                        size={
-                          14
-                        }
-                      />
-
-                      {saving
-                        ? "KAYDEDİLİYOR..."
-                        : "DEĞİŞİKLİKLERİ KAYDET"}
-                    </button>
-                  </div>
+                  <label className="block text-sm font-medium text-slate-700">Açıklama
+                    <textarea maxLength={1000} rows={4} value={form.description} onChange={(event) => updateField(service.id, "description", event.target.value)} className={`${fieldClass} resize-y leading-6`} />
+                    <span className="mt-1 block text-right text-xs text-slate-500">{form.description.length}/1000</span>
+                  </label>
+                </fieldset>
+                <div className="flex items-center justify-end border-t border-slate-200 px-4 py-3">
+                  <button type="submit" disabled={busy || !dirty} className="flex items-center gap-2 rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"><Save size={15} />{saving ? "Kaydediliyor..." : "Kaydet"}</button>
                 </div>
               </form>
             );
-          }
-        )}
-      </div>
+          })}
+        </div>
+      )}
     </div>
   );
 }

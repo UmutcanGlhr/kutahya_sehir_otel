@@ -5,11 +5,6 @@ import {
 } from "react";
 
 import {
-  Check,
-  Clock,
-  Mail,
-  MapPin,
-  Phone,
   Save,
 } from "lucide-react";
 
@@ -187,535 +182,66 @@ function AdminHotelSettings() {
     }
   }
 
-  if (loading) {
-    return (
-      <div className="flex min-h-[450px] items-center justify-center">
-        <div className="text-center">
-          <div className="mx-auto h-10 w-10 animate-spin rounded-full border-2 border-black/10 border-t-[#b4915c]" />
-
-          <p className="mt-5 text-[9px] font-semibold tracking-[0.2em] text-black/35">
-            OTEL BİLGİLERİ
-            YÜKLENİYOR
-          </p>
-        </div>
-      </div>
-    );
-  }
+  const inputClass = "mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-slate-500 focus:ring-1 focus:ring-slate-500";
+  const fields: { title: string; items: { key: keyof UpdateHotelInfoData; label: string; type?: string; placeholder?: string; full?: boolean; required?: boolean }[] }[] = [
+    {title:"Temel bilgiler",items:[
+      {key:"hotelName",label:"Otel adı",full:true,required:true},
+      {key:"address",label:"Adres",full:true},
+      {key:"city",label:"Şehir"},{key:"country",label:"Ülke"},
+      {key:"mapsUrl",label:"Google Maps bağlantısı",placeholder:"https://...",full:true}
+    ]},
+    {title:"İletişim",items:[
+      {key:"phone",label:"Telefon",type:"tel",placeholder:"0274 ..."},
+      {key:"email",label:"E-posta",type:"email",placeholder:"info@..."},
+      {key:"whatsapp",label:"WhatsApp",placeholder:"905..."},
+      {key:"instagram",label:"Instagram",placeholder:"https://instagram.com/..."}
+    ]},
+    {title:"Hizmet saatleri",items:[
+      {key:"breakfastStart",label:"Kahvaltı başlangıç",type:"time"},
+      {key:"breakfastEnd",label:"Kahvaltı bitiş",type:"time"},
+      {key:"receptionText",label:"Resepsiyon",placeholder:"7 Gün / 24 Saat",full:true}
+    ]}
+  ];
 
   return (
-    <div>
-      {/* HEADER */}
-      <div className="mb-10 flex flex-col justify-between gap-6 xl:flex-row xl:items-end">
-        <div>
-          <div className="mb-4 flex items-center gap-3">
-            <span className="h-px w-8 bg-[#a17d4c]" />
-
-            <span className="text-[9px] font-semibold tracking-[0.25em] text-[#9d7b4e]">
-              OTEL AYARLARI
-            </span>
+    <div className="space-y-4 text-slate-900">
+      <header className="flex flex-wrap items-center justify-between gap-2">
+        <div><h1 className="text-2xl font-semibold">Otel Bilgileri</h1><p className="mt-1 text-sm text-slate-500">Web sitesinde gösterilen otel bilgilerini düzenleyin.</p></div>
+        {hotel?.updated_at && <p className="text-xs text-slate-500">Son güncelleme: {new Date(hotel.updated_at).toLocaleString("tr-TR")}</p>}
+      </header>
+      {error && <div role="alert" className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
+      {success && <div role="status" className="rounded-md border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">{success}</div>}
+      {loading ? <div className="rounded-md border border-slate-200 bg-white p-4 text-sm text-slate-500">Otel bilgileri yükleniyor...</div> : !hotel ? <div className="rounded-md border border-red-200 bg-white p-4 text-sm text-red-700">Otel bilgileri alınamadı. <button type="button" onClick={() => void refreshHotel()} className="ml-2 underline">Tekrar dene</button></div> : (
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-slate-200 bg-white p-3 sm:px-5">
+            <p className="text-sm text-slate-600">Değişiklikler kaydedildiğinde web sitesine yansır.</p>
+            <button type="submit" disabled={saving} className="inline-flex items-center gap-2 rounded-md bg-slate-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"><Save size={16}/>{saving ? "Kaydediliyor..." : "Değişiklikleri kaydet"}</button>
           </div>
-
-          <h1 className="font-display text-[48px] leading-none text-[#222] sm:text-[62px]">
-            Otel
-            <span className="italic text-[#9d7b4e]">
-              {" "}
-              bilgileri.
-            </span>
-          </h1>
-
-          <p className="mt-5 max-w-[700px] text-sm leading-7 text-[#77736b]">
-            Burada yaptığınız
-            değişiklikler
-            doğrudan otel
-            sitesine
-            yansıtılır.
-          </p>
-        </div>
-
-        {hotel?.updated_at && (
-          <div className="border-l border-black/10 pl-5">
-            <p className="text-[8px] font-semibold tracking-[0.2em] text-black/30">
-              SON GÜNCELLEME
-            </p>
-
-            <p className="mt-2 text-xs text-[#555]">
-              {new Date(
-                hotel.updated_at
-              ).toLocaleString(
-                "tr-TR"
-              )}
-            </p>
-          </div>
-        )}
-      </div>
-
-      <form
-        onSubmit={
-          handleSubmit
-        }
-      >
-        <div className="grid gap-6 xl:grid-cols-[1fr_0.65fr]">
-
-          {/* LEFT */}
-          <div className="space-y-6">
-
-            {/* BASIC */}
-            <section className="border border-black/[0.07] bg-white p-7 sm:p-9">
-              <SectionTitle
-                icon={
-                  <MapPin
-                    size={20}
-                  />
-                }
-                title="Temel Bilgiler"
-                description="Otel adı ve konum bilgileri"
-              />
-
-              <div className="mt-8 grid gap-6 md:grid-cols-2">
-                <Field
-                  label="OTEL ADI"
-                  value={
-                    form.hotelName
-                  }
-                  onChange={(
-                    value
-                  ) =>
-                    updateField(
-                      "hotelName",
-                      value
-                    )
-                  }
-                  required
-                  full
-                />
-
-                <Field
-                  label="ADRES"
-                  value={
-                    form.address
-                  }
-                  onChange={(
-                    value
-                  ) =>
-                    updateField(
-                      "address",
-                      value
-                    )
-                  }
-                  full
-                />
-
-                <Field
-                  label="ŞEHİR"
-                  value={
-                    form.city
-                  }
-                  onChange={(
-                    value
-                  ) =>
-                    updateField(
-                      "city",
-                      value
-                    )
-                  }
-                />
-
-                <Field
-                  label="ÜLKE"
-                  value={
-                    form.country
-                  }
-                  onChange={(
-                    value
-                  ) =>
-                    updateField(
-                      "country",
-                      value
-                    )
-                  }
-                />
-
-                <Field
-                  label="GOOGLE MAPS LINKİ"
-                  value={
-                    form.mapsUrl
-                  }
-                  onChange={(
-                    value
-                  ) =>
-                    updateField(
-                      "mapsUrl",
-                      value
-                    )
-                  }
-                  placeholder="https://..."
-                  full
-                />
-              </div>
-            </section>
-
-            {/* CONTACT */}
-            <section className="border border-black/[0.07] bg-white p-7 sm:p-9">
-              <SectionTitle
-                icon={
-                  <Phone
-                    size={20}
-                  />
-                }
-                title="İletişim"
-                description="Misafirlerin size ulaşacağı bilgiler"
-              />
-
-              <div className="mt-8 grid gap-6 md:grid-cols-2">
-                <Field
-                  label="TELEFON"
-                  value={
-                    form.phone
-                  }
-                  onChange={(
-                    value
-                  ) =>
-                    updateField(
-                      "phone",
-                      value
-                    )
-                  }
-                  placeholder="0274 ..."
-                />
-
-                <Field
-                  label="E-POSTA"
-                  value={
-                    form.email
-                  }
-                  onChange={(
-                    value
-                  ) =>
-                    updateField(
-                      "email",
-                      value
-                    )
-                  }
-                  type="email"
-                  placeholder="info@..."
-                />
-
-                <Field
-                  label="WHATSAPP"
-                  value={
-                    form.whatsapp
-                  }
-                  onChange={(
-                    value
-                  ) =>
-                    updateField(
-                      "whatsapp",
-                      value
-                    )
-                  }
-                  placeholder="905..."
-                />
-
-                <Field
-                  label="INSTAGRAM"
-                  value={
-                    form.instagram
-                  }
-                  onChange={(
-                    value
-                  ) =>
-                    updateField(
-                      "instagram",
-                      value
-                    )
-                  }
-                  placeholder="https://instagram.com/..."
-                />
-              </div>
-            </section>
-
-            {/* SERVICE */}
-            <section className="border border-black/[0.07] bg-white p-7 sm:p-9">
-              <SectionTitle
-                icon={
-                  <Clock
-                    size={20}
-                  />
-                }
-                title="Hizmet Saatleri"
-                description="Kahvaltı ve resepsiyon bilgileri"
-              />
-
-              <div className="mt-8 grid gap-6 md:grid-cols-2">
-                <Field
-                  label="KAHVALTI BAŞLANGIÇ"
-                  value={
-                    form.breakfastStart
-                  }
-                  onChange={(
-                    value
-                  ) =>
-                    updateField(
-                      "breakfastStart",
-                      value
-                    )
-                  }
-                  type="time"
-                />
-
-                <Field
-                  label="KAHVALTI BİTİŞ"
-                  value={
-                    form.breakfastEnd
-                  }
-                  onChange={(
-                    value
-                  ) =>
-                    updateField(
-                      "breakfastEnd",
-                      value
-                    )
-                  }
-                  type="time"
-                />
-
-                <Field
-                  label="RESEPSİYON"
-                  value={
-                    form.receptionText
-                  }
-                  onChange={(
-                    value
-                  ) =>
-                    updateField(
-                      "receptionText",
-                      value
-                    )
-                  }
-                  placeholder="7 Gün / 24 Saat"
-                  full
-                />
-              </div>
-            </section>
-          </div>
-
-          {/* RIGHT */}
-          <div className="space-y-6">
-
-            {/* SAVE CARD */}
-            <section className="sticky top-[105px] bg-[#1b1c19] p-7 text-white sm:p-9">
-              <Save
-                size={27}
-                strokeWidth={
-                  1.3
-                }
-                className="text-[#c5a36d]"
-              />
-
-              <span className="mt-8 block text-[8px] font-semibold tracking-[0.23em] text-[#c5a36d]">
-                DEĞİŞİKLİKLER
-              </span>
-
-              <h2 className="font-display mt-4 text-[38px] leading-none">
-                Bilgileri
-                <br />
-
-                <span className="italic text-[#d8bd92]">
-                  güncelleyin.
-                </span>
-              </h2>
-
-              <p className="mt-6 text-xs leading-6 text-white/40">
-                Kaydet butonuna
-                bastığınızda
-                bilgiler
-                PostgreSQL
-                veritabanında
-                güncellenir ve
-                sitede kullanılmaya
-                başlanır.
-              </p>
-
-              {error && (
-                <div className="mt-7 border-l-2 border-red-500 bg-red-500/10 px-4 py-3">
-                  <p className="text-xs leading-6 text-red-200">
-                    {error}
-                  </p>
+          <fieldset disabled={saving} className="grid items-start gap-4 xl:grid-cols-2 disabled:opacity-70">
+            {fields.map(group => (
+              <section key={group.title} className="min-w-0 rounded-md border border-slate-200 bg-white">
+                <h2 className="border-b border-slate-200 px-4 py-3 text-base font-semibold sm:px-5">{group.title}</h2>
+                <div className="grid gap-4 p-4 sm:grid-cols-2 sm:p-5">
+                  {group.items.map(field => (
+                    <label key={field.key} className={`min-w-0 text-sm font-medium ${field.full ? "sm:col-span-2" : ""}`}>
+                      {field.label}
+                      <input type={field.type || "text"} value={form[field.key]} onChange={e => updateField(field.key,e.target.value)} required={field.required} placeholder={field.placeholder} className={inputClass}/>
+                    </label>
+                  ))}
                 </div>
-              )}
-
-              {success && (
-                <div className="mt-7 flex gap-3 border-l-2 border-green-500 bg-green-500/10 px-4 py-3">
-                  <Check
-                    size={16}
-                    className="mt-1 shrink-0 text-green-400"
-                  />
-
-                  <p className="text-xs leading-6 text-green-200">
-                    {success}
-                  </p>
-                </div>
-              )}
-
-              <button
-                type="submit"
-                disabled={
-                  saving
-                }
-                className="mt-8 flex h-16 w-full items-center justify-between bg-[#b4915c] px-6 text-[10px] font-semibold tracking-[0.18em] text-white transition hover:bg-[#c5a36d] disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                <span>
-                  {saving
-                    ? "KAYDEDİLİYOR..."
-                    : "DEĞİŞİKLİKLERİ KAYDET"}
-                </span>
-
-                <Save
-                  size={17}
-                />
-              </button>
+              </section>
+            ))}
+            <section className="min-w-0 rounded-md border border-slate-200 bg-white">
+              <h2 className="border-b border-slate-200 px-4 py-3 text-base font-semibold sm:px-5">Önizleme</h2>
+              <dl className="divide-y divide-slate-100 px-4 text-sm sm:px-5">
+                {[["Otel adı",form.hotelName],["Telefon",form.phone],["E-posta",form.email],["Adres",form.address],["Konum",[form.city,form.country].filter(Boolean).join(" / ")]].map(([label,value]) => (
+                  <div key={label} className="grid grid-cols-[100px_minmax(0,1fr)] gap-3 py-3"><dt className="text-slate-500">{label}</dt><dd className="break-words font-medium">{value || "—"}</dd></div>
+                ))}
+              </dl>
             </section>
-
-            {/* CURRENT INFO */}
-            <section className="border border-black/[0.07] bg-[#e9e2d6] p-7">
-              <Mail
-                size={20}
-                className="text-[#9d7b4e]"
-              />
-
-              <p className="mt-5 text-[8px] font-semibold tracking-[0.2em] text-[#9d7b4e]">
-                CANLI ÖNİZLEME
-              </p>
-
-              <div className="font-display mt-4 text-[28px] leading-8 text-[#222]">
-                {form.hotelName ||
-                  "Kütahya Şehir Otel"}
-              </div>
-
-              <div className="mt-6 space-y-2 text-xs leading-6 text-[#77736b]">
-                <p>
-                  {form.phone ||
-                    "Telefon belirtilmedi"}
-                </p>
-
-                <p>
-                  {form.email ||
-                    "E-posta belirtilmedi"}
-                </p>
-
-                <p>
-                  {form.address ||
-                    "Adres belirtilmedi"}
-                </p>
-
-                <p>
-                  {form.city}
-                  {form.city &&
-                  form.country
-                    ? " / "
-                    : ""}
-                  {form.country}
-                </p>
-              </div>
-            </section>
-          </div>
-        </div>
-      </form>
-    </div>
-  );
-}
-
-/*
-|--------------------------------------------------------------------------
-| SECTION TITLE
-|--------------------------------------------------------------------------
-*/
-
-function SectionTitle({
-  icon,
-  title,
-  description,
-}: {
-  icon:
-    React.ReactNode;
-  title: string;
-  description: string;
-}) {
-  return (
-    <div className="flex items-start gap-4">
-      <div className="flex h-11 w-11 shrink-0 items-center justify-center bg-[#eee6d9] text-[#9d7b4e]">
-        {icon}
-      </div>
-
-      <div>
-        <h2 className="font-display text-[28px] leading-none text-[#222]">
-          {title}
-        </h2>
-
-        <p className="mt-2 text-xs text-[#888278]">
-          {description}
-        </p>
-      </div>
-    </div>
-  );
-}
-
-/*
-|--------------------------------------------------------------------------
-| FIELD
-|--------------------------------------------------------------------------
-*/
-
-type FieldProps = {
-  label: string;
-  value: string;
-
-  onChange:
-    (
-      value: string
-    ) => void;
-
-  type?: string;
-  placeholder?: string;
-  required?: boolean;
-  full?: boolean;
-};
-
-function Field({
-  label,
-  value,
-  onChange,
-  type = "text",
-  placeholder,
-  required,
-  full,
-}: FieldProps) {
-  return (
-    <div
-      className={
-        full
-          ? "md:col-span-2"
-          : ""
-      }
-    >
-      <label className="text-[8px] font-semibold tracking-[0.18em] text-[#81796e]">
-        {label}
-      </label>
-
-      <input
-        type={type}
-        value={value}
-        required={required}
-        placeholder={
-          placeholder
-        }
-        onChange={(event) =>
-          onChange(
-            event.target.value
-          )
-        }
-        className="mt-3 h-13 w-full border-0 border-b border-black/15 bg-transparent px-0 text-[14px] text-[#222] outline-none transition placeholder:text-black/20 focus:border-[#a17d4c]"
-      />
+          </fieldset>
+        </form>
+      )}
     </div>
   );
 }

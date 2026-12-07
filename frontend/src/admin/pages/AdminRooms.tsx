@@ -9,9 +9,6 @@ import {
 import {
   ArrowLeft,
   ArrowRight,
-  BedDouble,
-  Camera,
-  Check,
   Save,
   Star,
   Trash2,
@@ -25,6 +22,7 @@ import {
   reorderAdminRoomImages,
   setAdminRoomCover,
   updateAdminRoom,
+  syncAdminRoomTranslations,
   uploadAdminRoomImages,
   type AdminRoom,
   type AdminRoomImage,
@@ -269,7 +267,7 @@ function AdminRooms() {
     if (
       !selectedRoom ||
       !form ||
-      saving
+      saving || imageBusy
     ) {
       return;
     }
@@ -286,6 +284,7 @@ function AdminRooms() {
           form
         );
 
+      const textChanged = form.name !== selectedRoom.name || form.description !== (selectedRoom.description || "") || form.bed !== (selectedRoom.bed || "");
       const updatedRoom = {
         ...result.room,
 
@@ -296,9 +295,11 @@ function AdminRooms() {
           [],
       };
 
-      setSuccess(
-        result.message
-      );
+      setSuccess(result.message);
+      if (textChanged) {
+        try { await syncAdminRoomTranslations(selectedRoom.id); setSuccess(`${result.message} Çeviriler güncellendi.`); }
+        catch { setError("Oda kaydedildi ancak diğer dil çevirileri güncellenemedi. Çeviri ayarlarını kontrol edin."); }
+      }
 
       setRooms(
         (current) =>
@@ -371,7 +372,7 @@ function AdminRooms() {
       ChangeEvent<HTMLInputElement>
   ) {
     if (
-      !selectedRoom
+      !selectedRoom || saving || imageBusy
     ) {
       return;
     }
@@ -436,7 +437,7 @@ function AdminRooms() {
   ) {
     if (
       !selectedRoom ||
-      imageBusy
+      imageBusy || saving
     ) {
       return;
     }
@@ -480,7 +481,7 @@ function AdminRooms() {
   ) {
     if (
       !selectedRoom ||
-      imageBusy
+      imageBusy || saving
     ) {
       return;
     }
@@ -536,7 +537,7 @@ function AdminRooms() {
   ) {
     if (
       !selectedRoom ||
-      imageBusy
+      imageBusy || saving
     ) {
       return;
     }
@@ -600,729 +601,82 @@ function AdminRooms() {
     }
   }
 
-  /*
-  |--------------------------------------------------------------------------
-  | LOADING
-  |--------------------------------------------------------------------------
-  */
-
-  if (loading) {
-    return (
-      <div className="flex min-h-[500px] items-center justify-center">
-        <div className="text-center">
-          <div className="mx-auto h-10 w-10 animate-spin rounded-full border-2 border-black/10 border-t-[#b4915c]" />
-
-          <p className="mt-5 text-[9px] font-semibold tracking-[0.2em] text-black/35">
-            ODALAR YÜKLENİYOR
-          </p>
-        </div>
-      </div>
-    );
-  }
+  const busy = saving || imageBusy;
+  const buttonClass = "inline-flex items-center justify-center gap-2 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50";
+  const primaryClass = "inline-flex items-center justify-center gap-2 rounded-md bg-slate-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50";
+  const inputClass = "mt-1 block w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-slate-500 focus:ring-1 focus:ring-slate-500";
+  const images = selectedRoom?.images || [];
 
   return (
-    <div>
-      {/* HEADER */}
-
-      <div className="mb-10">
-        <div className="mb-4 flex items-center gap-3">
-          <span className="h-px w-8 bg-[#a17d4c]" />
-
-          <span className="text-[9px] font-semibold tracking-[0.25em] text-[#9d7b4e]">
-            ODA YÖNETİMİ
-          </span>
-        </div>
-
-        <h1 className="font-display text-[48px] leading-none text-[#222] sm:text-[62px]">
-          Odaları
-
-          <span className="italic text-[#9d7b4e]">
-            {" "}
-            yönetin.
-          </span>
-        </h1>
-
-        <p className="mt-5 max-w-[720px] text-sm leading-7 text-[#77736b]">
-          Oda bilgilerini,
-          fiyatları ve
-          fotoğraf galerilerini
-          tek ekrandan
-          yönetebilirsiniz.
-        </p>
-      </div>
-
-      <div className="grid gap-6 xl:grid-cols-[330px_1fr]">
-        {/* ROOM LIST */}
-
-        <aside className="border border-black/[0.07] bg-white">
-          <div className="border-b border-black/[0.07] px-6 py-5">
-            <p className="text-[8px] font-semibold tracking-[0.22em] text-[#9d7b4e]">
-              OTEL ODALARI
-            </p>
-
-            <p className="mt-2 text-xs text-black/35">
-              {rooms.length} oda
-            </p>
-          </div>
-
-          <div>
-            {rooms.map(
-              (room) => {
-                const active =
-                  selectedRoom
-                    ?.id ===
-                  room.id;
-
-                const cover =
-                  room.images?.find(
-                    (image) =>
-                      image.is_cover
-                  ) ||
-                  room.images?.[0];
-
-                return (
-                  <button
-                    key={
-                      room.id
-                    }
-                    type="button"
-                    onClick={() =>
-                      selectRoom(
-                        room
-                      )
-                    }
-                    className={`w-full border-b border-black/[0.06] text-left transition ${
-                      active
-                        ? "bg-[#1b1c19] text-white"
-                        : "bg-white text-[#222] hover:bg-[#f4f0e8]"
-                    }`}
-                  >
-                    {cover && (
-                      <div className="h-32 overflow-hidden">
-                        <img
-                          src={getMediaUrl(
-                            cover.image_url
-                          )}
-                          alt={
-                            room.name
-                          }
-                          className="h-full w-full object-cover"
-                        />
-                      </div>
-                    )}
-
-                    <div className="px-6 py-5">
-                      <div className="flex items-start justify-between gap-4">
-                        <div>
-                          <p className="font-display text-[23px] leading-none">
-                            {
-                              room.name
-                            }
-                          </p>
-
-                          <p
-                            className={`mt-2 text-[9px] tracking-[0.12em] ${
-                              active
-                                ? "text-white/35"
-                                : "text-black/30"
-                            }`}
-                          >
-                            {
-                              room.slug
-                            }
-                          </p>
-                        </div>
-
-                        <span
-                          className={`mt-1 h-2 w-2 shrink-0 rounded-full ${
-                            room.active
-                              ? "bg-green-500"
-                              : "bg-red-500"
-                          }`}
-                        />
-                      </div>
-
-                      <div
-                        className={`mt-5 flex items-center justify-between text-[10px] ${
-                          active
-                            ? "text-white/45"
-                            : "text-black/40"
-                        }`}
-                      >
-                        <span>
-                          {Number(
-                            room.base_price
-                          ).toLocaleString(
-                            "tr-TR"
-                          )}{" "}
-                          ₺
-                        </span>
-
-                        <span>
-                          {
-                            room.images
-                              ?.length ||
-                            0
-                          }{" "}
-                          fotoğraf
-                        </span>
-                      </div>
-                    </div>
-                  </button>
-                );
-              }
-            )}
-          </div>
-        </aside>
-
-        {/* RIGHT */}
-
-        {selectedRoom &&
-        form ? (
-          <form
-            onSubmit={
-              handleSubmit
-            }
-            className="space-y-6"
-          >
-            {/* TOP */}
-
-            <section className="bg-[#1b1c19] p-7 text-white sm:p-9">
-              <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-start">
-                <div>
-                  <p className="text-[8px] font-semibold tracking-[0.23em] text-[#c5a36d]">
-                    SEÇİLİ ODA
-                  </p>
-
-                  <h2 className="font-display mt-3 text-[42px] leading-none">
-                    {
-                      form.name
-                    }
-                  </h2>
-
-                  <p className="mt-3 text-[10px] tracking-[0.15em] text-white/30">
-                    {
-                      selectedRoom.slug
-                    }
-                  </p>
+    <div className="space-y-4 text-slate-900">
+      <header>
+        <h1 className="text-2xl font-semibold">Odalar</h1>
+        <p className="mt-1 text-sm text-slate-500">Oda tiplerini, fiyatları ve fotoğrafları yönetin.</p>
+      </header>
+      {error && <div role="alert" className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
+      {success && <div role="status" className="rounded-md border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">{success}</div>}
+      {loading ? <div className="rounded-md border border-slate-200 bg-white p-4 text-sm text-slate-500">Odalar yükleniyor...</div> : (
+        <div className="grid items-start gap-4 xl:grid-cols-[260px_minmax(0,1fr)]">
+          <aside className="min-w-0 overflow-hidden rounded-md border border-slate-200 bg-white">
+            <div className="border-b border-slate-200 px-4 py-3 text-sm font-semibold">Oda tipleri ({rooms.length})</div>
+            {rooms.length === 0 && <p className="p-4 text-sm text-slate-500">Kayıtlı oda bulunamadı.</p>}
+            {rooms.map(room => (
+              <button key={room.id} type="button" disabled={busy} onClick={() => selectRoom(room)} aria-pressed={selectedRoom?.id === room.id} className={`w-full border-b border-slate-100 px-4 py-3 text-left last:border-b-0 disabled:opacity-60 ${selectedRoom?.id === room.id ? "bg-slate-100 ring-inset ring-1 ring-slate-300" : "hover:bg-slate-50"}`}>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-sm font-semibold">{room.name}</span>
+                  <span className={`rounded px-2 py-0.5 text-xs ${room.active ? "bg-green-50 text-green-700" : "bg-slate-100 text-slate-500"}`}>{room.active ? "Aktif" : "Pasif"}</span>
                 </div>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    updateField(
-                      "active",
-                      !form.active
-                    )
-                  }
-                  className={`flex h-11 items-center gap-3 px-5 text-[9px] font-semibold tracking-[0.15em] ${
-                    form.active
-                      ? "bg-green-600"
-                      : "bg-red-700"
-                  }`}
-                >
-                  <span className="h-2 w-2 rounded-full bg-white" />
-
-                  {form.active
-                    ? "SİTEDE AKTİF"
-                    : "SİTEDE PASİF"}
-                </button>
-              </div>
-            </section>
-
-            {/* ROOM INFO */}
-
-            <section className="border border-black/[0.07] bg-white p-7 sm:p-9">
-              <div className="flex items-center gap-4">
-                <div className="flex h-11 w-11 items-center justify-center bg-[#eee6d9] text-[#9d7b4e]">
-                  <BedDouble
-                    size={20}
-                  />
+                <div className="mt-1 flex justify-between gap-2 text-xs text-slate-500">
+                  <span>{Number(room.base_price).toLocaleString("tr-TR")} ₺</span><span>{room.images?.length || 0} fotoğraf</span>
                 </div>
-
-                <div>
-                  <h3 className="font-display text-[28px] leading-none text-[#222]">
-                    Oda Bilgileri
-                  </h3>
-
-                  <p className="mt-2 text-xs text-[#888278]">
-                    Oda bilgilerini
-                    düzenleyin.
-                  </p>
+              </button>
+            ))}
+          </aside>
+          {selectedRoom && form ? (
+            <div className="min-w-0 space-y-4">
+              <form onSubmit={handleSubmit} className="rounded-md border border-slate-200 bg-white">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-3 sm:px-5">
+                  <div><h2 className="text-base font-semibold">{selectedRoom.name}</h2><p className="text-xs text-slate-500">{selectedRoom.slug}</p></div>
+                  <button type="submit" disabled={busy} className={primaryClass}><Save size={16}/>{saving ? "Kaydediliyor..." : "Odayı kaydet"}</button>
                 </div>
-              </div>
-
-              <div className="mt-9 grid gap-7 md:grid-cols-2">
-                <TextField
-                  label="ODA ADI"
-                  value={
-                    form.name
-                  }
-                  onChange={(
-                    value
-                  ) =>
-                    updateField(
-                      "name",
-                      value
-                    )
-                  }
-                  full
-                />
-
-                <NumberField
-                  label="GECELİK FİYAT (₺)"
-                  value={
-                    form.basePrice
-                  }
-                  onChange={(
-                    value
-                  ) =>
-                    updateField(
-                      "basePrice",
-                      value
-                    )
-                  }
-                />
-
-                <NumberField
-                  label="KAPASİTE"
-                  value={
-                    form.capacity
-                  }
-                  onChange={(
-                    value
-                  ) =>
-                    updateField(
-                      "capacity",
-                      value
-                    )
-                  }
-                />
-
-                <NumberField
-                  label="ODA BÜYÜKLÜĞÜ (m²)"
-                  value={
-                    form.size
-                  }
-                  onChange={(
-                    value
-                  ) =>
-                    updateField(
-                      "size",
-                      value
-                    )
-                  }
-                />
-
-                <TextField
-                  label="YATAK BİLGİSİ"
-                  value={
-                    form.bed
-                  }
-                  onChange={(
-                    value
-                  ) =>
-                    updateField(
-                      "bed",
-                      value
-                    )
-                  }
-                  placeholder="1 Çift Kişilik Yatak"
-                  full
-                />
-
-                <div className="md:col-span-2">
-                  <label className="text-[8px] font-semibold tracking-[0.18em] text-[#81796e]">
-                    AÇIKLAMA
-                  </label>
-
-                  <textarea
-                    rows={6}
-                    value={
-                      form.description
-                    }
-                    onChange={(
-                      event
-                    ) =>
-                      updateField(
-                        "description",
-                        event
-                          .target
-                          .value
-                      )
-                    }
-                    className="mt-3 w-full resize-none border border-black/10 bg-[#f8f5ef] p-5 text-sm leading-7 text-[#222] outline-none focus:border-[#a17d4c]"
-                  />
+                <fieldset disabled={busy} className="grid gap-4 p-4 sm:grid-cols-2 sm:p-5 disabled:opacity-70">
+                  <label className="text-sm font-medium sm:col-span-2">Oda adı<input required className={inputClass} value={form.name} onChange={e => updateField("name",e.target.value)}/></label>
+                  <label className="text-sm font-medium">Gecelik fiyat (₺)<input required type="number" min="0" step="0.01" className={inputClass} value={form.basePrice} onChange={e => updateField("basePrice", Number(e.target.value))}/></label>
+                  <label className="text-sm font-medium">Kapasite<input required type="number" min="1" className={inputClass} value={form.capacity} onChange={e => updateField("capacity", Number(e.target.value))}/></label>
+                  <label className="text-sm font-medium">Oda büyüklüğü (m²)<input required type="number" min="0" className={inputClass} value={form.size} onChange={e => updateField("size", Number(e.target.value))}/></label>
+                  <label className="text-sm font-medium">Yatak bilgisi<input required className={inputClass} value={form.bed} onChange={e => updateField("bed", e.target.value)}/></label>
+                  <label className="text-sm font-medium sm:col-span-2">Açıklama<textarea rows={4} className={inputClass} value={form.description} onChange={e => updateField("description",e.target.value)}/></label>
+                  <label className="flex items-center gap-2 text-sm font-medium sm:col-span-2"><input type="checkbox" checked={form.active} onChange={e => updateField("active",e.target.checked)} className="h-4 w-4 accent-slate-900"/> Web sitesinde göster</label>
+                </fieldset>
+              </form>
+              <section className="rounded-md border border-slate-200 bg-white">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-3 sm:px-5">
+                  <div><h2 className="text-base font-semibold">Oda fotoğrafları ({images.length})</h2><p className="text-xs text-slate-500">Fotoğraf işlemleri ayrı olarak kaydedilir.</p></div>
+                  <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={handleImageUpload} disabled={busy} className="hidden"/>
+                  <button type="button" disabled={busy} onClick={() => fileInputRef.current?.click()} className={buttonClass}><Upload size={16}/>{imageBusy ? "İşleniyor..." : "Fotoğraf yükle"}</button>
                 </div>
-              </div>
-            </section>
-
-            {/* GALLERY */}
-
-            <section className="border border-black/[0.07] bg-white p-7 sm:p-9">
-              <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
-                <div className="flex items-center gap-4">
-                  <div className="flex h-11 w-11 items-center justify-center bg-[#eee6d9] text-[#9d7b4e]">
-                    <Camera
-                      size={20}
-                    />
-                  </div>
-
-                  <div>
-                    <h3 className="font-display text-[28px] leading-none text-[#222]">
-                      Oda Galerisi
-                    </h3>
-
-                    <p className="mt-2 text-xs text-[#888278]">
-                      Kapak fotoğrafını ve
-                      sıralamayı yönetin.
-                    </p>
-                  </div>
-                </div>
-
-                <div>
-                  <input
-                    ref={
-                      fileInputRef
-                    }
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    multiple
-                    onChange={
-                      handleImageUpload
-                    }
-                    className="hidden"
-                  />
-
-                  <button
-                    type="button"
-                    disabled={
-                      imageBusy
-                    }
-                    onClick={() =>
-                      fileInputRef
-                        .current
-                        ?.click()
-                    }
-                    className="flex h-12 items-center gap-3 bg-[#1b1c19] px-5 text-[8px] font-semibold tracking-[0.16em] text-white transition hover:bg-[#b4915c] disabled:opacity-50"
-                  >
-                    <Upload
-                      size={15}
-                    />
-
-                    {imageBusy
-                      ? "İŞLENİYOR..."
-                      : "FOTOĞRAF YÜKLE"}
-                  </button>
-                </div>
-              </div>
-
-              {selectedRoom
-                .images
-                ?.length ? (
-                <div className="mt-8 grid gap-5 sm:grid-cols-2 2xl:grid-cols-3">
-                  {selectedRoom.images.map(
-                    (
-                      image,
-                      index
-                    ) => (
-                      <div
-                        key={
-                          image.id
-                        }
-                        className="overflow-hidden border border-black/[0.08] bg-[#f7f3ec]"
-                      >
-                        <div className="relative h-[220px] overflow-hidden bg-[#ddd6ca]">
-                          <img
-                            src={getMediaUrl(
-                              image.image_url
-                            )}
-                            alt={`${selectedRoom.name} ${
-                              index +
-                              1
-                            }`}
-                            className="h-full w-full object-cover"
-                          />
-
-                          {image.is_cover && (
-                            <span className="absolute left-3 top-3 bg-[#b4915c] px-3 py-2 text-[7px] font-semibold tracking-[0.14em] text-white">
-                              KAPAK
-                            </span>
-                          )}
-
-                          <span className="absolute bottom-3 right-3 bg-black/60 px-3 py-2 text-[8px] text-white">
-                            {index +
-                              1}
-                          </span>
-                        </div>
-
-                        <div className="p-4">
-                          {!image.is_cover && (
-                            <button
-                              type="button"
-                              disabled={
-                                imageBusy
-                              }
-                              onClick={() =>
-                                handleCover(
-                                  image.id
-                                )
-                              }
-                              className="flex h-10 w-full items-center justify-center gap-2 border border-[#b4915c] text-[8px] font-semibold tracking-[0.12em] text-[#8f6d43] transition hover:bg-[#b4915c] hover:text-white"
-                            >
-                              <Star
-                                size={13}
-                              />
-
-                              KAPAK YAP
-                            </button>
-                          )}
-
-                          <div className="mt-3 grid grid-cols-3 gap-2">
-                            <button
-                              type="button"
-                              disabled={
-                                imageBusy ||
-                                index ===
-                                  0
-                              }
-                              onClick={() =>
-                                moveImage(
-                                  index,
-                                  "left"
-                                )
-                              }
-                              className="flex h-10 items-center justify-center border border-black/10 text-black/50 transition hover:bg-[#eee7dc] disabled:opacity-20"
-                            >
-                              <ArrowLeft
-                                size={14}
-                              />
-                            </button>
-
-                            <button
-                              type="button"
-                              disabled={
-                                imageBusy ||
-                                index ===
-                                  selectedRoom
-                                    .images
-                                    .length -
-                                    1
-                              }
-                              onClick={() =>
-                                moveImage(
-                                  index,
-                                  "right"
-                                )
-                              }
-                              className="flex h-10 items-center justify-center border border-black/10 text-black/50 transition hover:bg-[#eee7dc] disabled:opacity-20"
-                            >
-                              <ArrowRight
-                                size={14}
-                              />
-                            </button>
-
-                            <button
-                              type="button"
-                              disabled={
-                                imageBusy
-                              }
-                              onClick={() =>
-                                handleDeleteImage(
-                                  image.id
-                                )
-                              }
-                              className="flex h-10 items-center justify-center border border-red-200 text-red-700 transition hover:bg-red-700 hover:text-white"
-                            >
-                              <Trash2
-                                size={14}
-                              />
-                            </button>
+                {images.length === 0 ? <p className="p-5 text-sm text-slate-500">Henüz fotoğraf yok.</p> : (
+                  <div className="grid gap-3 p-4 sm:grid-cols-2 2xl:grid-cols-3">
+                    {images.map((image,index) => (
+                      <div key={image.id} className="min-w-0 overflow-hidden rounded-md border border-slate-200">
+                        <div className="relative bg-slate-100"><img src={getMediaUrl(image.image_url)} alt={`${selectedRoom.name} - ${index+1}`} className="h-36 w-full object-cover" loading="lazy"/>{image.is_cover && <span className="absolute left-2 top-2 rounded bg-slate-900 px-2 py-1 text-xs text-white">Kapak</span>}<span className="absolute bottom-2 right-2 rounded bg-slate-900 px-2 py-1 text-xs text-white">{index+1}</span></div>
+                        <div className="space-y-2 p-2">
+                          {!image.is_cover && <button type="button" disabled={busy} onClick={() => handleCover(image.id)} className={`${buttonClass} w-full`}><Star size={14}/> Kapak yap</button>}
+                          <div className="grid grid-cols-3 gap-2">
+                            <button type="button" disabled={busy || index === 0} onClick={() => moveImage(index,"left")} className={buttonClass} title="Sola taşı" aria-label="Sola taşı"><ArrowLeft size={15}/></button>
+                            <button type="button" disabled={busy || index === images.length-1} onClick={() => moveImage(index,"right")} className={buttonClass} title="Sağa taşı" aria-label="Sağa taşı"><ArrowRight size={15}/></button>
+                            <button type="button" disabled={busy} onClick={() => handleDeleteImage(image.id)} className={`${buttonClass} !border-red-200 !text-red-700`} title="Fotoğrafı sil" aria-label="Fotoğrafı sil"><Trash2 size={15}/></button>
                           </div>
                         </div>
                       </div>
-                    )
-                  )}
-                </div>
-              ) : (
-                <div className="mt-8 border border-dashed border-black/15 px-6 py-14 text-center">
-                  <Camera
-                    size={29}
-                    className="mx-auto text-black/15"
-                  />
-
-                  <p className="font-display mt-5 text-2xl text-[#333]">
-                    Henüz fotoğraf yok.
-                  </p>
-
-                  <p className="mt-2 text-[10px] text-black/35">
-                    Bu oda için ilk
-                    fotoğrafı yükleyin.
-                  </p>
-                </div>
-              )}
-            </section>
-
-            {/* STATUS */}
-
-            {(error ||
-              success) && (
-              <div>
-                {error && (
-                  <div className="border-l-2 border-red-700 bg-red-50 px-5 py-4">
-                    <p className="text-xs leading-6 text-red-800">
-                      {error}
-                    </p>
+                    ))}
                   </div>
                 )}
-
-                {success && (
-                  <div className="flex gap-3 border-l-2 border-green-700 bg-green-50 px-5 py-4">
-                    <Check
-                      size={17}
-                      className="mt-1 shrink-0 text-green-700"
-                    />
-
-                    <p className="text-xs leading-6 text-green-800">
-                      {
-                        success
-                      }
-                    </p>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* SAVE */}
-
-            <div className="flex flex-col justify-between gap-5 border border-black/[0.07] bg-[#e9e2d6] p-6 sm:flex-row sm:items-center">
-              <div>
-                <p className="text-[8px] font-semibold tracking-[0.2em] text-[#9d7b4e]">
-                  DEĞİŞİKLİKLER
-                </p>
-
-                <p className="mt-2 text-xs text-[#77736b]">
-                  Oda bilgilerini
-                  kaydedin.
-                </p>
-              </div>
-
-              <button
-                type="submit"
-                disabled={
-                  saving
-                }
-                className="flex h-14 min-w-[250px] items-center justify-between bg-[#1b1c19] px-6 text-[9px] font-semibold tracking-[0.17em] text-white transition hover:bg-[#b4915c] disabled:opacity-50"
-              >
-                <span>
-                  {saving
-                    ? "KAYDEDİLİYOR..."
-                    : "ODAYI KAYDET"}
-                </span>
-
-                <Save
-                  size={16}
-                />
-              </button>
+              </section>
             </div>
-          </form>
-        ) : (
-          <div className="flex min-h-[500px] items-center justify-center border border-black/[0.07] bg-white">
-            <div className="text-center">
-              <BedDouble
-                size={30}
-                className="mx-auto text-[#9d7b4e]"
-              />
-
-              <p className="font-display mt-5 text-3xl text-[#222]">
-                Oda seçin.
-              </p>
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function TextField({
-  label,
-  value,
-  onChange,
-  placeholder,
-  full,
-}: {
-  label: string;
-  value: string;
-  onChange:
-    (
-      value: string
-    ) => void;
-  placeholder?: string;
-  full?: boolean;
-}) {
-  return (
-    <div
-      className={
-        full
-          ? "md:col-span-2"
-          : ""
-      }
-    >
-      <label className="text-[8px] font-semibold tracking-[0.18em] text-[#81796e]">
-        {label}
-      </label>
-
-      <input
-        type="text"
-        value={value}
-        required
-        placeholder={
-          placeholder
-        }
-        onChange={(event) =>
-          onChange(
-            event.target.value
-          )
-        }
-        className="mt-3 h-14 w-full border-0 border-b border-black/15 bg-transparent px-0 text-sm text-[#222] outline-none focus:border-[#a17d4c]"
-      />
-    </div>
-  );
-}
-
-function NumberField({
-  label,
-  value,
-  onChange,
-}: {
-  label: string;
-  value: number;
-  onChange:
-    (
-      value: number
-    ) => void;
-}) {
-  return (
-    <div>
-      <label className="text-[8px] font-semibold tracking-[0.18em] text-[#81796e]">
-        {label}
-      </label>
-
-      <input
-        type="number"
-        min="0"
-        value={value}
-        required
-        onChange={(event) =>
-          onChange(
-            Number(
-              event.target.value
-            )
-          )
-        }
-        className="mt-3 h-14 w-full border-0 border-b border-black/15 bg-transparent px-0 text-sm text-[#222] outline-none focus:border-[#a17d4c]"
-      />
+          ) : <div className="rounded-md border border-slate-200 bg-white p-5 text-sm text-slate-500">Düzenlemek için bir oda seçin.</div>}
+        </div>
+      )}
     </div>
   );
 }
