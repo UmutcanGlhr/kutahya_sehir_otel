@@ -1,0 +1,840 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kütahya Şehir Otel</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --brand-gold: #CBAB5B;
+            --brand-dark: #1F1F1F;
+            --glow-color: rgba(203, 171, 91, 0.15);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--brand-dark);
+            color: #ffffff;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+            transition: background 1s ease;
+        }
+
+        .serif { font-family: 'Playfair Display', serif; }
+
+        .glass-card {
+            background: rgba(42, 42, 42, 0.3);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .glass-card:active {
+            transform: scale(0.97);
+            border-color: var(--brand-gold);
+        }
+
+        /* Butonlarda active scale istenmeyen yerlerde çalışmasın */
+        .no-scale:active { transform: none !important; }
+
+        .glow-bg {
+            position: fixed;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, var(--glow-color) 0%, transparent 70%);
+            border-radius: 50%;
+            z-index: -1;
+            pointer-events: none;
+            transition: all 2s ease;
+        }
+
+        .gold-text-gradient {
+            background: linear-gradient(135deg, #CBAB5B 0%, #F1E0B0 50%, #CBAB5B 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Modal: başlangıçta gizli, aktifken görünür */
+        .modal-wrap {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            align-items: center;
+            justify-content: center;
+            padding: 0 1.5rem;
+        }
+        .modal-wrap.modal-open {
+            display: flex;
+        }
+        .modal-inner {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+        .modal-wrap.modal-open .modal-inner {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        #langMenu {
+            transform-origin: top right;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .lang-hidden { opacity: 0; transform: scale(0.8) translateY(-10px); pointer-events: none; }
+
+        .flag-icon { width: 22px; height: 16px; object-fit: cover; border-radius: 2px; }
+
+        .theme-morning  { --glow-color: rgba(255, 200, 100, 0.2); }
+        .theme-afternoon{ --glow-color: rgba(203, 171, 91, 0.2); }
+        .theme-evening  { --glow-color: rgba(100, 120, 255, 0.15); }
+
+        /* Logo */
+        .hotel-logo {
+            max-height: 80px;
+            width: auto;
+            object-fit: contain;
+            filter: drop-shadow(0 2px 8px rgba(203,171,91,0.25));
+        }
+
+        /* Hava durumu yükleniyor animasyonu */
+        @keyframes pulse-text { 0%,100%{opacity:.4} 50%{opacity:1} }
+        .weather-loading { animation: pulse-text 1.4s ease-in-out infinite; }
+
+        /* Custom Scrollbar for Menu */
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: rgba(255,255,255,0.05); }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: var(--brand-gold); border-radius: 10px; }
+    </style>
+</head>
+<body class="antialiased theme-afternoon" dir="ltr">
+
+    <div id="glow-1" class="glow-bg top-[-150px] left-[-150px]"></div>
+    <div id="glow-2" class="glow-bg bottom-[-150px] right-[-150px]"></div>
+
+    <div class="max-w-md mx-auto min-h-screen relative pb-12">
+
+        <!-- ÜST KART -->
+        <div class="relative pt-12 pb-8 px-6 flex flex-col items-center">
+
+            <div class="w-full glass-card rounded-[2.5rem] p-6 mb-8 mt-4 relative">
+                <div class="relative z-10 flex justify-between items-start">
+                    <div class="flex-grow">
+                        <div class="flex justify-between items-start w-full">
+                            <div>
+                                <div class="text-white/40 text-[8px] uppercase tracking-widest mb-1.5 font-medium" id="liveDate">
+                                    Yükleniyor...
+                                </div>
+                                <p id="greetingText" class="text-[#CBAB5B] font-bold tracking-[0.2em] text-[10px] uppercase mb-1">İyi Günler</p>
+                                <h2 data-i18n="visitor" class="serif text-2xl text-white mb-2">Sayın Misafirimiz</h2>
+                            </div>
+
+                            <!-- Dil seçici -->
+                            <div class="relative">
+                                <button onclick="toggleLangMenu(event)" class="no-scale w-10 h-10 glass-card rounded-xl flex items-center justify-center transition-all">
+                                    <img id="currentFlag" src="https://flagcdn.com/w40/tr.png" class="flag-icon" alt="Lang">
+                                </button>
+                                <div id="langMenu" class="absolute right-0 mt-3 w-40 glass-card rounded-3xl lang-hidden py-2 z-[100] overflow-hidden shadow-2xl">
+                                    <button onclick="changeLang('tr','tr')" class="no-scale w-full px-4 py-3 flex items-center space-x-3 hover:bg-white/10 transition-colors">
+                                        <img src="https://flagcdn.com/w40/tr.png" class="flag-icon" alt="TR">
+                                        <span class="text-xs font-medium">Türkçe</span>
+                                    </button>
+                                    <button onclick="changeLang('en','us')" class="no-scale w-full px-4 py-3 flex items-center space-x-3 hover:bg-white/10 transition-colors">
+                                        <img src="https://flagcdn.com/w40/us.png" class="flag-icon" alt="EN">
+                                        <span class="text-xs font-medium">English</span>
+                                    </button>
+                                    <button onclick="changeLang('ar','sa')" class="no-scale w-full px-4 py-3 flex items-center space-x-3 hover:bg-white/10 transition-colors">
+                                        <img src="https://flagcdn.com/w40/sa.png" class="flag-icon" alt="AR">
+                                        <span class="text-xs font-medium">العربية</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Hava durumu + saat -->
+                        <div class="mt-4 pt-4 border-t border-white/5 flex items-center justify-between">
+                            <div class="flex items-center space-x-2 text-white/50 text-[10px]">
+                                <span id="weatherIcon">⛅</span>
+                                <span id="weatherText" class="weather-loading">Kütahya yükleniyor...</span>
+                            </div>
+                            <div class="flex items-center space-x-1.5">
+                                <span class="w-1 h-1 bg-[#CBAB5B] rounded-full animate-pulse"></span>
+                                <div class="text-white font-medium text-sm tracking-widest" id="liveTime">00:00</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LOGO -->
+            <div class="text-center">
+                <img src="/qr/logo.png" alt="Kütahya Şehir Otel" class="hotel-logo mx-auto">
+                <p data-i18n="tagline" class="text-[9px] uppercase tracking-[5px] text-white/50 mt-3 font-medium">Lüks Deneyim</p>
+            </div>
+        </div>
+
+        <!-- BUTONLAR -->
+        <div class="px-6 space-y-4">
+            <div class="grid grid-cols-2 gap-4">
+                <button onclick="openModal('wifiModal')" class="glass-card p-6 rounded-[2.5rem] flex flex-col items-center group">
+                    <div class="w-12 h-12 rounded-2xl flex items-center justify-center mb-3 bg-[#CBAB5B]/10 text-[#CBAB5B]">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
+                            <path d="M1.42 9a16 16 0 0 1 21.16 0"/>
+                            <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+                            <line x1="12" y1="20" x2="12.01" y2="20"/>
+                        </svg>
+                    </div>
+                    <span data-i18n="wifiBtn" class="text-[10px] font-bold uppercase tracking-widest text-white/80">Wi-Fi</span>
+                </button>
+
+                <a href="tel:+905052710272" class="glass-card p-6 rounded-[2.5rem] flex flex-col items-center group">
+                    <div class="w-12 h-12 rounded-2xl flex items-center justify-center mb-3 bg-[#CBAB5B]/10 text-[#CBAB5B]">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                        </svg>
+                    </div>
+                    <span data-i18n="receptionBtn" class="text-[10px] font-bold uppercase tracking-widest text-white/80">Resepsiyon</span>
+                </a>
+            </div>
+
+            <div class="space-y-3">
+                <a href="#" onclick="openWhatsApp('');return false;" class="w-full glass-card p-5 rounded-[2.2rem] flex items-center group border-l-2 border-l-[#CBAB5B]">
+                    <div class="w-12 h-12 bg-[#CBAB5B]/20 text-[#CBAB5B] rounded-2xl flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+                        </svg>
+                    </div>
+                    <div class="mx-4 flex-grow text-left">
+                        <h3 data-i18n="conciergeTitle" class="text-[11px] font-bold uppercase tracking-widest gold-text-gradient">Danışman</h3>
+                        <p data-i18n="conciergeSub" class="text-[9px] text-white/40 italic">Anlık WhatsApp desteği</p>
+                    </div>
+                    <div class="text-[#CBAB5B]/50">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 18l6-6-6-6"/>
+                        </svg>
+                    </div>
+                </a>
+
+                <button onclick="openModal('menuModal')" class="w-full glass-card p-5 rounded-[2.2rem] flex items-center group border-l-2 border-l-[#CBAB5B]">
+                    <div class="w-12 h-12 bg-[#CBAB5B]/20 text-[#CBAB5B] rounded-2xl flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M18 8h1a4 4 0 0 1 0 8h-1"></path>
+                            <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path>
+                            <line x1="6" y1="1" x2="6" y2="4"></line>
+                            <line x1="10" y1="1" x2="10" y2="4"></line>
+                            <line x1="14" y1="1" x2="14" y2="4"></line>
+                        </svg>
+                    </div>
+                    <div class="mx-4 flex-grow text-left">
+                        <h3 data-i18n="menuTitle" class="text-[11px] font-bold uppercase tracking-widest gold-text-gradient">Menü</h3>
+                        <p data-i18n="menuSub" class="text-[9px] text-white/30 italic">İçecekler ve Atıştırmalıklar</p>
+                    </div>
+                                        <div class="text-[#CBAB5B]/50">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 18l6-6-6-6"/>
+                        </svg>
+                    </div>
+                </button>
+
+                <!-- Google Yorum -->
+                <a href="https://g.page/r/Cc0yWystswXNEAE/review" target="_blank" class="w-full glass-card p-5 rounded-[2.2rem] flex items-center group border-l-2 border-l-[#4285F4]">
+                    <div class="w-12 h-12 rounded-2xl flex items-center justify-center" style="background:rgba(66,133,244,0.12)">
+                        <svg width="22" height="22" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+                            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+                            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/>
+                            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+                        </svg>
+                    </div>
+                    <div class="mx-4 flex-grow text-left">
+                        <h3 data-i18n="googleTitle" class="text-[11px] font-bold uppercase tracking-widest" style="color:#4285F4">Google Yorum</h3>
+                        <p data-i18n="googleSub" class="text-[9px] text-white/40 italic">Deneyiminizi paylaşın ⭐</p>
+                    </div>
+                    <div style="color:rgba(66,133,244,0.5)">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+                    </div>
+                </a>
+
+                <!-- Instagram -->
+                <a href="https://instagram.com/kutahyasehirotel" target="_blank" class="w-full glass-card p-5 rounded-[2.2rem] flex items-center group" style="border-left:2px solid #DD2A7B">
+                    <div class="w-12 h-12 rounded-2xl flex items-center justify-center" style="background:rgba(221,42,123,0.12)">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="ig-grad" x1="0%" y1="100%" x2="100%" y2="0%">
+                                    <stop offset="0%" style="stop-color:#F58529"/>
+                                    <stop offset="50%" style="stop-color:#DD2A7B"/>
+                                    <stop offset="100%" style="stop-color:#8134AF"/>
+                                </linearGradient>
+                            </defs>
+                            <rect x="2" y="2" width="20" height="20" rx="5" ry="5" stroke="url(#ig-grad)" stroke-width="2" fill="none"/>
+                            <circle cx="12" cy="12" r="4" stroke="url(#ig-grad)" stroke-width="2" fill="none"/>
+                            <circle cx="17.5" cy="6.5" r="1.2" fill="url(#ig-grad)"/>
+                        </svg>
+                    </div>
+                    <div class="mx-4 flex-grow text-left">
+                        <h3 data-i18n="instaTitle" class="text-[11px] font-bold uppercase tracking-widest" style="background:linear-gradient(90deg,#F58529,#DD2A7B,#8134AF);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">Instagram</h3>
+                        <p data-i18n="instaSub" class="text-[9px] text-white/40 italic">Bizi takip edin 📸</p>
+                    </div>
+                    <div style="color:rgba(221,42,123,0.5)">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <!-- ALT BİLGİ -->
+        <div class="mt-12 text-center px-8 opacity-30">
+            <img src="/qr/logo.png" alt="Kütahya Şehir Otel" style="max-height:32px;width:auto;margin:0 auto 6px;">
+            <p data-i18n="address" class="text-[7px] mt-1 text-white">Meydan Mahallesi Gümüşdere Sokak No:25 Merkez/Kütahya</p>
+        </div>
+    </div>
+
+    <!-- WİFİ MODAL -->
+    <div id="wifiModal" class="modal-wrap">
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-md" onclick="closeModal('wifiModal')"></div>
+        <div class="modal-inner glass-card rounded-[3rem] w-full p-8 relative z-10">
+            <h3 data-i18n="wifiTitle" class="serif text-xl text-white text-center mb-6">Wi-Fi Erişimi</h3>
+            <div class="space-y-4 mb-8">
+                <div class="bg-white/5 rounded-2xl p-4 border border-white/5">
+                    <p data-i18n="wifiSsid" class="text-[8px] text-[#CBAB5B] uppercase font-bold tracking-widest mb-1">Ağ İsmi</p>
+                    <p class="text-white font-semibold">Kütahya Şehir Otel</p>
+                </div>
+                <div class="bg-white/5 rounded-2xl p-4 border border-white/5 relative">
+                    <p data-i18n="wifiPass" class="text-[8px] text-[#CBAB5B] uppercase font-bold tracking-widest mb-1">Şifre</p>
+                    <p id="wifiPassword" class="text-white font-mono font-bold text-lg tracking-widest">2710272.</p>
+                    <button onclick="copyPassword()" class="no-scale absolute right-3 top-3 bg-[#CBAB5B] text-[#1F1F1F] p-2 rounded-xl">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="9" y="9" width="13" height="13" rx="2"/>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <button onclick="closeModal('wifiModal')" data-i18n="closeBtn" class="no-scale w-full text-white/40 text-[9px] font-bold uppercase py-2">Kapat</button>
+        </div>
+    </div>
+
+    <!-- MENÜ MODAL -->
+    <div id="menuModal" class="modal-wrap">
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-md" onclick="closeModal('menuModal')"></div>
+        <div class="modal-inner glass-card rounded-[3rem] w-full p-8 relative z-10 max-h-[90vh] overflow-hidden flex flex-col">
+            <h3 data-i18n="menuModalTitle" class="serif text-xl text-white text-center mb-6">İçecek Listesi</h3>
+            
+            <div class="space-y-3 mb-8 max-h-[60vh] overflow-y-auto pr-2 custom-scrollbar">
+                <h4 data-i18n="coldDrinks" class="text-[#CBAB5B] text-[10px] uppercase font-bold tracking-widest mb-4 opacity-50">Soğuk İçecekler</h4>
+                
+                <div class="flex justify-between items-center py-2 border-b border-white/5">
+                    <span data-i18n="itemPepsi330" class="text-white/80 text-sm">Pepsi Cola 330 ml</span>
+                    <div class="flex items-center space-x-2 flex-shrink-0 ml-4">
+                        <span data-price="itemPepsi330" class="text-[#CBAB5B] font-bold"></span>
+                        <button onclick="orderItem('itemPepsi330')" data-i18n="orderBtn" class="no-scale bg-[#CBAB5B] text-[#1F1F1F] text-[8px] font-black uppercase px-2 py-1 rounded-lg">Sipariş</button>
+                    </div>
+                </div>
+                <div class="flex justify-between items-center py-2 border-b border-white/5">
+                    <span data-i18n="itemPepsi200" class="text-white/80 text-sm">Pepsi Şişe Cola 200 ml</span>
+                    <div class="flex items-center space-x-2 flex-shrink-0 ml-4">
+                        <span data-price="itemPepsi200" class="text-[#CBAB5B] font-bold"></span>
+                        <button onclick="orderItem('itemPepsi200')" data-i18n="orderBtn" class="no-scale bg-[#CBAB5B] text-[#1F1F1F] text-[8px] font-black uppercase px-2 py-1 rounded-lg">Sipariş</button>
+                    </div>
+                </div>
+                <div class="flex justify-between items-center py-2 border-b border-white/5">
+                    <span data-i18n="itemYedigun" class="text-white/80 text-sm">Yedigün Portakal 330ml</span>
+                    <div class="flex items-center space-x-2 flex-shrink-0 ml-4">
+                        <span data-price="itemYedigun" class="text-[#CBAB5B] font-bold"></span>
+                        <button onclick="orderItem('itemYedigun')" data-i18n="orderBtn" class="no-scale bg-[#CBAB5B] text-[#1F1F1F] text-[8px] font-black uppercase px-2 py-1 rounded-lg">Sipariş</button>
+                    </div>
+                </div>
+                <div class="flex justify-between items-center py-2 border-b border-white/5">
+                    <span data-i18n="item7Up" class="text-white/80 text-sm">7Up Gazoz 330ml</span>
+                    <div class="flex items-center space-x-2 flex-shrink-0 ml-4">
+                        <span data-price="item7Up" class="text-[#CBAB5B] font-bold"></span>
+                        <button onclick="orderItem('item7Up')" data-i18n="orderBtn" class="no-scale bg-[#CBAB5B] text-[#1F1F1F] text-[8px] font-black uppercase px-2 py-1 rounded-lg">Sipariş</button>
+                    </div>
+                </div>
+                <div class="flex justify-between items-center py-2 border-b border-white/5">
+                    <span data-i18n="itemTropicanaMixed" class="text-white/80 text-sm">Tropicana Karışık 330 ml</span>
+                    <div class="flex items-center space-x-2 flex-shrink-0 ml-4">
+                        <span data-price="itemTropicanaMixed" class="text-[#CBAB5B] font-bold"></span>
+                        <button onclick="orderItem('itemTropicanaMixed')" data-i18n="orderBtn" class="no-scale bg-[#CBAB5B] text-[#1F1F1F] text-[8px] font-black uppercase px-2 py-1 rounded-lg">Sipariş</button>
+                    </div>
+                </div>
+                <div class="flex justify-between items-center py-2 border-b border-white/5">
+                    <span data-i18n="itemTropicanaCherry" class="text-white/80 text-sm">Tropicana Vişne 330 ml</span>
+                    <div class="flex items-center space-x-2 flex-shrink-0 ml-4">
+                        <span data-price="itemTropicanaCherry" class="text-[#CBAB5B] font-bold"></span>
+                        <button onclick="orderItem('itemTropicanaCherry')" data-i18n="orderBtn" class="no-scale bg-[#CBAB5B] text-[#1F1F1F] text-[8px] font-black uppercase px-2 py-1 rounded-lg">Sipariş</button>
+                    </div>
+                </div>
+                <div class="flex justify-between items-center py-2 border-b border-white/5">
+                    <span data-i18n="itemTropicanaPeach" class="text-white/80 text-sm">Tropicana Şeftali 330 ml</span>
+                    <div class="flex items-center space-x-2 flex-shrink-0 ml-4">
+                        <span data-price="itemTropicanaPeach" class="text-[#CBAB5B] font-bold"></span>
+                        <button onclick="orderItem('itemTropicanaPeach')" data-i18n="orderBtn" class="no-scale bg-[#CBAB5B] text-[#1F1F1F] text-[8px] font-black uppercase px-2 py-1 rounded-lg">Sipariş</button>
+                    </div>
+                </div>
+                <div class="flex justify-between items-center py-2 border-b border-white/5">
+                    <span data-i18n="itemLiptonMango" class="text-white/80 text-sm">Lipton Icetea Mango 330 ml</span>
+                    <div class="flex items-center space-x-2 flex-shrink-0 ml-4">
+                        <span data-price="itemLiptonMango" class="text-[#CBAB5B] font-bold"></span>
+                        <button onclick="orderItem('itemLiptonMango')" data-i18n="orderBtn" class="no-scale bg-[#CBAB5B] text-[#1F1F1F] text-[8px] font-black uppercase px-2 py-1 rounded-lg">Sipariş</button>
+                    </div>
+                </div>
+                <div class="flex justify-between items-center py-2 border-b border-white/5">
+                    <span data-i18n="itemLiptonWatermelon" class="text-white/80 text-sm">Lipton Icetea Karpuz & Nane</span>
+                    <div class="flex items-center space-x-2 flex-shrink-0 ml-4">
+                        <span data-price="itemLiptonWatermelon" class="text-[#CBAB5B] font-bold"></span>
+                        <button onclick="orderItem('itemLiptonWatermelon')" data-i18n="orderBtn" class="no-scale bg-[#CBAB5B] text-[#1F1F1F] text-[8px] font-black uppercase px-2 py-1 rounded-lg">Sipariş</button>
+                    </div>
+                </div>
+                <div class="flex justify-between items-center py-2 border-b border-white/5">
+                    <span data-i18n="itemSalgamHot" class="text-white/80 text-sm">Doğanay Acılı Şalgam</span>
+                    <div class="flex items-center space-x-2 flex-shrink-0 ml-4">
+                        <span data-price="itemSalgamHot" class="text-[#CBAB5B] font-bold"></span>
+                        <button onclick="orderItem('itemSalgamHot')" data-i18n="orderBtn" class="no-scale bg-[#CBAB5B] text-[#1F1F1F] text-[8px] font-black uppercase px-2 py-1 rounded-lg">Sipariş</button>
+                    </div>
+                </div>
+                <div class="flex justify-between items-center py-2 border-b border-white/5">
+                    <span data-i18n="itemSalgamMild" class="text-white/80 text-sm">Doğanay Acısız Şalgam</span>
+                    <div class="flex items-center space-x-2 flex-shrink-0 ml-4">
+                        <span data-price="itemSalgamMild" class="text-[#CBAB5B] font-bold"></span>
+                        <button onclick="orderItem('itemSalgamMild')" data-i18n="orderBtn" class="no-scale bg-[#CBAB5B] text-[#1F1F1F] text-[8px] font-black uppercase px-2 py-1 rounded-lg">Sipariş</button>
+                    </div>
+                </div>
+                <div class="flex justify-between items-center py-2 border-b border-white/5">
+                    <span data-i18n="itemFruitMineral" class="text-white/80 text-sm">Meyveli Maden Suyu</span>
+                    <div class="flex items-center space-x-2 flex-shrink-0 ml-4">
+                        <span data-price="itemFruitMineral" class="text-[#CBAB5B] font-bold"></span>
+                        <button onclick="orderItem('itemFruitMineral')" data-i18n="orderBtn" class="no-scale bg-[#CBAB5B] text-[#1F1F1F] text-[8px] font-black uppercase px-2 py-1 rounded-lg">Sipariş</button>
+                    </div>
+                </div>
+                <div class="flex justify-between items-center py-2 border-b border-white/5">
+                    <span data-i18n="itemMineral" class="text-white/80 text-sm">Sade Maden Suyu</span>
+                    <div class="flex items-center space-x-2 flex-shrink-0 ml-4">
+                        <span data-price="itemMineral" class="text-[#CBAB5B] font-bold"></span>
+                        <button onclick="orderItem('itemMineral')" data-i18n="orderBtn" class="no-scale bg-[#CBAB5B] text-[#1F1F1F] text-[8px] font-black uppercase px-2 py-1 rounded-lg">Sipariş</button>
+                    </div>
+                </div>
+                <div class="flex justify-between items-center py-2 border-b border-white/5">
+                    <span data-i18n="itemWater" class="text-white/80 text-sm">Dinç Su 500 ml</span>
+                    <div class="flex items-center space-x-2 flex-shrink-0 ml-4">
+                        <span data-price="itemWater" class="text-[#CBAB5B] font-bold"></span>
+                        <button onclick="orderItem('itemWater')" data-i18n="orderBtn" class="no-scale bg-[#CBAB5B] text-[#1F1F1F] text-[8px] font-black uppercase px-2 py-1 rounded-lg">Sipariş</button>
+                    </div>
+                </div>
+
+                <h4 data-i18n="hotDrinks" class="text-[#CBAB5B] text-[10px] uppercase font-bold tracking-widest mt-8 mb-4 opacity-50">Sıcak İçecekler</h4>
+                
+                <div class="flex justify-between items-center py-2 border-b border-white/5">
+                    <span data-i18n="itemTea" class="text-white/80 text-sm">Çay</span>
+                    <div class="flex items-center space-x-2 flex-shrink-0 ml-4">
+                        <span data-price="itemTea" class="text-[#CBAB5B] font-bold"></span>
+                        <button onclick="orderItem('itemTea')" data-i18n="orderBtn" class="no-scale bg-[#CBAB5B] text-[#1F1F1F] text-[8px] font-black uppercase px-2 py-1 rounded-lg">Sipariş</button>
+                    </div>
+                </div>
+                <div class="flex justify-between items-center py-2 border-b border-white/5">
+                    <span data-i18n="itemTurkishCoffee" class="text-white/80 text-sm">Türk Kahvesi</span>
+                    <div class="flex items-center space-x-2 flex-shrink-0 ml-4">
+                        <span data-price="itemTurkishCoffee" class="text-[#CBAB5B] font-bold"></span>
+                        <button onclick="orderItem('itemTurkishCoffee')" data-i18n="orderBtn" class="no-scale bg-[#CBAB5B] text-[#1F1F1F] text-[8px] font-black uppercase px-2 py-1 rounded-lg">Sipariş</button>
+                    </div>
+                </div>
+                <div class="flex justify-between items-center py-2 border-b border-white/5">
+                    <span data-i18n="itemNescafe" class="text-white/80 text-sm">Nescafe 3in1</span>
+                    <div class="flex items-center space-x-2 flex-shrink-0 ml-4">
+                        <span data-price="itemNescafe" class="text-[#CBAB5B] font-bold"></span>
+                        <button onclick="orderItem('itemNescafe')" data-i18n="orderBtn" class="no-scale bg-[#CBAB5B] text-[#1F1F1F] text-[8px] font-black uppercase px-2 py-1 rounded-lg">Sipariş</button>
+                    </div>
+                </div>
+                <div class="flex justify-between items-center py-2 border-b border-white/5">
+                    <span data-i18n="itemHerbalTea" class="text-white/80 text-sm">Bitki Çayı</span>
+                    <div class="flex items-center space-x-2 flex-shrink-0 ml-4">
+                        <span data-price="itemHerbalTea" class="text-[#CBAB5B] font-bold"></span>
+                        <button onclick="orderItem('itemHerbalTea')" data-i18n="orderBtn" class="no-scale bg-[#CBAB5B] text-[#1F1F1F] text-[8px] font-black uppercase px-2 py-1 rounded-lg">Sipariş</button>
+                    </div>
+                </div>
+            </div>
+            <button onclick="closeModal('menuModal')" data-i18n="closeBtn" class="no-scale w-full text-white/40 text-[9px] font-bold uppercase py-2">Kapat</button>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="fixed bottom-10 left-1/2 -translate-x-1/2 bg-[#CBAB5B] text-[#1F1F1F] px-6 py-3 rounded-full text-[10px] font-black uppercase tracking-widest shadow-2xl z-50 hidden">
+        <span data-i18n="toastMsg">Şifre Kopyalandı</span>
+    </div>
+
+    <script>
+        // ── Çeviriler ──────────────────────────────────────────────────────────
+        const translations = {
+            tr: {
+                tagline: "Lüks Deneyim",
+                wifiBtn: "Wi-Fi",
+                receptionBtn: "Resepsiyon",
+                menuTitle: "Menü",
+                menuSub: "İçecekler ve Atıştırmalıklar",
+                menuModalTitle: "İçecek Listesi",
+                coldDrinks: "Soğuk İçecekler",
+                hotDrinks: "Sıcak İçecekler",
+                itemPepsi330: "Pepsi Cola 330 ml",
+                itemPepsi200: "Pepsi Şişe Cola 200 ml",
+                itemYedigun: "Yedigün Portakal 330ml",
+                item7Up: "7Up Gazoz 330ml",
+                itemTropicanaMixed: "Tropicana Karışık 330 ml",
+                itemTropicanaCherry: "Tropicana Vişne 330 ml",
+                itemTropicanaPeach: "Tropicana Şeftali 330 ml",
+                itemLiptonMango: "Lipton Icetea Mango 330 ml",
+                itemLiptonWatermelon: "Lipton Icetea Karpuz & Nane",
+                itemSalgamHot: "Doğanay Acılı Şalgam",
+                itemSalgamMild: "Doğanay Acısız Şalgam",
+                itemFruitMineral: "Meyveli Maden Suyu",
+                itemMineral: "Sade Maden Suyu",
+                itemWater: "Dinç Su 500 ml",
+                itemTea: "Çay",
+                itemTurkishCoffee: "Türk Kahvesi",
+                itemNescafe: "Nescafe 3in1",
+                itemHerbalTea: "Bitki Çayı",
+                orderBtn: "Sipariş",
+                orderMsgPart: " alabilir miyim? Oda Numaram: ",
+                conciergeTitle: "Danışman",
+                conciergeSub: "Anlık WhatsApp desteği",
+                address: "Meydan Mahallesi Gümüşdere Sokak No:25 Merkez/Kütahya",
+                wifiTitle: "Wi-Fi Erişimi",
+                wifiSsid: "Ağ İsmi",
+                wifiPass: "Şifre",
+                closeBtn: "Kapat",
+                toastMsg: "Şifre Kopyalandı",
+                morning: "Günaydın",
+                afternoon: "İyi Günler",
+                evening: "İyi Akşamlar",
+                weatherLoading: "Kütahya yükleniyor...",
+                weatherCity: "Kütahya",
+                visitor: "Sayın Misafirimiz",
+                googleTitle: "Google Yorum",
+                googleSub: "Deneyiminizi paylaşın ⭐",
+                instaTitle: "Instagram",
+                instaSub: "Bizi takip edin 📸"
+            },
+            en: {
+                tagline: "Luxury Experience",
+                wifiBtn: "Wi-Fi",
+                receptionBtn: "Reception",
+                menuTitle: "Menu",
+                menuSub: "Drinks and Snacks",
+                menuModalTitle: "Beverage List",
+                coldDrinks: "Cold Drinks",
+                hotDrinks: "Hot Drinks",
+                itemPepsi330: "Pepsi Cola 330 ml",
+                itemPepsi200: "Pepsi Glass Bottle 200 ml",
+                itemYedigun: "Yedigün Orange 330ml",
+                item7Up: "7Up 330ml",
+                itemTropicanaMixed: "Tropicana Mixed 330 ml",
+                itemTropicanaCherry: "Tropicana Cherry 330 ml",
+                itemTropicanaPeach: "Tropicana Peach 330 ml",
+                itemLiptonMango: "Lipton Icetea Mango 330 ml",
+                itemLiptonWatermelon: "Lipton Watermelon & Mint",
+                itemSalgamHot: "Spicy Turnip Juice",
+                itemSalgamMild: "Mild Turnip Juice",
+                itemFruitMineral: "Fruit Mineral Water",
+                itemMineral: "Sparkling Water",
+                itemWater: "Dinc Water 500 ml",
+                itemTea: "Tea",
+                itemTurkishCoffee: "Turkish Coffee",
+                itemNescafe: "Nescafe 3in1",
+                itemHerbalTea: "Herbal Tea",
+                orderBtn: "Order",
+                orderMsgPart: " can I have it? My room number: ",
+                conciergeTitle: "Concierge",
+                conciergeSub: "Instant WhatsApp support",
+                address: "Meydan Mah. Gümüşdere Sok. No:25, Kutahya",
+                wifiTitle: "Wi-Fi Access",
+                wifiSsid: "Network Name",
+                wifiPass: "Password",
+                closeBtn: "Close",
+                toastMsg: "Password Copied",
+                morning: "Good Morning",
+                afternoon: "Good Afternoon",
+                evening: "Good Evening",
+                weatherLoading: "Loading Kütahya...",
+                weatherCity: "Kütahya",
+                visitor: "Dear Guest",
+                googleTitle: "Google Review",
+                googleSub: "Share your experience ⭐",
+                instaTitle: "Instagram",
+                instaSub: "Follow us 📸"
+            },
+            ar: {
+                tagline: "تجربة فاخرة",
+                wifiBtn: "واي فاي",
+                receptionBtn: "الاستقبال",
+                menuTitle: "القائمة",
+                menuSub: "المشروبات والوجبات الخفيفة",
+                menuModalTitle: "قائمة المشروبات",
+                coldDrinks: "مشروبات باردة",
+                hotDrinks: "مشروبات ساخنة",
+                itemPepsi330: "بيبسي كولا 330 مل",
+                itemPepsi200: "بيبسي زجاجة 200 مل",
+                itemYedigun: "يديجون برتقال 330 مل",
+                item7Up: "سفن أب 330 مل",
+                itemTropicanaMixed: "تروبيكانا مشكل 330 مل",
+                itemTropicanaCherry: "تروبيكانا كرز 330 مل",
+                itemTropicanaPeach: "تروبيكانا خوخ 330 مل",
+                itemLiptonMango: "ليبتون آيس تي مانجو 330 مل",
+                itemLiptonWatermelon: "ليبتون بطيخ ونعناع",
+                itemSalgamHot: "عصير لفت حار",
+                itemSalgamMild: "عصير لفت بارد",
+                itemFruitMineral: "مياه معدنية بالفواكه",
+                itemMineral: "مياه معدنية سادة",
+                itemWater: "دينج سو 500 مل",
+                itemTea: "شاي",
+                itemTurkishCoffee: "قهوة تركية",
+                itemNescafe: "نسكافيه 3 في 1",
+                itemHerbalTea: "شاي أعشاب",
+                orderBtn: "طلب",
+                orderMsgPart: " هل يمكنني الحصول عليه؟ رقم غرفتي: ",
+                conciergeTitle: "المستشار",
+                conciergeSub: "دعم واتساب الفوري",
+                address: "شارع أتاتورك رقم 43، مركز كوتاهيا",
+                wifiTitle: "الوصول للواي فاي",
+                wifiSsid: "اسم الشبكة",
+                wifiPass: "كلمة المرور",
+                closeBtn: "إغلاق",
+                toastMsg: "تم نسخ كلمة المرور",
+                morning: "صباح الخير",
+                afternoon: "طاب يومك",
+                evening: "مساء الخير",
+                weatherLoading: "جارٍ تحميل كوتاهيا...",
+                weatherCity: "كوتاهيا",
+                visitor: "عزيزي الضيف",
+                googleTitle: "تقييم جوجل",
+                googleSub: "شاركنا تجربتك ⭐",
+                instaTitle: "إنستغرام",
+                instaSub: "تابعونا 📸"
+            }
+        };
+
+        // ── Menü Fiyatları (Merkezi Yönetim) ──────────────────────────────────
+        const menuPrices = {
+            itemPepsi330: "125",
+            itemPepsi200: "75",
+            itemYedigun: "125",
+            item7Up: "125",
+            itemTropicanaMixed: "125",
+            itemTropicanaCherry: "125",
+            itemTropicanaPeach: "125",
+            itemLiptonMango: "125",
+            itemLiptonWatermelon: "125",
+            itemSalgamHot: "75",
+            itemSalgamMild: "75",
+            itemFruitMineral: "60",
+            itemMineral: "50",
+            itemWater: "20",
+            itemTea: "40",
+            itemTurkishCoffee: "75",
+            itemNescafe: "75",
+            itemHerbalTea: "75"
+        };
+
+        // WMO Hava kodu → {icon, tr, en, ar}
+        const wmoDescriptions = {
+            0:  { icon:'☀️', tr:'Açık',              en:'Clear sky',        ar:'سماء صافية' },
+            1:  { icon:'🌤️', tr:'Az Bulutlu',        en:'Mainly clear',     ar:'صافٍ غالباً' },
+            2:  { icon:'⛅', tr:'Parçalı Bulutlu',   en:'Partly cloudy',    ar:'غائم جزئياً' },
+            3:  { icon:'☁️', tr:'Bulutlu',            en:'Overcast',         ar:'ملبّد بالغيوم' },
+            45: { icon:'🌫️', tr:'Sisli',             en:'Foggy',            ar:'ضبابي' },
+            48: { icon:'🌫️', tr:'Kırağılı Sis',      en:'Icy Fog',          ar:'ضباب جليدي' },
+            51: { icon:'🌦️', tr:'Hafif Çisenti',     en:'Light drizzle',    ar:'رذاذ خفيف' },
+            53: { icon:'🌦️', tr:'Çisenti',           en:'Drizzle',          ar:'رذاذ' },
+            55: { icon:'🌧️', tr:'Yoğun Çisenti',     en:'Dense drizzle',    ar:'رذاذ كثيف' },
+            61: { icon:'🌧️', tr:'Hafif Yağmurlu',    en:'Slight rain',      ar:'مطر خفيف' },
+            63: { icon:'🌧️', tr:'Yağmurlu',          en:'Rainy',            ar:'ممطر' },
+            65: { icon:'🌧️', tr:'Şiddetli Yağmur',   en:'Heavy rain',       ar:'مطر غزير' },
+            71: { icon:'🌨️', tr:'Hafif Karlı',       en:'Slight snow',      ar:'ثلج خفيف' },
+            73: { icon:'❄️', tr:'Karlı',             en:'Snowy',            ar:'ثلجي' },
+            75: { icon:'❄️', tr:'Yoğun Kar',         en:'Heavy snow',       ar:'ثلوج كثيفة' },
+            80: { icon:'🌦️', tr:'Sağanak Yağış',     en:'Rain showers',     ar:'زخات مطر' },
+            85: { icon:'🌨️', tr:'Kar Sağanağı',      en:'Snow showers',     ar:'زخات ثلجية' },
+            95: { icon:'⛈️', tr:'Gök Gürültülü',    en:'Thunderstorm',     ar:'عاصفة رعدية' },
+            99: { icon:'⛈️', tr:'Dolu ile Fırtına', en:'Hailstorm',        ar:'عاصفة برد' },
+        };
+
+        let currentLanguage = 'tr';
+        let weatherCache = null; // hava durumu önbelleği
+
+        // ── Hava Durumu (Open-Meteo, ücretsiz, key yok) ───────────────────────
+        // Kütahya koordinatları: 39.4167°N, 29.9833°E
+        async function fetchWeather() {
+            try {
+                const url = 'https://api.open-meteo.com/v1/forecast' +
+                    '?latitude=39.4167&longitude=29.9833' +
+                    '&current=temperature_2m,weather_code' +
+                    '&timezone=Europe%2FIstanbul';
+                const res = await fetch(url);
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const data = await res.json();
+                const temp = Math.round(data.current.temperature_2m);
+                const code = data.current.weather_code;
+                weatherCache = { temp, code };
+                renderWeather();
+            } catch (e) {
+                // Hata durumunda sabit değer göster
+                document.getElementById('weatherText').classList.remove('weather-loading');
+                const city = translations[currentLanguage].weatherCity;
+                document.getElementById('weatherText').innerText = city + ', --°C';
+            }
+        }
+
+        function renderWeather() {
+            if (!weatherCache) return;
+            const { temp, code } = weatherCache;
+            const desc = wmoDescriptions[code] || wmoDescriptions[3];
+            const langKey = currentLanguage === 'ar' ? 'ar' : (currentLanguage === 'en' ? 'en' : 'tr');
+            const city = translations[currentLanguage].weatherCity;
+            document.getElementById('weatherIcon').innerText = desc.icon;
+            document.getElementById('weatherText').innerText = `${city}, ${temp}°C ${desc[langKey]}`;
+            document.getElementById('weatherText').classList.remove('weather-loading');
+        }
+
+        // ── Zaman & Tema ───────────────────────────────────────────────────────
+        function updateLiveInfo() {
+            const now = new Date();
+            const locale = currentLanguage === 'ar' ? 'ar-SA' : (currentLanguage === 'en' ? 'en-US' : 'tr-TR');
+            document.getElementById('liveTime').innerText = now.toLocaleTimeString(locale, { hour:'2-digit', minute:'2-digit', hour12:false });
+            document.getElementById('liveDate').innerText = now.toLocaleDateString(locale, { day:'numeric', month:'long', year:'numeric', weekday:'long' });
+        }
+
+        function initUI() {
+            const hour = new Date().getHours();
+            let timeKey = 'afternoon', themeClass = 'theme-afternoon';
+            if (hour >= 5  && hour < 12) { timeKey = 'morning';  themeClass = 'theme-morning'; }
+            else if (hour >= 18 || hour < 5) { timeKey = 'evening'; themeClass = 'theme-evening'; }
+            document.body.className = `antialiased ${themeClass}`;
+            document.getElementById('greetingText').innerText = translations[currentLanguage][timeKey];
+            updateLiveInfo();
+            renderWeather();
+        }
+
+        // ── Dil ────────────────────────────────────────────────────────────────
+        function toggleLangMenu(e) {
+            e.stopPropagation();
+            document.getElementById('langMenu').classList.toggle('lang-hidden');
+        }
+
+        function changeLang(lang, flagCode) {
+            currentLanguage = lang;
+            document.getElementById('currentFlag').src = `https://flagcdn.com/w40/${flagCode}.png`;
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[lang][key]) el.innerText = translations[lang][key];
+            });
+            renderPrices();
+            document.body.dir = (lang === 'ar') ? 'rtl' : 'ltr';
+            initUI();
+            document.getElementById('langMenu').classList.add('lang-hidden');
+        }
+
+        function renderPrices() {
+            document.querySelectorAll('[data-price]').forEach(el => {
+                const key = el.getAttribute('data-price');
+                if (menuPrices[key]) el.innerText = menuPrices[key] + ' ₺';
+            });
+        }
+
+        // ── Modal ──────────────────────────────────────────────────────────────
+        function openModal(id) {
+            const m = document.getElementById(id);
+            m.classList.add('modal-open');
+            // Kısa gecikmeyle animasyon tetiklenir
+            requestAnimationFrame(() => requestAnimationFrame(() => {
+                m.querySelector('.modal-inner').style.opacity = '1';
+                m.querySelector('.modal-inner').style.transform = 'translateY(0)';
+            }));
+        }
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('modal-open');
+        }
+
+        // ── Şifre Kopyala ──────────────────────────────────────────────────────
+        function copyPassword() {
+            const pwd = document.getElementById('wifiPassword').innerText;
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(pwd).then(showToast).catch(legacyCopy.bind(null, pwd));
+            } else {
+                legacyCopy(pwd);
+            }
+        }
+        function legacyCopy(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch(e) {}
+            document.body.removeChild(ta);
+            showToast();
+        }
+        function showToast() {
+            const toast = document.getElementById('toast');
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 2000);
+        }
+
+        // ── WhatsApp (Direkt Uygulama) ─────────────────────────────────────────
+        function openWhatsApp(msg) {
+            const phone = '905052710272';
+            const text  = encodeURIComponent(msg ? 'Merhabalar - ' + msg : '');
+            const ua    = navigator.userAgent || '';
+
+            if (/android/i.test(ua)) {
+                // Android: intent deep link — varsa uygulamayı açar, yoksa Play Store'a yönlendirir
+                const intent = 'intent://send/' + phone
+                    + '?text=' + text
+                    + '#Intent;scheme=whatsapp;package=com.whatsapp;end';
+                window.location.href = intent;
+            } else if (/iphone|ipad|ipod/i.test(ua)) {
+                // iOS: whatsapp:// scheme — uygulama kuruluysa açar
+                const appUrl = 'whatsapp://send?phone=' + phone + '&text=' + text;
+                window.location.href = appUrl;
+                // 1.5 sn içinde uygulama açılmazsa App Store'a yönlendir
+                setTimeout(function() {
+                    window.location.href = 'https://apps.apple.com/app/whatsapp-messenger/id310633997';
+                }, 1500);
+            } else {
+                // Masaüstü: web.whatsapp.com
+                window.open('https://web.whatsapp.com/send?phone=' + phone + '&text=' + text, '_blank');
+            }
+        }
+
+        function orderItem(itemKey) {
+            const itemName = translations[currentLanguage][itemKey];
+            const msgPart = translations[currentLanguage].orderMsgPart;
+            openWhatsApp(itemName + msgPart);
+        }
+
+        function sendQuickMessage(msg) {
+            openWhatsApp(msg);
+        }
+
+        // ── Başlat ─────────────────────────────────────────────────────────────
+        window.onload = function() {
+            initUI();
+            fetchWeather();
+            renderPrices();
+            // Her 10 dakikada hava durumunu güncelle
+            setInterval(fetchWeather, 600000);
+        };
+        setInterval(updateLiveInfo, 10000);
+        window.onclick = function(e) {
+            if (!e.target.closest('#langMenu') && !e.target.closest('[onclick="toggleLangMenu(event)"]')) {
+                document.getElementById('langMenu').classList.add('lang-hidden');
+            }
+        };
+    </script>
+</body>
+</html>
